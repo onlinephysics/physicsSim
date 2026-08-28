@@ -1,6 +1,6 @@
 # physicsSim
 
-Interactive physics simulations — open-source visualizations for learning physics.
+HSC Physics Simulator — interactive physics simulations and open-source visualizations for learning physics.
 
 > MIT Licensed • by [onlinephysics](https://github.com/onlinephysics)
 
