@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Physics Sim & Lectures Index | SelfStudy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Hind+Siliguri:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Outfit', 'Hind Siliguri', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top Header / Navigation -->
+  <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i class="fa-solid fa-atom text-white text-lg"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-none tracking-tight text-white flex items-center gap-2">
+            PhysicsSim
+            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 font-medium border border-indigo-500/30">Auto Directory</span>
+          </h1>
+          <p class="text-xs text-slate-400 mt-1">lecture.selfstudy.xyz</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button id="refreshBtn" onclick="fetchFiles()" title="Refresh file list" class="p-2 rounded-lg border border-slate-700 hover:border-slate-600 bg-slate-800/60 hover:bg-slate-800 text-slate-300 text-sm transition duration-200">
+          <i class="fa-solid fa-arrows-rotate" id="refreshIcon"></i>
+        </button>
+        <a href="https://github.com/onlinephysics/physicsSim" target="_blank" rel="noopener noreferrer" 
+           class="px-3.5 py-1.5 rounded-lg border border-slate-700 hover:border-slate-600 bg-slate-800/60 hover:bg-slate-800 text-slate-300 text-sm flex items-center gap-2 transition duration-200">
+          <i class="fa-brands fa-github text-base"></i>
+          <span class="hidden sm:inline">GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8">
+    
+    <!-- Hero / Intro -->
+    <div class="mb-8 p-6 rounded-2xl bg-gradient-to-br from-indigo-950/40 via-slate-900/60 to-slate-900/40 border border-slate-800 shadow-xl relative overflow-hidden">
+      <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="relative z-10 max-w-3xl">
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-2">Interactive Physics Simulations & Lectures</h2>
+        <p class="text-slate-400 text-sm sm:text-base leading-relaxed mb-5">
+          All lecture files and simulation labs are automatically discovered and indexed directly from the repository in real time.
+        </p>
+
+        <!-- Search Bar -->
+        <div class="relative w-full max-w-md">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+          <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="Search simulations or topics..." 
+            class="w-full bg-slate-950/80 border border-slate-700/80 rounded-xl pl-10 pr-4 py-2.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition duration-150"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Header -->
+    <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-folder-open text-indigo-400 text-base"></i>
+        <h3 class="font-semibold text-white text-base">Available Lectures & Visualizations</h3>
+      </div>
+      <span id="fileCount" class="text-xs text-slate-400 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-800">
+        Discovering files...
+      </span>
+    </div>
+
+    <!-- Cards Grid -->
+    <div id="fileList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- Skeleton Loading State -->
+      <div class="skeleton-card p-5 rounded-xl bg-slate-900/40 border border-slate-800 animate-pulse">
+        <div class="w-10 h-10 rounded-lg bg-slate-800 mb-3"></div>
+        <div class="h-5 bg-slate-800 rounded w-3/4 mb-2"></div>
+        <div class="h-3 bg-slate-800/60 rounded w-full mb-4"></div>
+        <div class="h-4 bg-slate-800/40 rounded w-1/2"></div>
+      </div>
+      <div class="skeleton-card p-5 rounded-xl bg-slate-900/40 border border-slate-800 animate-pulse hidden sm:block">
+        <div class="w-10 h-10 rounded-lg bg-slate-800 mb-3"></div>
+        <div class="h-5 bg-slate-800 rounded w-2/3 mb-2"></div>
+        <div class="h-3 bg-slate-800/60 rounded w-full mb-4"></div>
+        <div class="h-4 bg-slate-800/40 rounded w-1/3"></div>
+      </div>
+    </div>
+
+    <!-- No results container -->
+    <div id="noResults" class="hidden text-center py-16">
+      <i class="fa-regular fa-folder-open text-slate-600 text-4xl mb-3"></i>
+      <p class="text-slate-400 text-sm">No matching files found.</p>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorState" class="hidden p-6 rounded-xl bg-red-950/20 border border-red-800/40 text-center">
+      <i class="fa-solid fa-triangle-exclamation text-red-400 text-2xl mb-2"></i>
+      <p class="text-red-300 text-sm font-medium" id="errorMessage">Unable to fetch repository file list.</p>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800 bg-slate-950 py-6 text-center text-xs text-slate-500">
+    <p>PhysicsSim &bull; Automatically indexed for Cloudflare Pages</p>
+  </footer>
+
+  <!-- Auto Discovery & Render Script -->
+  <script>
+    const REPO_OWNER = 'onlinephysics';
+    const REPO_NAME = 'physicsSim';
+    const REPO_BRANCH = 'main';
+
+    let allFiles = [];
+
+    // Helper: format slug to readable title
+    function formatTitle(filename) {
+      return filename
+        .replace(/\.html$/i, '')
+        .replace(/[-_]+/g, ' ')
+        .replace(/\b\w/g, char => char.toUpperCase());
+    }
+
+    // Helper: extract <title> from HTML string
+    function extractTitle(htmlContent) {
+      const match = htmlContent.match(/<title[^>]*>([^<]+)<\/title>/i);
+      return match ? match[1].trim() : null;
+    }
+
+    async function fetchFiles() {
+      const fileList = document.getElementById('fileList');
+      const fileCount = document.getElementById('fileCount');
+      const errorState = document.getElementById('errorState');
+      const refreshIcon = document.getElementById('refreshIcon');
+
+      refreshIcon.classList.add('fa-spin');
+      errorState.classList.add('hidden');
+
+      try {
+        // Fetch full tree from GitHub API (recursive)
+        const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/git/trees/${REPO_BRANCH}?recursive=1`;
+        const res = await fetch(apiUrl);
+        
+        let files = [];
+        if (res.ok) {
+          const data = await res.json();
+          files = (data.tree || [])
+            .filter(item => item.type === 'blob' && item.path.endsWith('.html') && !item.path.endsWith('index.html'))
+            .map(item => ({
+              path: item.path,
+              filename: item.path.split('/').pop(),
+              title: formatTitle(item.path.split('/').pop()),
+              size: item.size
+            }));
+        } else {
+          // Fallback to direct contents endpoint
+          const contentsRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/`);
+          if (contentsRes.ok) {
+            const contentsData = await contentsRes.json();
+            files = contentsData
+              .filter(item => item.type === 'file' && item.name.endsWith('.html') && item.name !== 'index.html')
+              .map(item => ({
+                path: item.name,
+                filename: item.name,
+                title: formatTitle(item.name),
+                size: item.size
+              }));
+          } else {
+            throw new Error(`GitHub API error (Status: ${res.status})`);
+          }
+        }
+
+        allFiles = files;
+        renderCards(allFiles);
+
+        // Asynchronously fetch actual <title> tags from the HTML files
+        loadActualTitles(allFiles);
+
+      } catch (err) {
+        console.error('Failed to auto-fetch file tree:', err);
+        // Fallback: If GitHub API is rate limited, check localStorage cache or show static fallback
+        const cached = localStorage.getItem('physicssim_files');
+        if (cached) {
+          allFiles = JSON.parse(cached);
+          renderCards(allFiles);
+        } else {
+          errorState.classList.remove('hidden');
+          document.getElementById('errorMessage').textContent = 'Unable to auto-discover files: ' + err.message;
+        }
+      } finally {
+        refreshIcon.classList.remove('fa-spin');
+      }
+    }
+
+    async function loadActualTitles(files) {
+      for (const file of files) {
+        try {
+          const response = await fetch(file.path, { method: 'GET' });
+          if (response.ok) {
+            const text = await response.text();
+            const realTitle = extractTitle(text);
+            if (realTitle) {
+              file.title = realTitle;
+              const titleEl = document.querySelector(`[data-filepath="${CSS.escape(file.path)}"] .card-title`);
+              if (titleEl) {
+                titleEl.textContent = realTitle;
+              }
+              const card = document.querySelector(`[data-filepath="${CSS.escape(file.path)}"]`);
+              if (card) {
+                card.setAttribute('data-search', `${realTitle} ${file.path}`.toLowerCase());
+              }
+            }
+          }
+        } catch (e) {
+          // Silently retain formatted fallback title
+        }
+      }
+      try {
+        localStorage.setItem('physicssim_files', JSON.stringify(files));
+      } catch (e) {}
+    }
+
+    function renderCards(files) {
+      const fileList = document.getElementById('fileList');
+      const fileCount = document.getElementById('fileCount');
+      fileList.innerHTML = '';
+
+      if (files.length === 0) {
+        fileCount.textContent = '0 items';
+        document.getElementById('noResults').classList.remove('hidden');
+        return;
+      }
+
+      fileCount.textContent = `${files.length} ${files.length === 1 ? 'item' : 'items'}`;
+      document.getElementById('noResults').classList.add('hidden');
+
+      files.forEach(file => {
+        const card = document.createElement('a');
+        card.href = file.path;
+        card.className = 'file-card group p-5 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-indigo-500/50 hover:bg-slate-900 transition-all duration-200 hover:shadow-lg hover:shadow-indigo-500/10 flex flex-col justify-between';
+        card.setAttribute('data-filepath', file.path);
+        card.setAttribute('data-search', `${file.title} ${file.path}`.toLowerCase());
+
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="w-10 h-10 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 flex items-center justify-center group-hover:scale-105 transition duration-200">
+                <i class="fa-solid fa-code-compare text-base"></i>
+              </div>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">HTML</span>
+            </div>
+
+            <h4 class="card-title font-bold text-white group-hover:text-indigo-300 transition duration-150 text-base mb-1.5 flex items-center gap-2">
+              ${escapeHtml(file.title)}
+              <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-0 group-hover:opacity-100 transition duration-150"></i>
+            </h4>
+            <p class="text-xs text-slate-400 leading-relaxed mb-4">
+              Interactive physics visualization & lecture simulation.
+            </p>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-500 font-mono">
+            <span class="truncate max-w-[180px]">${escapeHtml(file.path)}</span>
+            <span class="text-indigo-400 font-sans font-medium flex items-center gap-1">
+              Open <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </span>
+          </div>
+        `;
+        fileList.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // Real-time Search Filtering
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const cards = document.querySelectorAll('.file-card');
+      let visible = 0;
+
+      cards.forEach(card => {
+        const searchText = card.getAttribute('data-search') || '';
+        if (searchText.includes(q)) {
+          card.classList.remove('hidden');
+          visible++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      document.getElementById('fileCount').textContent = `${visible} ${visible === 1 ? 'item' : 'items'}`;
+      if (visible === 0) {
+        document.getElementById('noResults').classList.remove('hidden');
+      } else {
+        document.getElementById('noResults').classList.add('hidden');
+      }
+    });
+
+    // Auto-fetch on page load
+    fetchFiles();
+  </script>
+</body>
+</html>
