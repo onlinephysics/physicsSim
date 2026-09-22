@@ -131,6 +131,7 @@
     const REPO_OWNER = 'onlinephysics';
     const REPO_NAME = 'physicsSim';
     const REPO_BRANCH = 'main';
+    const DIR_MANIFEST = 'files.json';
 
     let allFiles = [];
 
@@ -158,43 +159,24 @@
       errorState.classList.add('hidden');
 
       try {
-        // Fetch full tree from GitHub API (recursive)
-        const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/git/trees/${REPO_BRANCH}?recursive=1`;
-        const res = await fetch(apiUrl);
-        
-        let files = [];
-        if (res.ok) {
-          const data = await res.json();
-          files = (data.tree || [])
-            .filter(item => item.type === 'blob' && item.path.endsWith('.html') && !item.path.endsWith('index.html'))
-            .map(item => ({
-              path: item.path,
-              filename: item.path.split('/').pop(),
-              title: formatTitle(item.path.split('/').pop()),
-              size: item.size
-            }));
+        // 1. Same-directory manifest (works on Cloudflare Pages, no API needed)
+        let files = await fetchDirManifest();
+        if (files) {
+          fileCount.textContent = `${files.length} ${files.length === 1 ? 'item' : 'items'} • local`;
         } else {
-          // Fallback to direct contents endpoint
-          const contentsRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/`);
-          if (contentsRes.ok) {
-            const contentsData = await contentsRes.json();
-            files = contentsData
-              .filter(item => item.type === 'file' && item.name.endsWith('.html') && item.name !== 'index.html')
-              .map(item => ({
-                path: item.name,
-                filename: item.name,
-                title: formatTitle(item.name),
-                size: item.size
-              }));
+          // 2. GitHub API tree (fallback when manifest missing)
+          files = await fetchGitHubTree();
+          if (files) {
+            fileCount.textContent = `${files.length} ${files.length === 1 ? 'item' : 'items'} • live`;
           } else {
-            throw new Error(`GitHub API error (Status: ${res.status})`);
+            throw new Error('No manifest and GitHub API unreachable');
           }
         }
 
         allFiles = files;
         renderCards(allFiles);
 
-        // Asynchronously fetch actual <title> tags from the HTML files
+        // Asynchronously refresh titles from same-directory files
         loadActualTitles(allFiles);
 
       } catch (err) {
@@ -213,10 +195,67 @@
       }
     }
 
+    // Strategy 1: same-directory files.json (preferred on Pages)
+    async function fetchDirManifest() {
+      try {
+        const res = await fetch(DIR_MANIFEST, { cache: 'no-store' });
+        if (!res.ok) return null;
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : data.files;
+        if (!Array.isArray(list)) return null;
+        return list
+          .filter(item => item && typeof item.path === 'string' && item.path.endsWith('.html') && !item.path.endsWith('index.html'))
+          .map(item => ({
+            path: item.path,
+            filename: item.path.split('/').pop(),
+            title: item.title || formatTitle(item.path.split('/').pop()),
+            size: item.size || 0
+          }));
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // Strategy 2: GitHub API tree (fallback)
+    async function fetchGitHubTree() {
+      try {
+        const apiUrl = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/git/trees/${REPO_BRANCH}?recursive=1`;
+        const res = await fetch(apiUrl);
+        if (res.ok) {
+          const data = await res.json();
+          return (data.tree || [])
+            .filter(item => item.type === 'blob' && item.path.endsWith('.html') && !item.path.endsWith('index.html'))
+            .map(item => ({
+              path: item.path,
+              filename: item.path.split('/').pop(),
+              title: formatTitle(item.path.split('/').pop()),
+              size: item.size
+            }));
+        }
+        const contentsRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/contents/`);
+        if (contentsRes.ok) {
+          const contentsData = await contentsRes.json();
+          return contentsData
+            .filter(item => item.type === 'file' && item.name.endsWith('.html') && item.name !== 'index.html')
+            .map(item => ({
+              path: item.name,
+              filename: item.name,
+              title: formatTitle(item.name),
+              size: item.size
+            }));
+        }
+        return null;
+      } catch (e) {
+        return null;
+      }
+    }
+
     async function loadActualTitles(files) {
       for (const file of files) {
         try {
-          const response = await fetch(file.path, { method: 'GET' });
+          // Same-directory fetch: resolves to ./<file> on Pages (no hardcoded domain)
+          const url = new URL(encodeURI(file.path), location.href).toString();
+          const response = await fetch(url, { method: 'GET', cache: 'no-store' });
           if (response.ok) {
             const text = await response.text();
             const realTitle = extractTitle(text);
