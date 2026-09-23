@@ -1,0 +1,3808 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ভেক্টরের মহাবিশ্ব 🚀 | 2D & 3D Interactive Physics Lab</title>
+
+  <!-- Google Fonts: Hind Siliguri for Bangla & Fira Code for Math -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+  <!-- KaTeX CSS & JS Core + Auto-render Extension -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            bangla: ['"Hind Siliguri"', 'sans-serif'],
+            mono: ['"Fira Code"', 'monospace'],
+            sans: ['"Outfit"', '"Hind Siliguri"', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              dark: '#080c16',
+              card: '#131b2e',
+              border: '#1f2d4d',
+              cyan: '#06b6d4',
+              purple: '#8b5cf6',
+              pink: '#ec4899',
+              green: '#10b981',
+              amber: '#f59e0b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #080c16;
+      color: #e2e8f0;
+      font-family: 'Hind Siliguri', sans-serif;
+      overflow-x: hidden;
+    }
+    .math-font {
+      font-family: 'Fira Code', monospace;
+    }
+    .interactive-canvas {
+      background: radial-gradient(circle at center, #131d33 0%, #0c1220 100%);
+      cursor: grab;
+      touch-action: none;
+    }
+    .interactive-canvas:active {
+      cursor: grabbing;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
+      color: white;
+      font-weight: 700;
+      box-shadow: 0 4px 20px rgba(6, 182, 212, 0.35);
+    }
+    .glass-panel {
+      background: rgba(19, 27, 46, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .katex {
+      font-size: 1.08em;
+    }
+    .katex-display {
+      margin: 0.4em 0 !important;
+    }
+    .q-palette-btn.active {
+      border-color: #06b6d4;
+      background-color: rgba(6, 182, 212, 0.25);
+      color: #38bdf8;
+    }
+    .q-palette-btn.correct {
+      border-color: #10b981;
+      background-color: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
+    .q-palette-btn.wrong {
+      border-color: #f43f5e;
+      background-color: rgba(244, 63, 94, 0.2);
+      color: #fb7185;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #080c16; }
+    ::-webkit-scrollbar-thumb { background: #1f2d4d; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #06b6d4; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-cyan selection:text-black">
+
+  <!-- TOP HERO BAR -->
+  <header class="glass-panel sticky top-0 z-50 border-b border-brand-border/60">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-purple to-brand-cyan flex items-center justify-center text-white text-xl shadow-lg shadow-cyan-500/30">
+          <i class="fa-solid fa-cube"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-white tracking-wide flex items-center gap-2">
+            ভেক্টরের মহাবিশ্ব <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-brand-cyan border border-cyan-500/30 font-mono">2D/3D Edition</span>
+          </h1>
+          <p class="text-xs text-slate-400">১. অবস্থান ভেক্টর (2D/3D) • ২. ভেক্টরের মান (2D/3D) • ৩. ত্রিভুজ সূত্র • ৪. যোজন ও বিয়োজন (2D/3D) • ৫. দিক কোসাইন (3D)</p>
+        </div>
+      </div>
+
+      <!-- Controls & Score -->
+      <div class="flex items-center gap-3">
+        <button id="soundToggle" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-cyan-300 border border-slate-700 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+          <span id="soundText">সাউন্ড: অন</span>
+        </button>
+        <div class="px-3 py-1.5 rounded-lg bg-purple-950/60 border border-purple-800/50 text-xs text-purple-300 font-mono flex items-center gap-1.5">
+          <i class="fa-solid fa-trophy text-amber-400"></i>
+          <span>কুইজ স্কোর: <b id="totalScore" class="text-white">০</b>/২৫</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODULE TABS -->
+    <nav class="max-w-7xl mx-auto px-4 pb-2 pt-1 flex gap-2 overflow-x-auto text-sm font-medium">
+      <button onclick="switchTab('pos-vector')" id="tab-pos-vector" class="tab-btn active px-4 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-crosshairs"></i> ১. অবস্থান ভেক্টর (2D/3D)
+      </button>
+      <button onclick="switchTab('magnitude')" id="tab-magnitude" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-ruler-combined"></i> ২. ভেক্টরের মান (2D/3D)
+      </button>
+      <button onclick="switchTab('triangle-law')" id="tab-triangle-law" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-draw-polygon"></i> ৩. ত্রিভুজ সূত্র
+      </button>
+      <button onclick="switchTab('vector-ops')" id="tab-vector-ops" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-plus-minus"></i> ৪. যোজন ও বিয়োজন (2D/3D)
+      </button>
+      <button onclick="switchTab('dir-cos')" id="tab-dir-cos" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-compass text-cyan-400"></i> ৫. দিক কোসাইন (3D 🌐)
+      </button>
+      <button onclick="switchTab('quiz-zone')" id="tab-quiz-zone" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-gamepad text-pink-400"></i> ৬. ২৫টি টপিক কুইজ 🔥
+      </button>
+      <button onclick="switchTab('formula-sheet')" id="tab-formula-sheet" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-book-bookmark text-amber-400"></i> চিটশিট
+      </button>
+    </nav>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ========================================================================= -->
+    <!-- MODULE 1: অবস্থান ভেক্টর (2D / 3D INTERACTIVE) -->
+    <!-- ========================================================================= -->
+    <section id="sec-pos-vector" class="tab-content block space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-cyan">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-cyan">Module 01</span>
+            <h2 class="text-2xl md:text-3xl font-bold text-white mt-1">অবস্থান ভেক্টর (Position Vector in 2D & 3D)</h2>
+            <p class="text-slate-300 mt-2 text-base leading-relaxed">
+              প্রসঙ্গ কাঠামোর মূল বিন্দু <span class="text-brand-cyan font-mono font-semibold">O(0, 0, 0)</span>-এর সাপেক্ষে কোনো বিন্দুর অবস্থান নির্দেশকারী ভেক্টরকে <b>অবস্থান ভেক্টর</b> (Position Vector বা ব্যাসার্ধ ভেক্টর $\vec{r}$) বলে।
+            </p>
+          </div>
+          <div class="bg-slate-900/80 border border-brand-border p-3.5 rounded-xl font-mono text-sm text-cyan-300 text-center min-w-[240px]">
+            <div class="text-xs text-slate-400 mb-1">ভেক্টর সমীকরণ রূপ:</div>
+            <div id="pos-header-formula" class="text-lg font-bold text-white math-render">$\vec{r} = x\hat{i} + y\hat{j} + z\hat{k}$</div>
+            <div class="text-[11px] text-emerald-400 mt-1">দিক কোসাইন: $\cos^2\alpha + \cos^2\beta + \cos^2\gamma = 1$</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Canvas Viewport -->
+        <div class="lg:col-span-8 glass-panel p-4 rounded-2xl flex flex-col items-center">
+          <div class="w-full flex flex-wrap justify-between items-center mb-3 gap-2">
+            <!-- Mode Indicator -->
+            <div class="flex items-center gap-2">
+              <span id="pos-live-dot" class="w-3 h-3 rounded-full bg-cyan-400 animate-ping"></span>
+              <h3 id="pos-canvas-title" class="text-sm font-semibold text-cyan-300 font-mono">
+                ইন্টারেক্টিভ ল্যাব: গ্রিডে বিন্দু ড্র্যাগ করো
+              </h3>
+            </div>
+
+            <!-- 2D / 3D SWITCHER & CONTROLS -->
+            <div class="flex items-center gap-2">
+              <!-- 2D / 3D Segmented Control -->
+              <div class="flex items-center p-1 rounded-xl bg-slate-900 border border-brand-border">
+                <button id="btn-dim-2d" onclick="setPosDimension('2D')" class="px-3 py-1 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white">
+                  2D ভিউ
+                </button>
+                <button id="btn-dim-3d" onclick="setPosDimension('3D')" class="px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-gradient-to-r from-brand-purple to-brand-cyan text-white shadow-md">
+                  3D ভিউ 🌐
+                </button>
+              </div>
+
+              <!-- 3D Auto Rotate Button (Visible only in 3D) -->
+              <button id="btn-auto-rotate" onclick="toggleAutoRotate()" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-purple-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                <i class="fa-solid fa-arrows-rotate mr-1" id="rotateIcon"></i> অটো-ঘূর্ণন
+              </button>
+
+              <button onclick="resetPosCanvas()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                <i class="fa-solid fa-rotate-left mr-1"></i> রিসেট
+              </button>
+            </div>
+          </div>
+          
+          <!-- Canvas Wrapper -->
+          <div class="relative w-full overflow-hidden rounded-xl border border-brand-border">
+            <canvas id="posCanvas" width="700" height="440" class="interactive-canvas w-full h-[380px] md:h-[440px]"></canvas>
+            
+            <div id="canvas-instruction" class="absolute bottom-3 left-3 bg-black/70 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/10 text-xs font-mono text-slate-300 pointer-events-none">
+              💡 ৩D মোড: স্ক্রিনে ড্র্যাগ করে ৩৬০° কোণে ঘুরিয়ে ভেক্টরটি পর্যবেক্ষণ করো!
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Live Equations Sidebar -->
+        <div class="lg:col-span-4 space-y-4">
+          <div class="glass-panel p-5 rounded-2xl border-t-2 border-brand-cyan space-y-4">
+            <h4 class="text-sm font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-sliders text-brand-cyan"></i> উপাংশ স্লাইডার
+            </h4>
+
+            <div class="space-y-3.5 bg-slate-900/60 p-4 rounded-xl border border-slate-800">
+              <!-- Slider X -->
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1">
+                  <span class="text-cyan-400 font-bold">X-উপাংশ ($x\hat{i}$):</span>
+                  <span id="pos-x-val" class="text-white font-bold">4</span>
+                </div>
+                <input type="range" id="slider-pos-x" min="-8" max="8" step="1" value="4" class="w-full accent-cyan-400 cursor-pointer" oninput="updatePosFromSliders()">
+              </div>
+
+              <!-- Slider Y -->
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1">
+                  <span class="text-purple-400 font-bold">Y-উপাংশ ($y\hat{j}$):</span>
+                  <span id="pos-y-val" class="text-white font-bold">3</span>
+                </div>
+                <input type="range" id="slider-pos-y" min="-8" max="8" step="1" value="3" class="w-full accent-purple-400 cursor-pointer" oninput="updatePosFromSliders()">
+              </div>
+
+              <!-- Slider Z (Only active in 3D) -->
+              <div id="container-slider-z" class="block">
+                <div class="flex justify-between text-xs font-mono mb-1">
+                  <span class="text-pink-400 font-bold">Z-উপাংশ ($z\hat{k}$):</span>
+                  <span id="pos-z-val" class="text-white font-bold">5</span>
+                </div>
+                <input type="range" id="slider-pos-z" min="-8" max="8" step="1" value="5" class="w-full accent-pink-400 cursor-pointer" oninput="updatePosFromSliders()">
+              </div>
+            </div>
+
+            <!-- Mathematical Output Cards -->
+            <div class="space-y-3 text-sm">
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-brand-border">
+                <div class="text-xs text-slate-400">১. বিন্দুর ত্রিমাত্রিক স্থানাঙ্ক:</div>
+                <div id="pos-coord-display" class="font-mono text-base font-bold text-amber-400 mt-1">P(4, 3, 5)</div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-brand-border">
+                <div class="text-xs text-slate-400">২. অবস্থান ভেক্টর সমীকরণ:</div>
+                <div id="pos-vec-display" class="font-mono text-lg font-bold text-cyan-300 mt-1 min-h-[28px]"></div>
+              </div>
+
+              <div class="p-3 rounded-xl bg-slate-900/90 border border-brand-border">
+                <div class="text-xs text-slate-400">৩. ভেক্টরের মান (দৈর্ঘ্য $|\vec{r}|$):</div>
+                <div id="pos-mag-display" class="font-mono text-base font-bold text-emerald-400 mt-1"></div>
+              </div>
+
+              <div id="pos-angle-card" class="p-3 rounded-xl bg-slate-900/90 border border-brand-border">
+                <div id="pos-angle-title" class="text-xs text-slate-400">৪. অক্ষের সাথে দিক কোণ ($\alpha, \beta, \gamma$):</div>
+                <div id="pos-theta-display" class="font-mono text-xs text-purple-300 mt-1 leading-relaxed"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- MODULE 2: ভেক্টরের মান নির্ণয় (2D / 3D INTERACTIVE) -->
+    <!-- ========================================================================= -->
+    <section id="sec-magnitude" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-purple">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-purple">Module 02</span>
+            <h2 class="text-2xl md:text-3xl font-bold text-white mt-1">ভেক্টরের মান নির্ণয় (Magnitude of a Vector in 2D & 3D)</h2>
+            <p class="text-slate-300 mt-2 text-base leading-relaxed">
+              যেকোনো ভেক্টরের পরম মান বা দৈর্ঘ্যকে তার <b>মান (Magnitude)</b> বলে। পিথাগোরাসের উপপাদ্য ব্যবহার করে আমরা দ্বিমাত্রিক ও ত্রিমাত্রিক ভেক্টরের মান বের করি।
+            </p>
+          </div>
+          <div class="bg-slate-900/80 border border-brand-border p-3.5 rounded-xl font-mono text-sm text-purple-300 text-center min-w-[240px]">
+            <div class="text-xs text-slate-400 mb-1">মান নির্ণয়ের সাধারণ সূত্র:</div>
+            <div id="mag-header-formula" class="text-lg font-bold text-white math-render">$|\vec{A}| = \sqrt{A_x^2 + A_y^2 + A_z^2}$</div>
+            <div id="mag-header-sub" class="text-[11px] text-purple-400 mt-1">ত্রিমাত্রিক স্থান (3D Space)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Canvas Viewport -->
+        <div class="lg:col-span-7 glass-panel p-4 rounded-2xl flex flex-col items-center">
+          <div class="w-full flex flex-wrap justify-between items-center mb-3 gap-2">
+            <!-- Mode Indicator -->
+            <div class="flex items-center gap-2">
+              <span id="mag-live-dot" class="w-3 h-3 rounded-full bg-purple-400 animate-ping"></span>
+              <h3 id="mag-canvas-title" class="text-sm font-semibold text-purple-300 font-mono">
+                ইন্টারেক্টিভ ল্যাব: ত্রিমাত্রিক স্পেস ভেক্টর ও কিউবয়েড
+              </h3>
+            </div>
+
+            <!-- 2D / 3D SWITCHER & CONTROLS -->
+            <div class="flex items-center gap-2">
+              <!-- 2D / 3D Segmented Control -->
+              <div class="flex items-center p-1 rounded-xl bg-slate-900 border border-brand-border">
+                <button id="btn-mag-dim-2d" onclick="setMagDimension('2D')" class="px-3 py-1 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white">
+                  2D ভিউ
+                </button>
+                <button id="btn-mag-dim-3d" onclick="setMagDimension('3D')" class="px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-gradient-to-r from-brand-purple to-brand-cyan text-white shadow-md">
+                  3D ভিউ 🌐
+                </button>
+              </div>
+
+              <!-- 3D Auto Rotate Button (Visible only in 3D) -->
+              <button id="btn-mag-auto-rotate" onclick="toggleMagAutoRotate()" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-purple-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                <i class="fa-solid fa-arrows-rotate mr-1" id="magRotateIcon"></i> অটো-ঘূর্ণন
+              </button>
+
+              <button onclick="resetMagInputs()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                <i class="fa-solid fa-rotate-left mr-1"></i> রিসেট
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas Wrapper -->
+          <div class="relative w-full overflow-hidden rounded-xl border border-brand-border mb-4">
+            <canvas id="magCanvas" width="700" height="380" class="interactive-canvas w-full h-[320px] md:h-[380px]"></canvas>
+            
+            <div id="mag-canvas-instruction" class="absolute bottom-3 left-3 bg-black/70 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/10 text-xs font-mono text-slate-300 pointer-events-none">
+              💡 ৩D মোড: স্ক্রিনে ড্র্যাগ করে ৩৬০° কোণে ঘুরিয়ে ভেক্টরের মান ও স্পেস ডায়াগনাল দেখো!
+            </div>
+          </div>
+
+          <!-- Sliders and Inputs Section -->
+          <div class="w-full space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
+                <i class="fa-solid fa-sliders text-brand-purple"></i> ভেক্টরের উপাংশসমূহ ($A_x, A_y, A_z$):
+              </h4>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                <div class="flex justify-between items-center mb-1">
+                  <label class="text-xs font-mono text-cyan-400 font-bold">X-উপাংশ ($A_x\hat{i}$):</label>
+                  <input type="number" id="mag-ax" value="4" step="1" class="w-16 bg-slate-800 border border-slate-700 rounded px-2 py-0.5 font-mono text-white text-right text-xs font-bold focus:border-cyan-400 focus:outline-none" oninput="updateMagFromNumberInputs()">
+                </div>
+                <input type="range" id="mag-ax-range" min="-12" max="12" value="4" class="w-full accent-cyan-400 cursor-pointer" oninput="updateMagFromSliders()">
+              </div>
+
+              <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                <div class="flex justify-between items-center mb-1">
+                  <label class="text-xs font-mono text-purple-400 font-bold">Y-উপাংশ ($A_y\hat{j}$):</label>
+                  <input type="number" id="mag-ay" value="3" step="1" class="w-16 bg-slate-800 border border-slate-700 rounded px-2 py-0.5 font-mono text-white text-right text-xs font-bold focus:border-purple-400 focus:outline-none" oninput="updateMagFromNumberInputs()">
+                </div>
+                <input type="range" id="mag-ay-range" min="-12" max="12" value="3" class="w-full accent-purple-400 cursor-pointer" oninput="updateMagFromSliders()">
+              </div>
+
+              <div id="container-mag-az" class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+                <div class="flex justify-between items-center mb-1">
+                  <label class="text-xs font-mono text-pink-400 font-bold">Z-উপাংশ ($A_z\hat{k}$):</label>
+                  <input type="number" id="mag-az" value="5" step="1" class="w-16 bg-slate-800 border border-slate-700 rounded px-2 py-0.5 font-mono text-white text-right text-xs font-bold focus:border-pink-400 focus:outline-none" oninput="updateMagFromNumberInputs()">
+                </div>
+                <input type="range" id="mag-az-range" min="-12" max="12" value="5" class="w-full accent-pink-400 cursor-pointer" oninput="updateMagFromSliders()">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Math Breakdown & Solution Column -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="glass-panel p-5 md:p-6 rounded-2xl border-t-2 border-brand-purple space-y-4">
+            <h4 class="text-sm font-semibold text-purple-300 uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-square-root-variable"></i> পিথাগোরাস পদ্ধতিতে সমাধান
+            </h4>
+
+            <div class="bg-slate-900/90 p-4 rounded-xl border border-brand-border space-y-3 font-mono">
+              <div class="text-xs text-slate-400">১. প্রদত্ত ভেক্টর:</div>
+              <div id="mag-input-vec-str" class="text-base text-cyan-300 font-bold min-h-[28px]"></div>
+              
+              <div class="border-t border-slate-800 pt-2 text-xs text-slate-400">২. মান নির্ণয়ের সূত্র ও ধাপ:</div>
+              <div id="mag-step-1" class="text-sm text-slate-300 min-h-[26px]"></div>
+              <div id="mag-step-2" class="text-sm text-slate-300 min-h-[26px]"></div>
+              <div id="mag-step-3d-diag" class="text-xs text-pink-300 min-h-[22px] hidden"></div>
+              
+              <div class="p-3.5 bg-purple-950/50 border border-purple-500/30 rounded-xl text-center shadow-inner">
+                <span class="text-xs text-purple-300 block mb-0.5 font-sans font-semibold">ভেক্টরের চূড়ান্ত মান (Magnitude):</span>
+                <span id="mag-final-result" class="text-2xl font-bold text-white tracking-wide"></span>
+              </div>
+            </div>
+
+            <!-- Unit Vector Card -->
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-brand-border">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-amber-400 uppercase tracking-wider">একক ভেক্টর ($\hat{a}$):</span>
+                <span class="text-[11px] font-mono bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded math-render">$\hat{a} = \frac{\vec{A}}{|\vec{A}|}$</span>
+              </div>
+              <div id="mag-unit-vec-str" class="font-mono text-sm text-amber-200 mt-2 break-all font-bold min-h-[28px]"></div>
+            </div>
+
+            <!-- Direction / Angle Card -->
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-brand-border">
+              <div id="mag-angle-title" class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-1">দিক ও কোণ:</div>
+              <div id="mag-angle-display" class="font-mono text-xs text-emerald-200 leading-relaxed min-h-[24px]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- MODULE 3: ত্রিভুজ সূত্র -->
+    <!-- ========================================================================= -->
+    <section id="sec-triangle-law" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-green">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-green">Module 03</span>
+            <h2 class="text-2xl md:text-3xl font-bold text-white mt-1">ভেক্টরের ত্রিভুজ সূত্র (Triangle Law)</h2>
+            <p class="text-slate-300 mt-2 text-base leading-relaxed">
+              যদি কোনো ত্রিভুজের দুটি সন্নিহিত বাহু একই ক্রমে দুটি ভেক্টরকে নির্দেশ করে, তবে ত্রিভুজটির <b>বিপরীত ক্রমে গৃহীত তৃতীয় বাহুটি</b> ওই ভেক্টরদ্বয়ের লব্ধির মান ও দিক নির্দেশ করবে।
+            </p>
+          </div>
+          <div class="bg-slate-900/80 border border-brand-border p-3.5 rounded-xl font-mono text-sm text-emerald-300 text-center min-w-[220px]">
+            <div class="text-xs text-slate-400 mb-1">লব্ধির ত্রিভুজ সূত্র:</div>
+            <div class="text-lg font-bold text-white math-render">$\vec{R} = \vec{P} + \vec{Q}$</div>
+            <div class="text-[11px] text-emerald-400 mt-1 math-render">$\vec{AB} + \vec{BC} = \vec{AC}$</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-8 glass-panel p-4 rounded-2xl flex flex-col items-center">
+          <div class="w-full flex justify-between items-center mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs px-2.5 py-1 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30 font-bold math-render">$\vec{P}$ (নীল)</span>
+              <span class="text-xs px-2.5 py-1 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-bold math-render">$\vec{Q}$ (হলুদ)</span>
+              <span class="text-xs px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold math-render">$\vec{R}$ (লব্ধি)</span>
+            </div>
+            <button onclick="animateTrianglePath()" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3.5 py-1.5 rounded-lg shadow-lg shadow-emerald-600/30 transition flex items-center gap-1.5 font-bold">
+              <i class="fa-solid fa-play"></i> অ্যানিমেশন চালান
+            </button>
+          </div>
+
+          <div class="relative w-full overflow-hidden rounded-xl border border-brand-border">
+            <canvas id="triCanvas" width="700" height="420" class="interactive-canvas w-full h-[380px] md:h-[420px]"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-4">
+          <div class="glass-panel p-5 rounded-2xl border-t-2 border-brand-green space-y-4">
+            <h4 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-person-walking"></i> বাস্তবের উপমা (Story View)
+            </h4>
+
+            <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 text-xs leading-relaxed text-slate-300 space-y-2">
+              <p>🚶 <b>ধাপ ১:</b> অবস্থান <span class="text-cyan-300 font-bold">A</span> থেকে যাত্রা শুরু করে <span class="text-cyan-300 font-bold">B</span> তে গেলে (ভেক্টর $\vec{P}$)।</p>
+              <p>🚶 <b>ধাপ ২:</b> এরপর <span class="text-amber-300 font-bold">B</span> থেকে নতুন কোণে হেঁটে <span class="text-amber-300 font-bold">C</span> তে পৌঁছালে (ভেক্টর $\vec{Q}$)।</p>
+              <p class="border-t border-slate-800 pt-2 text-emerald-300 font-semibold">
+                🎯 <b>চূড়ান্ত সরণ ($\vec{R}$):</b> আদিবিন্দু A থেকে সরাসরি শেষবিন্দু C পর্যন্ত টানা ভেক্টরটিই হলো লব্ধি $\vec{AC} = \vec{R}$।
+              </p>
+            </div>
+
+            <div class="space-y-3 bg-slate-900/90 p-4 rounded-xl border border-brand-border">
+              <div class="text-xs font-bold text-slate-300 mb-2">ভেক্টরের দৈর্ঘ্য ও কোণ পরিবর্তন:</div>
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1">
+                  <span class="text-blue-400">$\vec{P}$ এর মান:</span>
+                  <span id="tri-p-len" class="text-white">180 px</span>
+                </div>
+                <input type="range" id="slider-tri-p" min="80" max="250" value="180" class="w-full accent-blue-400 cursor-pointer" oninput="drawTriangleCanvas()">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1">
+                  <span class="text-amber-400">$\vec{Q}$ এর মান:</span>
+                  <span id="tri-q-len" class="text-white">150 px</span>
+                </div>
+                <input type="range" id="slider-tri-q" min="80" max="220" value="150" class="w-full accent-amber-400 cursor-pointer" oninput="drawTriangleCanvas()">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-mono mb-1">
+                  <span class="text-pink-400">মধ্যবর্তী কোণ ($\alpha$):</span>
+                  <span id="tri-angle-val" class="text-white">60°</span>
+                </div>
+                <input type="range" id="slider-tri-angle" min="15" max="160" value="60" class="w-full accent-pink-400 cursor-pointer" oninput="drawTriangleCanvas()">
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- MODULE 4: যোজন ও বিয়োজন (2D / 3D INTERACTIVE) -->
+    <!-- ========================================================================= -->
+    <section id="sec-vector-ops" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-amber">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-amber">Module 04</span>
+            <h2 class="text-2xl md:text-3xl font-bold text-white mt-1">ভেক্টরের যোজন ও বিয়োজন (Vector Operations in 2D & 3D)</h2>
+            <p class="text-slate-300 mt-2 text-base leading-relaxed">
+              <b>যোজন:</b> উপাংশ অনুসারে সরাসরি যোগ $(\vec{A}+\vec{B})$। <br>
+              <b>বিয়োজন:</b> মূল ভেক্টরের সাথে অপর ভেক্টরের বিপরীত ভেক্টর যোগ করা: $\vec{A} - \vec{B} = \vec{A} + (-\vec{B})$।
+            </p>
+          </div>
+          
+          <div class="flex items-center gap-2 bg-slate-900 p-1.5 rounded-xl border border-brand-border">
+            <button id="btn-mode-add" onclick="setOpMode('add')" class="px-4 py-2 rounded-lg text-xs font-bold font-mono transition bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md">
+              <i class="fa-solid fa-plus mr-1"></i> যোজন ($\vec{A} + \vec{B}$)
+            </button>
+            <button id="btn-mode-sub" onclick="setOpMode('sub')" class="px-4 py-2 rounded-lg text-xs font-bold font-mono transition bg-slate-800 text-slate-400 hover:text-white">
+              <i class="fa-solid fa-minus mr-1"></i> বিয়োগ ($\vec{A} - \vec{B}$)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive Canvas Viewport -->
+        <div class="lg:col-span-7 glass-panel p-4 rounded-2xl flex flex-col items-center">
+          <div class="w-full flex flex-wrap justify-between items-center mb-3 gap-2">
+            <!-- Mode Indicator -->
+            <div class="text-xs font-mono flex items-center gap-2 text-slate-300">
+              <span id="op-badge-mode" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold">
+                মোড: যোজন (Addition)
+              </span>
+            </div>
+
+            <!-- 2D / 3D SWITCHER & CONTROLS -->
+            <div class="flex items-center gap-2">
+              <!-- 2D / 3D Segmented Control -->
+              <div class="flex items-center p-1 rounded-xl bg-slate-900 border border-brand-border">
+                <button id="btn-ops-dim-2d" onclick="setOpsDimension('2D')" class="px-3 py-1 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white">
+                  2D ভিউ
+                </button>
+                <button id="btn-ops-dim-3d" onclick="setOpsDimension('3D')" class="px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-gradient-to-r from-brand-amber to-emerald-500 text-white shadow-md">
+                  3D ভিউ 🌐
+                </button>
+              </div>
+
+              <!-- 3D Auto Rotate Button -->
+              <button id="btn-ops-auto-rotate" onclick="toggleOpsAutoRotate()" class="hidden text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                <i class="fa-solid fa-arrows-rotate mr-1" id="opsRotateIcon"></i> অটো-ঘূর্ণন
+              </button>
+
+              <button onclick="resetOpsVector()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                <i class="fa-solid fa-rotate-left mr-1"></i> রিসেট
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas Wrapper -->
+          <div class="relative w-full overflow-hidden rounded-xl border border-brand-border">
+            <canvas id="opsCanvas" width="650" height="420" class="interactive-canvas w-full h-[380px] md:h-[420px]"></canvas>
+            
+            <div id="ops-canvas-instruction" class="absolute bottom-3 left-3 bg-black/70 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/10 text-xs font-mono text-slate-300 pointer-events-none">
+              💡 ৩D মোড: স্ক্রিনে ড্র্যাগ করে ৩৬০° স্পেস ভেক্টর যোজন ও বিয়োজন দেখো!
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Live Analysis Sidebar -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="glass-panel p-5 rounded-2xl border-t-2 border-brand-amber space-y-4">
+            <h4 class="text-sm font-semibold text-amber-300 uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-square-binary"></i> উপাংশভিত্তিক লাইভ বিশ্লেষণ
+            </h4>
+
+            <div class="grid grid-cols-2 gap-3 bg-slate-900/80 p-3.5 rounded-xl border border-slate-800">
+              <!-- Vector A -->
+              <div class="space-y-2">
+                <div class="text-xs font-bold text-cyan-300 border-b border-slate-800 pb-1 flex justify-between items-center">
+                  <span>ভেক্টর $\vec{A}$</span>
+                  <span class="text-[10px] text-cyan-400/80 font-mono">(সায়ান)</span>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+                    <span>$A_x$:</span>
+                    <span id="op-ax-val" class="text-xs text-white font-bold">4</span>
+                  </div>
+                  <input type="range" id="slider-op-ax" min="-8" max="8" value="4" class="w-full accent-cyan-400 cursor-pointer" oninput="updateOpsFromSliders()">
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+                    <span>$A_y$:</span>
+                    <span id="op-ay-val" class="text-xs text-white font-bold">3</span>
+                  </div>
+                  <input type="range" id="slider-op-ay" min="-8" max="8" value="3" class="w-full accent-cyan-400 cursor-pointer" oninput="updateOpsFromSliders()">
+                </div>
+                <div id="container-ops-az" class="block">
+                  <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+                    <span class="text-pink-400 font-bold">$A_z$:</span>
+                    <span id="op-az-val" class="text-xs text-white font-bold">2</span>
+                  </div>
+                  <input type="range" id="slider-op-az" min="-8" max="8" value="2" class="w-full accent-pink-400 cursor-pointer" oninput="updateOpsFromSliders()">
+                </div>
+              </div>
+
+              <!-- Vector B -->
+              <div class="space-y-2">
+                <div class="text-xs font-bold text-purple-300 border-b border-slate-800 pb-1 flex justify-between items-center">
+                  <span>ভেক্টর $\vec{B}$</span>
+                  <span class="text-[10px] text-purple-400/80 font-mono">(বেগুনী)</span>
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+                    <span>$B_x$:</span>
+                    <span id="op-bx-val" class="text-xs text-white font-bold">2</span>
+                  </div>
+                  <input type="range" id="slider-op-bx" min="-8" max="8" value="2" class="w-full accent-purple-400 cursor-pointer" oninput="updateOpsFromSliders()">
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+                    <span>$B_y$:</span>
+                    <span id="op-by-val" class="text-xs text-white font-bold">-2</span>
+                  </div>
+                  <input type="range" id="slider-op-by" min="-8" max="8" value="-2" class="w-full accent-purple-400 cursor-pointer" oninput="updateOpsFromSliders()">
+                </div>
+                <div id="container-ops-bz" class="block">
+                  <div class="flex justify-between text-[11px] text-slate-400 font-mono">
+                    <span class="text-pink-400 font-bold">$B_z$:</span>
+                    <span id="op-bz-val" class="text-xs text-white font-bold">4</span>
+                  </div>
+                  <input type="range" id="slider-op-bz" min="-8" max="8" value="4" class="w-full accent-pink-400 cursor-pointer" oninput="updateOpsFromSliders()">
+                </div>
+              </div>
+            </div>
+
+            <!-- Mathematical Output Cards -->
+            <div class="bg-slate-900/95 p-4 rounded-xl border border-brand-border font-mono space-y-2.5 text-xs">
+              <div class="text-slate-400 font-sans font-semibold">উপাংশ সূত্রে ফলাফল:</div>
+              <div id="op-calc-line1" class="text-slate-200 min-h-[22px]"></div>
+              <div id="op-calc-line2" class="text-amber-300 font-semibold min-h-[22px]"></div>
+              <div id="op-calc-result" class="text-sm font-bold text-emerald-400 pt-1 border-t border-slate-800 min-h-[24px]"></div>
+              <div id="op-calc-mag" class="text-xs text-cyan-300 font-bold min-h-[20px]"></div>
+              <div id="op-calc-angle" class="text-xs text-purple-300 pt-1 border-t border-slate-800/60 min-h-[20px]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- MODULE 5: দিক কোসাইন (DIRECTION COSINES 3D INTERACTIVE) -->
+    <!-- ========================================================================= -->
+    <section id="sec-dir-cos" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-cyan">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-cyan">Module 05</span>
+            <h2 class="text-2xl md:text-3xl font-bold text-white mt-1">দিক কোসাইন ও দিক কোণ (Direction Cosines & Angles)</h2>
+            <p class="text-slate-300 mt-2 text-base leading-relaxed">
+              ত্রিমাত্রিক স্থানে কোনো ভেক্টর $\vec{A} = A_x\hat{i} + A_y\hat{j} + A_z\hat{k}$ অক্ষত্রয়ের সাথে $\alpha, \beta, \gamma$ কোণ তৈরি করলে $\cos\alpha, \cos\beta, \cos\gamma$-কে ভেক্টরটির <b>দিক কোসাইন</b> $(l, m, n)$ বলে।
+            </p>
+          </div>
+          
+          <div class="bg-slate-900/90 border border-brand-border p-3.5 rounded-xl font-mono text-xs text-cyan-300 text-center min-w-[260px] space-y-1">
+            <div class="text-[11px] text-slate-400 font-sans">মৌলিক উপপাদ্য (Theorem):</div>
+            <div class="text-amber-300 font-bold text-sm">$\cos^2\alpha + \cos^2\beta + \cos^2\gamma = 1$</div>
+            <div class="text-purple-300 text-[11px]">$\sin^2\alpha + \sin^2\beta + \sin^2\gamma = 2$</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Interactive 3D Canvas Viewport -->
+        <div class="lg:col-span-7 glass-panel p-4 rounded-2xl flex flex-col items-center">
+          <div class="w-full flex flex-wrap justify-between items-center mb-3 gap-2">
+            <div class="text-xs font-mono flex items-center gap-2 text-slate-300">
+              <span class="px-2.5 py-1 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-bold">
+                <i class="fa-solid fa-cube mr-1"></i> ৩D দিক কোণ ভিজ্যুয়ালাইজার
+              </span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button id="btn-cos-auto-rotate" onclick="toggleCosAutoRotate()" class="text-xs bg-slate-800 hover:bg-slate-700 text-cyan-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                <i class="fa-solid fa-arrows-rotate mr-1" id="cosRotateIcon"></i> অটো-ঘূর্ণন
+              </button>
+
+              <button onclick="resetCosVector()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition">
+                <i class="fa-solid fa-rotate-left mr-1"></i> রিসেট
+              </button>
+            </div>
+          </div>
+
+          <!-- Canvas Wrapper -->
+          <div class="relative w-full overflow-hidden rounded-xl border border-brand-border">
+            <canvas id="cosCanvas" width="650" height="420" class="interactive-canvas w-full h-[380px] md:h-[420px]"></canvas>
+            
+            <div id="cos-canvas-instruction" class="absolute bottom-3 left-3 bg-black/70 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/10 text-xs font-mono text-slate-300 pointer-events-none">
+              💡 ৩D মোড: স্ক্রিনে ড্র্যাগ করে ৩৬০° কোণে অক্ষত্রয়ের সাথে উৎপন্ন কোণ $\alpha, \beta, \gamma$ পর্যবেক্ষণ করো!
+            </div>
+          </div>
+
+          <!-- Legend Bar -->
+          <div class="w-full mt-3 grid grid-cols-3 gap-2 text-center text-xs font-mono">
+            <div class="bg-cyan-950/40 border border-cyan-500/30 p-2 rounded-lg text-cyan-300">
+              <span class="font-bold">X-অক্ষ: $\alpha$</span><br><span id="cos-legend-alpha" class="text-white font-bold">0°</span>
+            </div>
+            <div class="bg-purple-950/40 border border-purple-500/30 p-2 rounded-lg text-purple-300">
+              <span class="font-bold">Y-অক্ষ: $\beta$</span><br><span id="cos-legend-beta" class="text-white font-bold">0°</span>
+            </div>
+            <div class="bg-emerald-950/40 border border-emerald-500/30 p-2 rounded-lg text-emerald-300">
+              <span class="font-bold">Z-অক্ষ: $\gamma$</span><br><span id="cos-legend-gamma" class="text-white font-bold">0°</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls & Calculations Sidebar -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- Preset Buttons -->
+          <div class="glass-panel p-4 rounded-2xl border-t-2 border-brand-cyan space-y-3">
+            <div class="text-xs font-semibold text-cyan-300 uppercase tracking-wider flex items-center justify-between">
+              <span><i class="fa-solid fa-wand-magic-sparkles mr-1"></i> জনপ্রিয় এক্সাম প্রিসেট</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs font-mono">
+              <button onclick="setCosPreset('std')" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 hover:border-cyan-500/40 transition text-left">
+                <span class="text-cyan-400 font-bold">স্ট্যান্ডার্ড:</span> $2\hat{i}+3\hat{j}+6\hat{k}$
+              </button>
+              <button onclick="setCosPreset('equal')" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 hover:border-cyan-500/40 transition text-left">
+                <span class="text-amber-400 font-bold">সমান কোণ:</span> $4\hat{i}+4\hat{j}+4\hat{k}$
+              </button>
+              <button onclick="setCosPreset('xaxis')" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 hover:border-cyan-500/40 transition text-left">
+                <span class="text-emerald-400 font-bold">X-অক্ষ:</span> $6\hat{i}+0\hat{j}+0\hat{k}$
+              </button>
+              <button onclick="setCosPreset('neg')" class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 hover:border-cyan-500/40 transition text-left">
+                <span class="text-pink-400 font-bold">নেগেটিভ:</span> $3\hat{i}-4\hat{j}+12\hat{k}$
+              </button>
+            </div>
+          </div>
+
+          <!-- Component Sliders -->
+          <div class="glass-panel p-4 rounded-2xl border-t-2 border-brand-purple space-y-3">
+            <h4 class="text-xs font-semibold text-purple-300 uppercase tracking-wider flex items-center gap-2">
+              <i class="fa-solid fa-sliders"></i> উপাংশ পরিবর্তন করো ($A_x, A_y, A_z$)
+            </h4>
+
+            <div class="space-y-2.5 bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+              <div>
+                <div class="flex justify-between text-xs text-slate-400 font-mono mb-1">
+                  <span class="text-cyan-300 font-bold">$A_x$ (X-উপাংশ):</span>
+                  <span id="cos-ax-val" class="text-white font-bold">2</span>
+                </div>
+                <input type="range" id="slider-cos-ax" min="-10" max="10" value="2" class="w-full accent-cyan-400 cursor-pointer" oninput="updateCosFromSliders()">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs text-slate-400 font-mono mb-1">
+                  <span class="text-purple-300 font-bold">$A_y$ (Y-উপাংশ):</span>
+                  <span id="cos-ay-val" class="text-white font-bold">3</span>
+                </div>
+                <input type="range" id="slider-cos-ay" min="-10" max="10" value="3" class="w-full accent-purple-400 cursor-pointer" oninput="updateCosFromSliders()">
+              </div>
+              <div>
+                <div class="flex justify-between text-xs text-slate-400 font-mono mb-1">
+                  <span class="text-emerald-300 font-bold">$A_z$ (Z-উপাংশ):</span>
+                  <span id="cos-az-val" class="text-white font-bold">6</span>
+                </div>
+                <input type="range" id="slider-cos-az" min="-10" max="10" value="6" class="w-full accent-emerald-400 cursor-pointer" oninput="updateCosFromSliders()">
+              </div>
+            </div>
+          </div>
+
+          <!-- Mathematical Results & Verification -->
+          <div class="glass-panel p-4 rounded-2xl border-t-2 border-emerald-500 font-mono space-y-3 text-xs">
+            <h4 class="text-xs font-semibold text-emerald-300 uppercase tracking-wider flex items-center justify-between font-sans">
+              <span><i class="fa-solid fa-square-root-variable mr-1"></i> লাইভ গাণিতিক বিশ্লেষণ</span>
+              <span id="cos-verify-badge" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold">
+                $\sum \cos^2 = 1.000$ ✅
+              </span>
+            </h4>
+
+            <div class="space-y-2 bg-slate-900/90 p-3 rounded-xl border border-brand-border">
+              <div class="text-slate-300 border-b border-slate-800 pb-1.5" id="cos-vec-str"></div>
+              <div class="text-cyan-300" id="cos-calc-mag"></div>
+              <div class="space-y-1 pt-1 border-t border-slate-800/80">
+                <div class="text-cyan-200" id="cos-calc-l"></div>
+                <div class="text-purple-200" id="cos-calc-m"></div>
+                <div class="text-emerald-200" id="cos-calc-n"></div>
+              </div>
+              <div class="pt-1.5 border-t border-slate-800 text-amber-300 font-bold" id="cos-calc-identity"></div>
+              <div class="text-pink-300" id="cos-calc-sin-identity"></div>
+              <div class="text-slate-300 pt-1 border-t border-slate-800/60" id="cos-calc-unit-vec"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- MODULE 6: ২৫টি সুনির্দিষ্ট টপিক কুইজ -->
+    <!-- ========================================================================= -->
+    <section id="sec-quiz-zone" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-pink">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-pink">Topic-wise Master Arena</span>
+            <h2 class="text-2xl md:text-3xl font-bold text-white mt-1">ভেক্টর ২৫ স্পেশাল কুইজ 🏆</h2>
+            <p class="text-slate-300 mt-2 text-base">
+              অবস্থান ভেক্টর, মান, ত্রিভুজ সূত্র, যোজন-বিয়োজন এবং দিক কোসাইনের ওপর বোর্ড ও ভর্তি পরীক্ষার ২৫টি স্ট্যান্ডার্ড প্রবলেম।
+            </p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-pink-950/40 border border-pink-500/30 p-3 rounded-xl text-center min-w-[140px]">
+              <div class="text-xs text-pink-300 mb-0.5">অগ্রগতি</div>
+              <div id="quiz-progress-text" class="text-lg font-bold text-white font-mono">প্রশ্ন ০/২৫</div>
+            </div>
+            <div class="bg-emerald-950/40 border border-emerald-500/30 p-3 rounded-xl text-center min-w-[140px]">
+              <div class="text-xs text-emerald-300 mb-0.5">সঠিক উত্তর</div>
+              <div id="quiz-correct-count" class="text-lg font-bold text-emerald-400 font-mono">০ টি</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ START SCREEN -->
+      <div id="quiz-start-screen" class="max-w-4xl mx-auto glass-panel p-6 md:p-10 rounded-3xl border border-brand-border space-y-6 text-center">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-gradient-to-tr from-brand-pink via-purple-600 to-cyan-400 flex items-center justify-center text-white text-3xl shadow-xl shadow-pink-500/25">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+
+        <div class="space-y-2">
+          <span class="text-xs font-mono uppercase tracking-widest text-brand-pink px-3 py-1 rounded-full bg-pink-500/10 border border-pink-500/30">
+            HSC & Admission Master Arena
+          </span>
+          <h3 class="text-2xl md:text-3xl font-bold text-white">ভেক্টর ২৫ স্পেশাল মাস্টার কুইজ</h3>
+          <p class="text-slate-400 text-sm max-w-xl mx-auto">
+            বোর্ড পরীক্ষা, BUET, DU, CKET ও মেডিকেলের ২৫টি বাছাইকৃত গুরুত্বপূর্ণ কনসেপচুয়াল MCQ সমাধান করে নিজের প্রস্তুতি যাচাই করো।
+          </p>
+        </div>
+
+        <!-- Rules Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto text-left font-mono">
+          <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
+            <span class="text-xs text-slate-400 block"><i class="fa-solid fa-list-check text-cyan-400 mr-1"></i> মোট প্রশ্ন</span>
+            <span class="text-base font-bold text-white">২৫ টি MCQ</span>
+          </div>
+          <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
+            <span class="text-xs text-slate-400 block"><i class="fa-solid fa-award text-amber-400 mr-1"></i> মোট নম্বর</span>
+            <span class="text-base font-bold text-amber-300">২৫ নম্বর (১×২৫)</span>
+          </div>
+          <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
+            <span class="text-xs text-slate-400 block"><i class="fa-solid fa-stopwatch text-pink-400 mr-1"></i> সময়সীমা</span>
+            <span class="text-base font-bold text-pink-300">৩৭ সে. / প্রশ্ন</span>
+          </div>
+          <div class="bg-slate-900/90 p-3.5 rounded-xl border border-slate-800">
+            <span class="text-xs text-slate-400 block"><i class="fa-solid fa-book-open text-emerald-400 mr-1"></i> নেগেটিভ মার্ক</span>
+            <span class="text-base font-bold text-emerald-300">নেই (০.০০)</span>
+          </div>
+        </div>
+
+        <!-- Topics Covered -->
+        <div class="bg-slate-900/60 p-4 rounded-2xl border border-slate-800/80 max-w-2xl mx-auto text-xs text-slate-300 font-mono flex flex-wrap justify-center gap-2">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-cyan-300">১. অবস্থান ভেক্টর</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-purple-300">২. ভেক্টরের মান</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-emerald-300">৩. ত্রিভুজ সূত্র</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-pink-300">৪. যোজন ও বিয়োজন</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-amber-300">৫. দিক কোসাইন</span>
+        </div>
+
+        <!-- Start Button -->
+        <div class="pt-2">
+          <button onclick="startQuizExam()" class="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-brand-pink via-purple-600 to-brand-cyan text-white font-bold text-base shadow-xl shadow-pink-500/25 hover:shadow-cyan-500/30 hover:scale-105 transition transform cursor-pointer">
+            <i class="fa-solid fa-play mr-2"></i> কুইজ পরীক্ষা শুরু করো 🚀
+          </button>
+        </div>
+      </div>
+
+      <!-- ACTIVE QUIZ CONTAINER (Initially Hidden) -->
+      <div id="quiz-active-container" class="hidden space-y-6">
+        <!-- Question Palette (1 to 25 Quick Jump) -->
+        <div class="glass-panel p-4 rounded-2xl border border-brand-border">
+          <div class="text-xs text-slate-400 mb-2 font-mono flex items-center justify-between">
+            <span><i class="fa-solid fa-list-ol mr-1 text-cyan-400"></i> প্রশ্ন নির্বাচন করো (Question Palette):</span>
+            <span class="text-[11px] text-slate-500">সবুজ = সঠিক, লাল = ভুল</span>
+          </div>
+          <div id="quiz-palette" class="grid grid-cols-5 sm:grid-cols-10 md:grid-cols-25 gap-1.5 font-mono text-xs"></div>
+        </div>
+
+        <!-- Active Quiz Card -->
+        <div class="max-w-4xl mx-auto glass-panel p-6 md:p-8 rounded-3xl border border-brand-border space-y-6">
+          <div id="quiz-card">
+            <div class="flex flex-wrap items-center justify-between border-b border-slate-800 pb-4 gap-2">
+              <div class="flex items-center gap-2">
+                <span id="q-standard-badge" class="text-xs font-mono font-bold px-2.5 py-1 rounded-md bg-purple-500/20 text-purple-300 border border-purple-500/30 uppercase tracking-wider">
+                  [ঢাকা বোর্ড]
+                </span>
+                <span id="q-topic-badge" class="text-xs font-mono text-slate-400">
+                  অবস্থান ভেক্টর
+                </span>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <!-- 37s Question Countdown Timer -->
+                <div id="q-timer-badge" class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/60 border border-amber-500/40 text-amber-300 text-xs font-mono font-bold transition">
+                  <i class="fa-solid fa-stopwatch text-amber-400" id="q-timer-icon"></i>
+                  <span id="q-timer-text">৩৭ সে.</span>
+                </div>
+                <span id="q-number" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-cyan-300 font-bold border border-slate-700">প্রশ্ন ১/২৫</span>
+              </div>
+            </div>
+
+            <!-- Timer Progress Bar -->
+            <div class="w-full bg-slate-800/80 h-1.5 rounded-full overflow-hidden mt-3">
+              <div id="q-timer-bar" class="h-full bg-gradient-to-r from-cyan-400 via-amber-400 to-rose-500 transition-all duration-1000 ease-linear" style="width: 100%;"></div>
+            </div>
+
+            <h3 id="q-question" class="text-lg md:text-xl font-bold text-white mt-4 leading-relaxed"></h3>
+
+            <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-6 font-mono text-sm"></div>
+
+            <div id="q-explanation" class="hidden mt-6 p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-sm space-y-2 transition"></div>
+
+            <div class="flex justify-between items-center mt-6 pt-4 border-t border-slate-800">
+              <div class="text-xs text-slate-400">
+                <span id="q-feedback">সঠিক উত্তর নির্বাচন করো</span>
+              </div>
+              <div class="flex gap-2">
+                <button id="q-prev-btn" onclick="prevQuizQuestion()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+                  <i class="fa-solid fa-arrow-left mr-1"></i> আগের প্রশ্ন
+                </button>
+                <button id="q-next-btn" onclick="nextQuizQuestion()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-white font-bold text-xs shadow-lg shadow-cyan-500/20 hover:opacity-90 transition">
+                  পরবর্তী প্রশ্ন <i class="fa-solid fa-arrow-right ml-1"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- MODULE 6: ফর্মুলা চিটশিট -->
+    <!-- ========================================================================= -->
+    <section id="sec-formula-sheet" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-amber-500">
+        <h2 class="text-2xl md:text-3xl font-bold text-white">ভেক্টর কুইক রিভিশন চিটশিট 📜</h2>
+        <p class="text-slate-300 mt-2 text-base">
+          পরীক্ষার রিভিশনের জন্য মূল সূত্র ও সমীকরণসমূহ এক নজরে:
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border space-y-3">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-brand-cyan flex items-center justify-center font-bold text-sm">১</div>
+          <h3 class="text-lg font-bold text-white">অবস্থান ভেক্টর</h3>
+          <p class="text-xs text-slate-400">মূলবিন্দু $(0,0,0)$ এর সাপেক্ষে $P(x,y,z)$ বিন্দুর ভেক্টর:</p>
+          <div class="bg-slate-900/90 p-3 rounded-xl font-mono text-cyan-300 text-sm font-bold math-render">
+            $\vec{r} = x\hat{i} + y\hat{j} + z\hat{k}$
+          </div>
+        </div>
+
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border space-y-3">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/20 text-brand-purple flex items-center justify-center font-bold text-sm">২</div>
+          <h3 class="text-lg font-bold text-white">ভেক্টরের মান</h3>
+          <p class="text-xs text-slate-400">যেকোনো ভেক্টর $\vec{A} = A_x\hat{i} + A_y\hat{j} + A_z\hat{k}$ এর মান:</p>
+          <div class="bg-slate-900/90 p-3 rounded-xl font-mono text-purple-300 text-sm font-bold math-render">
+            $|\vec{A}| = \sqrt{A_x^2 + A_y^2 + A_z^2}$
+          </div>
+        </div>
+
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border space-y-3">
+          <div class="w-8 h-8 rounded-lg bg-pink-500/20 text-brand-pink flex items-center justify-center font-bold text-sm">৩</div>
+          <h3 class="text-lg font-bold text-white">একক ভেক্টর</h3>
+          <p class="text-xs text-slate-400">ভেক্টরকে তার মান দিয়ে ভাগ করে প্রাপ্ত একক মানের ভেক্টর:</p>
+          <div class="bg-slate-900/90 p-3 rounded-xl font-mono text-pink-300 text-sm font-bold math-render">
+            $\hat{a} = \frac{\vec{A}}{|\vec{A}|}, \quad (|\vec{A}| \neq 0)$
+          </div>
+        </div>
+
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border space-y-3">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-brand-green flex items-center justify-center font-bold text-sm">৪</div>
+          <h3 class="text-lg font-bold text-white">ত্রিভুজ সূত্র</h3>
+          <p class="text-xs text-slate-400">একই ক্রমে দুই বাহুর ভেক্টরের যোগফল তৃতীয় বিপরীত বাহু:</p>
+          <div class="bg-slate-900/90 p-3 rounded-xl font-mono text-emerald-300 text-sm font-bold math-render">
+            $\vec{R} = \vec{P} + \vec{Q}$
+          </div>
+        </div>
+
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border space-y-3">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-brand-amber flex items-center justify-center font-bold text-sm">৫</div>
+          <h3 class="text-lg font-bold text-white">ভেক্টরের যোজন</h3>
+          <p class="text-xs text-slate-400">উপাংশ আকারে সরাসরি যোগ:</p>
+          <div class="bg-slate-900/90 p-3 rounded-xl font-mono text-amber-300 text-sm font-bold math-render">
+            $\vec{A}+\vec{B} = (A_x+B_x)\hat{i} + (A_y+B_y)\hat{j}$
+          </div>
+        </div>
+
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border space-y-3">
+          <div class="w-8 h-8 rounded-lg bg-red-500/20 text-red-400 flex items-center justify-center font-bold text-sm">৬</div>
+          <h3 class="text-lg font-bold text-white">ভেক্টরের বিয়োজন</h3>
+          <p class="text-xs text-slate-400">বিপরীত ভেক্টরের সাথে যোগ:</p>
+          <div class="bg-slate-900/90 p-3 rounded-xl font-mono text-red-300 text-sm font-bold math-render">
+            $\vec{A}-\vec{B} = (A_x-B_x)\hat{i} + (A_y-B_y)\hat{j}$
+          </div>
+        </div>
+
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border space-y-3 md:col-span-2 lg:col-span-3">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold text-sm">৭</div>
+          <h3 class="text-lg font-bold text-white">দিক কোসাইন (Direction Cosines) ও গুরুত্বপূর্ণ বৈশিষ্ট্য</h3>
+          <p class="text-xs text-slate-400">ত্রিমাত্রিক ভেক্টর $\vec{A}$ এর অক্ষত্রয়ের সাথে কোণ $\alpha, \beta, \gamma$ হলে:</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div class="bg-slate-900/90 p-3 rounded-xl font-mono text-cyan-300 text-xs math-render">
+              $l = \cos\alpha = \frac{A_x}{|\vec{A}|}$ <br>
+              $m = \cos\beta = \frac{A_y}{|\vec{A}|}$ <br>
+              $n = \cos\gamma = \frac{A_z}{|\vec{A}|}$
+            </div>
+            <div class="bg-slate-900/90 p-3 rounded-xl font-mono text-amber-300 text-xs math-render flex flex-col justify-center">
+              <div>$\cos^2\alpha + \cos^2\beta + \cos^2\gamma = 1$</div>
+              <div class="text-purple-300 mt-1">$\sin^2\alpha + \sin^2\beta + \sin^2\gamma = 2$</div>
+            </div>
+            <div class="bg-slate-900/90 p-3 rounded-xl font-mono text-emerald-300 text-xs math-render flex flex-col justify-center">
+              <div>$\hat{a} = l\hat{i} + m\hat{j} + n\hat{k}$</div>
+              <div class="text-slate-400 text-[11px] mt-1">সমান কোণে: $\cos\alpha = \frac{1}{\sqrt{3}}$</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="mt-auto border-t border-brand-border/60 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div>ভেক্টরের মহাবিশ্ব • অবস্থান ভেক্টর, মান, ত্রিভুজ সূত্র ও যোজন-বিয়োজন</div>
+      <div class="font-mono text-slate-400">
+        HTML5 • TailwindCSS • KaTeX Core Engine • 2D/3D Interactive Canvas
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================= -->
+  <!-- JAVASCRIPT ENGINE -->
+  <!-- ========================================================================= -->
+  <script>
+    /* =========================================================
+       KATEX ENGINE
+       ========================================================= */
+    function setMath(elementId, latexStr, isDisplay = false) {
+      const el = typeof elementId === 'string' ? document.getElementById(elementId) : elementId;
+      if (!el) return;
+
+      let clean = latexStr.trim();
+      if (clean.startsWith('\\(') && clean.endsWith('\\)')) clean = clean.slice(2, -2).trim();
+      else if (clean.startsWith('$$') && clean.endsWith('$$')) clean = clean.slice(2, -2).trim();
+      else if (clean.startsWith('$') && clean.endsWith('$')) clean = clean.slice(1, -1).trim();
+
+      if (window.katex) {
+        try {
+          katex.render(clean, el, { displayMode: isDisplay, throwOnError: false });
+          return;
+        } catch (e) {
+          console.error("KaTeX Error:", e);
+        }
+      }
+      el.innerText = clean;
+    }
+
+    function renderAllKaTeX() {
+      if (window.renderMathInElement) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            {left: '$$', right: '$$', display: true},
+            {left: '$', right: '$', display: false},
+            {left: '\\(', right: '\\)', display: false},
+            {left: '\\[', right: '\\]', display: true}
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    /* =========================================================
+       AUDIO SYNTHESIS
+       ========================================================= */
+    let audioEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTone(freq, type = 'sine', duration = 0.15) {
+      if (!audioEnabled) return;
+      try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('soundIcon');
+      const text = document.getElementById('soundText');
+      if (audioEnabled) {
+        icon.className = 'fa-solid fa-volume-high';
+        text.innerText = 'সাউন্ড: অন';
+        playTone(587.33);
+      } else {
+        icon.className = 'fa-solid fa-volume-xmark';
+        text.innerText = 'সাউন্ড: অফ';
+      }
+    }
+
+    /* =========================================================
+       TABS CONTROLLER
+       ========================================================= */
+    function switchTab(tabId) {
+      playTone(440, 'sine', 0.08);
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(el => {
+        el.classList.remove('active');
+        el.classList.add('bg-slate-800/60', 'text-slate-300');
+      });
+
+      const activeSection = document.getElementById('sec-' + tabId);
+      const activeBtn = document.getElementById('tab-' + tabId);
+
+      if (activeSection) activeSection.classList.remove('hidden');
+      if (activeBtn) {
+        activeBtn.classList.add('active');
+        activeBtn.classList.remove('bg-slate-800/60', 'text-slate-300');
+      }
+
+      renderAllKaTeX();
+
+      if (tabId === 'pos-vector') initPosCanvas();
+      if (tabId === 'magnitude') {
+        initMagCanvas();
+        calculateMagnitudeLive();
+      }
+      if (tabId === 'triangle-law') initTriCanvas();
+      if (tabId === 'vector-ops') initOpsCanvas();
+      if (tabId === 'dir-cos') {
+        initCosCanvas();
+        calculateCosLive();
+      }
+      if (tabId === 'quiz-zone') {
+        startQuestionTimer();
+      } else {
+        stopQuestionTimer();
+      }
+    }
+
+    /* =========================================================
+       MODULE 1: POSITION VECTOR (2D & 3D DUAL ENGINE)
+       ========================================================= */
+    let posCanvas, posCtx;
+    let posDimension = '3D'; // '2D' or '3D'
+    let posPoint = { x: 4, y: 3, z: 5 };
+    const GRID_SIZE_2D = 28;
+
+    // 3D Camera Angles & Rotation
+    let rotX = 0.55; // pitch (elevation angle above XY ground)
+    let rotY = -0.65; // yaw (azimuth around vertical Z axis)
+    let isDraggingCanvas = false;
+    let lastMousePos = { x: 0, y: 0 };
+    let isAutoRotating = false;
+    let autoRotateAnimId = null;
+
+    function setPosDimension(dim) {
+      posDimension = dim;
+      playTone(dim === '3D' ? 620 : 440, 'sine', 0.1);
+
+      const btn2D = document.getElementById('btn-dim-2d');
+      const btn3D = document.getElementById('btn-dim-3d');
+      const sliderZContainer = document.getElementById('container-slider-z');
+      const autoRotateBtn = document.getElementById('btn-auto-rotate');
+      const instruction = document.getElementById('canvas-instruction');
+      const title = document.getElementById('pos-canvas-title');
+
+      if (dim === '2D') {
+        btn2D.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-gradient-to-r from-brand-purple to-brand-cyan text-white shadow-md';
+        btn3D.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white';
+        sliderZContainer.classList.add('hidden');
+        autoRotateBtn.classList.add('hidden');
+        if (isAutoRotating) toggleAutoRotate();
+        instruction.innerText = '💡 ২D মোড: গ্রিডের যেকোনো স্থানে ক্লিক বা ড্র্যাগ করে বিন্দু P(x, y) এর অবস্থান বদলাও!';
+        title.innerText = 'ইন্টারেক্টিভ ২D ল্যাব: গ্রিডে বিন্দু ড্র্যাগ করো';
+        setMath('pos-header-formula', '\\vec{r} = x\\hat{i} + y\\hat{j}');
+      } else {
+        btn3D.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-gradient-to-r from-brand-purple to-brand-cyan text-white shadow-md';
+        btn2D.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white';
+        sliderZContainer.classList.remove('hidden');
+        autoRotateBtn.classList.remove('hidden');
+        instruction.innerText = '💡 ৩D মোড: XY-অনুভূমিক তল ও উল্লম্ব Z-অক্ষসহ স্পেস ভেক্টর ৩৬০° ঘুরিয়ে দেখো!';
+        title.innerText = 'ইন্টারেক্টিভ ৩D ল্যাব: ৩৬০° ঘুরিয়ে স্পেস ভেক্টর দেখো';
+        setMath('pos-header-formula', '\\vec{r} = x\\hat{i} + y\\hat{j} + z\\hat{k}');
+      }
+
+      updatePosMathDisplay();
+      drawPosCanvas();
+    }
+
+    function toggleAutoRotate() {
+      isAutoRotating = !isAutoRotating;
+      const icon = document.getElementById('rotateIcon');
+      const btn = document.getElementById('btn-auto-rotate');
+
+      if (isAutoRotating) {
+        btn.classList.add('bg-purple-900/60', 'border-purple-500');
+        icon.classList.add('animate-spin');
+        animateAutoRotate();
+      } else {
+        btn.classList.remove('bg-purple-900/60', 'border-purple-500');
+        icon.classList.remove('animate-spin');
+        if (autoRotateAnimId) cancelAnimationFrame(autoRotateAnimId);
+      }
+    }
+
+    function animateAutoRotate() {
+      if (!isAutoRotating || posDimension !== '3D') return;
+      rotY += 0.008;
+      drawPosCanvas();
+      autoRotateAnimId = requestAnimationFrame(animateAutoRotate);
+    }
+
+    function initPosCanvas() {
+      posCanvas = document.getElementById('posCanvas');
+      if (!posCanvas) return;
+      posCtx = posCanvas.getContext('2d');
+
+      const rect = posCanvas.getBoundingClientRect();
+      posCanvas.width = rect.width * window.devicePixelRatio || 700;
+      posCanvas.height = 440 * window.devicePixelRatio || 440;
+      posCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      drawPosCanvas();
+      attachPosCanvasEvents();
+      updatePosMathDisplay();
+    }
+
+    // 3D Projection Formula (XY is Horizontal Ground Plane, +Z is Vertical Height)
+    function project3D(x, y, z, cx, cy, scale) {
+      // Rotation around vertical Z axis (Yaw)
+      const cosYaw = Math.cos(rotY), sinYaw = Math.sin(rotY);
+      const x1 = x * cosYaw - y * sinYaw;
+      const y1 = x * sinYaw + y * cosYaw;
+      const z1 = z;
+
+      // Rotation around screen horizontal axis (Pitch / Elevation)
+      const cosPitch = Math.cos(rotX), sinPitch = Math.sin(rotX);
+      const x2 = x1;
+      const y2 = y1 * cosPitch - z1 * sinPitch; // depth
+      const z2 = y1 * sinPitch + z1 * cosPitch; // screen vertical (up)
+
+      const sx = cx + x2 * scale;
+      const sy = cy - z2 * scale;
+      return { x: sx, y: sy, depth: y2 };
+    }
+
+    function drawPosCanvas() {
+      if (!posCtx) return;
+      const width = posCanvas.width / window.devicePixelRatio;
+      const height = posCanvas.height / window.devicePixelRatio;
+      const cx = width / 2;
+      const cy = height / 2;
+
+      posCtx.clearRect(0, 0, width, height);
+
+      if (posDimension === '2D') {
+        draw2DPosCanvas(cx, cy, width, height);
+      } else {
+        draw3DPosCanvas(cx, cy, width, height);
+      }
+    }
+
+    /* ---------------- 2D Mode Renderer ---------------- */
+    function draw2DPosCanvas(cx, cy, width, height) {
+      // 2D Grid
+      posCtx.strokeStyle = '#1a243a';
+      posCtx.lineWidth = 1;
+      for (let x = cx % GRID_SIZE_2D; x < width; x += GRID_SIZE_2D) {
+        posCtx.beginPath(); posCtx.moveTo(x, 0); posCtx.lineTo(x, height); posCtx.stroke();
+      }
+      for (let y = cy % GRID_SIZE_2D; y < height; y += GRID_SIZE_2D) {
+        posCtx.beginPath(); posCtx.moveTo(0, y); posCtx.lineTo(width, y); posCtx.stroke();
+      }
+
+      // Axes
+      posCtx.strokeStyle = '#334155';
+      posCtx.lineWidth = 2;
+      posCtx.beginPath(); posCtx.moveTo(0, cy); posCtx.lineTo(width, cy); posCtx.stroke();
+      posCtx.beginPath(); posCtx.moveTo(cx, 0); posCtx.lineTo(cx, height); posCtx.stroke();
+
+      posCtx.fillStyle = '#64748b';
+      posCtx.font = '12px Fira Code';
+      posCtx.fillText('X', width - 20, cy - 8);
+      posCtx.fillText('Y', cx + 8, 20);
+      posCtx.fillText('O(0,0)', cx + 5, cy + 15);
+
+      const px = cx + posPoint.x * GRID_SIZE_2D;
+      const py = cy - posPoint.y * GRID_SIZE_2D;
+
+      // Dashed Projections
+      posCtx.setLineDash([4, 4]);
+      posCtx.strokeStyle = '#06b6d4';
+      posCtx.lineWidth = 2;
+      posCtx.beginPath(); posCtx.moveTo(cx, cy); posCtx.lineTo(px, cy); posCtx.stroke();
+
+      posCtx.strokeStyle = '#8b5cf6';
+      posCtx.beginPath(); posCtx.moveTo(px, cy); posCtx.lineTo(px, py); posCtx.stroke();
+      posCtx.setLineDash([]);
+
+      posCtx.fillStyle = '#06b6d4';
+      posCtx.font = '12px Fira Code';
+      posCtx.fillText(`x = ${posPoint.x}î`, (cx + px) / 2 - 15, cy + 18);
+
+      posCtx.fillStyle = '#8b5cf6';
+      posCtx.fillText(`y = ${posPoint.y}ĵ`, px + 10, (cy + py) / 2);
+
+      // Arrow
+      drawArrow(posCtx, cx, cy, px, py, '#f59e0b', 3.5);
+
+      // Angle Arc
+      const angle = Math.atan2(posPoint.y, posPoint.x);
+      posCtx.beginPath();
+      posCtx.arc(cx, cy, 30, 0, -angle, angle > 0);
+      posCtx.strokeStyle = '#10b981';
+      posCtx.lineWidth = 2;
+      posCtx.stroke();
+
+      posCtx.fillStyle = '#fbbf24';
+      posCtx.font = 'bold 15px Fira Code';
+      posCtx.fillText('r', (cx + px) / 2 - 15, (cy + py) / 2 - 10);
+
+      // Point P
+      posCtx.beginPath();
+      posCtx.arc(px, py, 7, 0, Math.PI * 2);
+      posCtx.fillStyle = '#f43f5e';
+      posCtx.fill();
+      posCtx.strokeStyle = '#ffffff';
+      posCtx.lineWidth = 2;
+      posCtx.stroke();
+
+      posCtx.fillStyle = '#ffffff';
+      posCtx.font = 'bold 13px Hind Siliguri';
+      posCtx.fillText(`P (${posPoint.x}, ${posPoint.y})`, px + 12, py - 6);
+    }
+
+    /* ---------------- 3D Mode Renderer ---------------- */
+    function draw3DPosCanvas(cx, cy, width, height) {
+      const SCALE_3D = 22;
+      const AXIS_LEN = 9.5;
+
+      // 1. Draw 3D Ground Grid (XY Horizontal Plane, z = 0)
+      posCtx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+      posCtx.lineWidth = 1;
+      for (let g = -8; g <= 8; g += 2) {
+        const p1 = project3D(g, -8, 0, cx, cy, SCALE_3D);
+        const p2 = project3D(g, 8, 0, cx, cy, SCALE_3D);
+        posCtx.beginPath(); posCtx.moveTo(p1.x, p1.y); posCtx.lineTo(p2.x, p2.y); posCtx.stroke();
+
+        const p3 = project3D(-8, g, 0, cx, cy, SCALE_3D);
+        const p4 = project3D(8, g, 0, cx, cy, SCALE_3D);
+        posCtx.beginPath(); posCtx.moveTo(p3.x, p3.y); posCtx.lineTo(p4.x, p4.y); posCtx.stroke();
+      }
+
+      // 2. 3D Coordinate Axes
+      const o = project3D(0, 0, 0, cx, cy, SCALE_3D);
+
+      // -X, -Y, -Z Negative dashed axes
+      posCtx.setLineDash([3, 3]);
+      posCtx.strokeStyle = '#334155';
+      posCtx.lineWidth = 1.2;
+      [
+        [-AXIS_LEN, 0, 0],
+        [0, -AXIS_LEN, 0],
+        [0, 0, -AXIS_LEN]
+      ].forEach(pt => {
+        const pNeg = project3D(pt[0], pt[1], pt[2], cx, cy, SCALE_3D);
+        posCtx.beginPath(); posCtx.moveTo(o.x, o.y); posCtx.lineTo(pNeg.x, pNeg.y); posCtx.stroke();
+      });
+      posCtx.setLineDash([]);
+
+      // +X Axis (Cyan / Horizontal)
+      const xEnd = project3D(AXIS_LEN, 0, 0, cx, cy, SCALE_3D);
+      drawArrow(posCtx, o.x, o.y, xEnd.x, xEnd.y, '#06b6d4', 2.5);
+      posCtx.fillStyle = '#06b6d4';
+      posCtx.font = 'bold 13px Fira Code';
+      posCtx.fillText('+X (î)', xEnd.x + 8, xEnd.y + 4);
+
+      // +Y Axis (Purple / Horizontal)
+      const yEnd = project3D(0, AXIS_LEN, 0, cx, cy, SCALE_3D);
+      drawArrow(posCtx, o.x, o.y, yEnd.x, yEnd.y, '#a855f7', 2.5);
+      posCtx.fillStyle = '#a855f7';
+      posCtx.fillText('+Y (ĵ)', yEnd.x + 8, yEnd.y - 4);
+
+      // +Z Axis (Emerald / Vertical UP)
+      const zEnd = project3D(0, 0, AXIS_LEN, cx, cy, SCALE_3D);
+      drawArrow(posCtx, o.x, o.y, zEnd.x, zEnd.y, '#10b981', 2.5);
+      posCtx.fillStyle = '#10b981';
+      posCtx.fillText('+Z (k̂)', zEnd.x - 8, zEnd.y - 10);
+
+      // Origin Point
+      posCtx.fillStyle = '#ffffff';
+      posCtx.beginPath(); posCtx.arc(o.x, o.y, 4, 0, Math.PI * 2); posCtx.fill();
+      posCtx.fillStyle = '#94a3b8';
+      posCtx.font = '11px Fira Code';
+      posCtx.fillText('O(0,0,0)', o.x - 45, o.y + 15);
+
+      // 3. 3D Component Cuboid (XY ground base, Z vertical height)
+      const px = posPoint.x, py = posPoint.y, pz = posPoint.z;
+      const ptX = project3D(px, 0, 0, cx, cy, SCALE_3D);
+      const ptXY = project3D(px, py, 0, cx, cy, SCALE_3D); // ground corner
+      const ptY = project3D(0, py, 0, cx, cy, SCALE_3D);
+      const ptZ = project3D(0, 0, pz, cx, cy, SCALE_3D);
+      const ptXZ = project3D(px, 0, pz, cx, cy, SCALE_3D);
+      const ptYZ = project3D(0, py, pz, cx, cy, SCALE_3D);
+      const ptP = project3D(px, py, pz, cx, cy, SCALE_3D); // top 3D point
+
+      // Shaded Ground Projection Polygon on XY plane
+      posCtx.fillStyle = 'rgba(6, 182, 212, 0.08)';
+      posCtx.beginPath();
+      posCtx.moveTo(o.x, o.y);
+      posCtx.lineTo(ptX.x, ptX.y);
+      posCtx.lineTo(ptXY.x, ptXY.y);
+      posCtx.lineTo(ptY.x, ptY.y);
+      posCtx.closePath();
+      posCtx.fill();
+
+      // Dashed Cuboid Lines
+      posCtx.setLineDash([4, 4]);
+      posCtx.strokeStyle = 'rgba(148, 163, 184, 0.5)';
+      posCtx.lineWidth = 1.5;
+
+      const drawDashedLine = (p1, p2) => {
+        posCtx.beginPath(); posCtx.moveTo(p1.x, p1.y); posCtx.lineTo(p2.x, p2.y); posCtx.stroke();
+      };
+
+      // XY Ground Base Box
+      drawDashedLine(o, ptX);
+      drawDashedLine(ptX, ptXY);
+      drawDashedLine(ptXY, ptY);
+      drawDashedLine(ptY, o);
+
+      // Vertical Upward Pillars (Z direction)
+      drawDashedLine(o, ptZ);
+      drawDashedLine(ptX, ptXZ);
+      drawDashedLine(ptXY, ptP);
+      drawDashedLine(ptY, ptYZ);
+
+      // Top Face (height z)
+      drawDashedLine(ptZ, ptXZ);
+      drawDashedLine(ptXZ, ptP);
+      drawDashedLine(ptP, ptYZ);
+      drawDashedLine(ptYZ, ptZ);
+
+      posCtx.setLineDash([]);
+
+      // 4. Component Label Badges along the path
+      posCtx.fillStyle = '#06b6d4';
+      posCtx.font = 'bold 12px Fira Code';
+      posCtx.fillText(`xî = ${px}`, (o.x + ptX.x)/2 - 10, (o.y + ptX.y)/2 + 16);
+
+      posCtx.fillStyle = '#a855f7';
+      posCtx.fillText(`yĵ = ${py}`, (ptX.x + ptXY.x)/2 + 8, (ptX.y + ptXY.y)/2);
+
+      posCtx.fillStyle = '#10b981';
+      posCtx.fillText(`zk̂ = ${pz}`, (ptXY.x + ptP.x)/2 + 10, (ptXY.y + ptP.y)/2);
+
+      // 5. Main 3D Position Vector Arrow (\vec{r})
+      drawArrow(posCtx, o.x, o.y, ptP.x, ptP.y, '#f59e0b', 4);
+
+      // Vector Label
+      posCtx.fillStyle = '#fbbf24';
+      posCtx.font = 'bold 16px Fira Code';
+      posCtx.fillText('r', (o.x + ptP.x) / 2 - 15, (o.y + ptP.y) / 2 - 10);
+
+      // 6. Point P Marker in 3D Space
+      posCtx.beginPath();
+      posCtx.arc(ptP.x, ptP.y, 7, 0, Math.PI * 2);
+      posCtx.fillStyle = '#f43f5e';
+      posCtx.fill();
+      posCtx.strokeStyle = '#ffffff';
+      posCtx.lineWidth = 2.5;
+      posCtx.stroke();
+
+      posCtx.fillStyle = '#ffffff';
+      posCtx.font = 'bold 13px Hind Siliguri';
+      posCtx.fillText(`P(${px}, ${py}, ${pz})`, ptP.x + 12, ptP.y - 6);
+    }
+
+    function drawArrow(ctx, fromX, fromY, toX, toY, color, width = 2) {
+      const headlen = 12;
+      const angle = Math.atan2(toY - fromY, toX - fromX);
+
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(toX, toY);
+      ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    /* ---------------- Mouse & Touch Event Listeners ---------------- */
+    function attachPosCanvasEvents() {
+      const start = (e) => {
+        isDraggingCanvas = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        lastMousePos = { x: clientX, y: clientY };
+
+        if (posDimension === '2D') {
+          handle2DPointDrag(e);
+        } else if (isAutoRotating) {
+          toggleAutoRotate(); // Stop auto rotate on user touch
+        }
+      };
+
+      const move = (e) => {
+        if (!isDraggingCanvas) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        if (posDimension === '3D') {
+          const dx = clientX - lastMousePos.x;
+          const dy = clientY - lastMousePos.y;
+          rotY += dx * 0.01;
+          rotX = Math.max(-1.2, Math.min(1.2, rotX + dy * 0.01));
+          lastMousePos = { x: clientX, y: clientY };
+          drawPosCanvas();
+        } else {
+          handle2DPointDrag(e);
+        }
+      };
+
+      const end = () => { isDraggingCanvas = false; };
+
+      function handle2DPointDrag(e) {
+        const rect = posCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        const width = posCanvas.width / window.devicePixelRatio;
+        const height = posCanvas.height / window.devicePixelRatio;
+        const cx = width / 2;
+        const cy = height / 2;
+
+        const x = Math.round((clientX - rect.left - cx) / GRID_SIZE_2D);
+        const y = Math.round((cy - (clientY - rect.top)) / GRID_SIZE_2D);
+        posPoint.x = Math.max(-8, Math.min(8, x));
+        posPoint.y = Math.max(-8, Math.min(8, y));
+        syncPosSliders();
+        drawPosCanvas();
+      }
+
+      posCanvas.onmousedown = start;
+      posCanvas.onmousemove = move;
+      window.onmouseup = end;
+
+      posCanvas.ontouchstart = start;
+      posCanvas.ontouchmove = move;
+      window.ontouchend = end;
+    }
+
+    function syncPosSliders() {
+      document.getElementById('slider-pos-x').value = posPoint.x;
+      document.getElementById('slider-pos-y').value = posPoint.y;
+      document.getElementById('slider-pos-z').value = posPoint.z;
+      document.getElementById('pos-x-val').innerText = posPoint.x;
+      document.getElementById('pos-y-val').innerText = posPoint.y;
+      document.getElementById('pos-z-val').innerText = posPoint.z;
+      updatePosMathDisplay();
+    }
+
+    function updatePosFromSliders() {
+      posPoint.x = parseInt(document.getElementById('slider-pos-x').value);
+      posPoint.y = parseInt(document.getElementById('slider-pos-y').value);
+      posPoint.z = parseInt(document.getElementById('slider-pos-z').value);
+
+      document.getElementById('pos-x-val').innerText = posPoint.x;
+      document.getElementById('pos-y-val').innerText = posPoint.y;
+      document.getElementById('pos-z-val').innerText = posPoint.z;
+
+      drawPosCanvas();
+      updatePosMathDisplay();
+    }
+
+    function updatePosMathDisplay() {
+      const px = posPoint.x, py = posPoint.y, pz = posPoint.z;
+
+      if (posDimension === '2D') {
+        document.getElementById('pos-coord-display').innerText = `P(${px}, ${py})`;
+        const signY = py >= 0 ? '+' : '-';
+        setMath('pos-vec-display', `\\vec{r} = ${px}\\hat{i} ${signY} ${Math.abs(py)}\\hat{j}`);
+        
+        const mag2D = Math.sqrt(px * px + py * py);
+        setMath('pos-mag-display', `|\\vec{r}| = \\sqrt{(${px})^2 + (${py})^2} = ${mag2D.toFixed(2)} \\text{ একক}`);
+
+        let deg = Math.atan2(py, px) * (180 / Math.PI);
+        if (deg < 0) deg += 360;
+        document.getElementById('pos-angle-title').innerText = '৪. দিক / কোণ (X-অক্ষের সাথে):';
+        document.getElementById('pos-theta-display').innerHTML = `<span class="text-emerald-400 font-bold">${deg.toFixed(2)}°</span> (ধনাত্মক X-অক্ষ হতে)`;
+      } else {
+        document.getElementById('pos-coord-display').innerText = `P(${px}, ${py}, ${pz})`;
+        const signY = py >= 0 ? '+' : '-';
+        const signZ = pz >= 0 ? '+' : '-';
+        setMath('pos-vec-display', `\\vec{r} = ${px}\\hat{i} ${signY} ${Math.abs(py)}\\hat{j} ${signZ} ${Math.abs(pz)}\\hat{k}`);
+        
+        const mag3D = Math.sqrt(px * px + py * py + pz * pz);
+        setMath('pos-mag-display', `|\\vec{r}| = \\sqrt{(${px})^2 + (${py})^2 + (${pz})^2} = ${mag3D.toFixed(2)} \\text{ একক}`);
+
+        document.getElementById('pos-angle-title').innerText = '৪. অক্ষত্রয়ের সাথে দিক কোণ (Direction Angles):';
+        if (mag3D > 0) {
+          const alpha = (Math.acos(px / mag3D) * 180 / Math.PI).toFixed(1);
+          const beta = (Math.acos(py / mag3D) * 180 / Math.PI).toFixed(1);
+          const gamma = (Math.acos(pz / mag3D) * 180 / Math.PI).toFixed(1);
+          document.getElementById('pos-theta-display').innerHTML = `
+            <div>$\\alpha = ${alpha}^\\circ$ (X-অক্ষ), $\\beta = ${beta}^\\circ$ (Y-অক্ষ), $\\gamma = ${gamma}^\\circ$ (Z-অক্ষ)</div>
+          `;
+          renderAllKaTeX();
+        } else {
+          document.getElementById('pos-theta-display').innerText = 'অসংজ্ঞায়িত (মূলবিন্দু)';
+        }
+      }
+    }
+
+    function resetPosCanvas() {
+      posPoint = { x: 4, y: 3, z: 5 };
+      rotX = 0.45;
+      rotY = -0.65;
+      syncPosSliders();
+      drawPosCanvas();
+      playTone(440);
+    }
+
+    /* =========================================================
+       MODULE 2: MAGNITUDE (2D & 3D DUAL ENGINE)
+       ========================================================= */
+    let magCanvas, magCtx;
+    let magDimension = '3D'; // '2D' or '3D'
+    let magPoint = { ax: 4, ay: 3, az: 5 };
+    const MAG_GRID_SIZE_2D = 20;
+
+    // 3D Camera Angles & Rotation for Mag
+    let magRotX = 0.55; // pitch (elevation angle above XY ground)
+    let magRotY = -0.65; // yaw (azimuth around vertical Z axis)
+    let isMagDraggingCanvas = false;
+    let magLastMousePos = { x: 0, y: 0 };
+    let isMagAutoRotating = false;
+    let magAutoRotateAnimId = null;
+
+    function setMagDimension(dim) {
+      magDimension = dim;
+      playTone(dim === '3D' ? 620 : 440, 'sine', 0.1);
+
+      const btn2D = document.getElementById('btn-mag-dim-2d');
+      const btn3D = document.getElementById('btn-mag-dim-3d');
+      const containerZ = document.getElementById('container-mag-az');
+      const autoRotateBtn = document.getElementById('btn-mag-auto-rotate');
+      const instruction = document.getElementById('mag-canvas-instruction');
+      const title = document.getElementById('mag-canvas-title');
+      const headerSub = document.getElementById('mag-header-sub');
+
+      if (dim === '2D') {
+        if (btn2D) btn2D.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-gradient-to-r from-brand-purple to-brand-cyan text-white shadow-md';
+        if (btn3D) btn3D.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white';
+        if (containerZ) containerZ.classList.add('hidden');
+        if (autoRotateBtn) autoRotateBtn.classList.add('hidden');
+        if (isMagAutoRotating) toggleMagAutoRotate();
+        if (instruction) instruction.innerText = '💡 ২D মোড: সমকোণী ত্রিভুজে পিথাগোরাসের উপপাদ্য |A| = √(Ax² + Ay²)';
+        if (title) title.innerText = 'ইন্টারেক্টিভ ২D ল্যাব: সমতলে পিথাগোরাস ত্রিভুজ';
+        setMath('mag-header-formula', '|\\vec{A}| = \\sqrt{A_x^2 + A_y^2}');
+        if (headerSub) headerSub.innerText = 'দ্বিমাত্রিক সমতল (2D Plane)';
+      } else {
+        if (btn3D) btn3D.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-gradient-to-r from-brand-purple to-brand-cyan text-white shadow-md';
+        if (btn2D) btn2D.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white';
+        if (containerZ) containerZ.classList.remove('hidden');
+        if (autoRotateBtn) autoRotateBtn.classList.remove('hidden');
+        if (instruction) instruction.innerText = '💡 ৩D মোড: XY-তলে কর্ণ d = √(Ax² + Ay²) এবং উল্লম্ব Az যোগে স্পেস ডায়াগনাল দেখো!';
+        if (title) title.innerText = 'ইন্টারেক্টিভ ৩D ল্যাব: ত্রিমাত্রিক স্পেস ভেক্টর ও কিউবয়েড';
+        setMath('mag-header-formula', '|\\vec{A}| = \\sqrt{A_x^2 + A_y^2 + A_z^2}');
+        if (headerSub) headerSub.innerText = 'ত্রিমাত্রিক স্থান (3D Space)';
+      }
+
+      calculateMagnitudeLive();
+      drawMagCanvas();
+    }
+
+    function toggleMagAutoRotate() {
+      isMagAutoRotating = !isMagAutoRotating;
+      const icon = document.getElementById('magRotateIcon');
+      const btn = document.getElementById('btn-mag-auto-rotate');
+
+      if (isMagAutoRotating) {
+        if (btn) btn.classList.add('bg-purple-900/60', 'border-purple-500');
+        if (icon) icon.classList.add('animate-spin');
+        animateMagAutoRotate();
+      } else {
+        if (btn) btn.classList.remove('bg-purple-900/60', 'border-purple-500');
+        if (icon) icon.classList.remove('animate-spin');
+        if (magAutoRotateAnimId) cancelAnimationFrame(magAutoRotateAnimId);
+      }
+    }
+
+    function animateMagAutoRotate() {
+      if (!isMagAutoRotating || magDimension !== '3D') return;
+      magRotY += 0.008;
+      drawMagCanvas();
+      magAutoRotateAnimId = requestAnimationFrame(animateMagAutoRotate);
+    }
+
+    function initMagCanvas() {
+      magCanvas = document.getElementById('magCanvas');
+      if (!magCanvas) return;
+      magCtx = magCanvas.getContext('2d');
+
+      const rect = magCanvas.getBoundingClientRect();
+      magCanvas.width = rect.width * window.devicePixelRatio || 700;
+      magCanvas.height = 380 * window.devicePixelRatio || 380;
+      magCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      drawMagCanvas();
+      attachMagCanvasEvents();
+      syncMagInputs();
+      calculateMagnitudeLive();
+    }
+
+    // 3D Projection Formula for Magnitude (XY Ground Plane, +Z Vertical Height)
+    function project3DMag(x, y, z, cx, cy, scale) {
+      // Rotation around vertical Z axis (Yaw)
+      const cosYaw = Math.cos(magRotY), sinYaw = Math.sin(magRotY);
+      const x1 = x * cosYaw - y * sinYaw;
+      const y1 = x * sinYaw + y * cosYaw;
+      const z1 = z;
+
+      // Rotation around screen horizontal axis (Pitch / Elevation)
+      const cosPitch = Math.cos(magRotX), sinPitch = Math.sin(magRotX);
+      const x2 = x1;
+      const y2 = y1 * cosPitch - z1 * sinPitch; // depth
+      const z2 = y1 * sinPitch + z1 * cosPitch; // vertical on screen
+
+      const sx = cx + x2 * scale;
+      const sy = cy - z2 * scale;
+      return { x: sx, y: sy, depth: y2 };
+    }
+
+    function drawMagCanvas() {
+      if (!magCtx) return;
+      const width = magCanvas.width / window.devicePixelRatio;
+      const height = magCanvas.height / window.devicePixelRatio;
+      const cx = width / 2;
+      const cy = height / 2;
+
+      magCtx.clearRect(0, 0, width, height);
+
+      if (magDimension === '2D') {
+        draw2DMagCanvas(cx, cy, width, height);
+      } else {
+        draw3DMagCanvas(cx, cy, width, height);
+      }
+    }
+
+    /* ---------------- 2D Magnitude Renderer ---------------- */
+    function draw2DMagCanvas(cx, cy, width, height) {
+      const scale = 20;
+      const ax = magPoint.ax;
+      const ay = magPoint.ay;
+
+      // 2D Grid
+      magCtx.strokeStyle = '#1a243a';
+      magCtx.lineWidth = 1;
+      for (let x = cx % scale; x < width; x += scale) {
+        magCtx.beginPath(); magCtx.moveTo(x, 0); magCtx.lineTo(x, height); magCtx.stroke();
+      }
+      for (let y = cy % scale; y < height; y += scale) {
+        magCtx.beginPath(); magCtx.moveTo(0, y); magCtx.lineTo(width, y); magCtx.stroke();
+      }
+
+      // Axes
+      magCtx.strokeStyle = '#334155';
+      magCtx.lineWidth = 2;
+      magCtx.beginPath(); magCtx.moveTo(0, cy); magCtx.lineTo(width, cy); magCtx.stroke();
+      magCtx.beginPath(); magCtx.moveTo(cx, 0); magCtx.lineTo(cx, height); magCtx.stroke();
+
+      magCtx.fillStyle = '#64748b';
+      magCtx.font = '12px Fira Code';
+      magCtx.fillText('X', width - 20, cy - 8);
+      magCtx.fillText('Y', cx + 8, 20);
+      magCtx.fillText('O(0,0)', cx - 45, cy + 16);
+
+      const tx = cx + ax * scale;
+      const ty = cy - ay * scale;
+
+      // Shaded Right Triangle
+      magCtx.fillStyle = 'rgba(139, 92, 246, 0.12)';
+      magCtx.beginPath();
+      magCtx.moveTo(cx, cy);
+      magCtx.lineTo(tx, cy);
+      magCtx.lineTo(tx, ty);
+      magCtx.closePath();
+      magCtx.fill();
+
+      // Right-angle marker at (tx, cy)
+      if (ax !== 0 && ay !== 0) {
+        const sqSizeX = (ax > 0 ? -1 : 1) * 12;
+        const sqSizeY = (ay > 0 ? -1 : 1) * 12;
+        magCtx.strokeStyle = '#94a3b8';
+        magCtx.lineWidth = 1.5;
+        magCtx.beginPath();
+        magCtx.moveTo(tx + sqSizeX, cy);
+        magCtx.lineTo(tx + sqSizeX, cy + sqSizeY);
+        magCtx.lineTo(tx, cy + sqSizeY);
+        magCtx.stroke();
+      }
+
+      // Base Ax (Cyan)
+      drawArrow(magCtx, cx, cy, tx, cy, '#06b6d4', 2.5);
+      magCtx.fillStyle = '#06b6d4';
+      magCtx.font = 'bold 12px Fira Code';
+      magCtx.fillText(`Ax = ${ax}`, (cx + tx) / 2 - 18, cy + (ay >= 0 ? 18 : -10));
+
+      // Perpendicular Ay (Pink)
+      drawArrow(magCtx, tx, cy, tx, ty, '#ec4899', 2.5);
+      magCtx.fillStyle = '#ec4899';
+      magCtx.font = 'bold 12px Fira Code';
+      magCtx.fillText(`Ay = ${ay}`, tx + (ax >= 0 ? 10 : -60), (cy + ty) / 2);
+
+      // Hypotenuse Vector |A| (Amber / Yellow)
+      const mag2D = Math.sqrt(ax * ax + ay * ay);
+      drawArrow(magCtx, cx, cy, tx, ty, '#f59e0b', 3.5);
+      magCtx.fillStyle = '#fbbf24';
+      magCtx.font = 'bold 14px Fira Code';
+      magCtx.fillText(`|A| = ${mag2D.toFixed(2)}`, (cx + tx) / 2 - 25, (cy + ty) / 2 - 10);
+
+      // Angle Arc
+      if (ax !== 0 || ay !== 0) {
+        const angle = Math.atan2(ay, ax);
+        magCtx.beginPath();
+        magCtx.arc(cx, cy, 26, 0, -angle, angle > 0);
+        magCtx.strokeStyle = '#10b981';
+        magCtx.lineWidth = 2;
+        magCtx.stroke();
+      }
+
+      // Point A Marker
+      magCtx.beginPath();
+      magCtx.arc(tx, ty, 6, 0, Math.PI * 2);
+      magCtx.fillStyle = '#f43f5e';
+      magCtx.fill();
+      magCtx.strokeStyle = '#ffffff';
+      magCtx.lineWidth = 2;
+      magCtx.stroke();
+
+      magCtx.fillStyle = '#ffffff';
+      magCtx.font = 'bold 12px Hind Siliguri';
+      magCtx.fillText(`A(${ax}, ${ay})`, tx + 10, ty - 6);
+    }
+
+    /* ---------------- 3D Magnitude Renderer ---------------- */
+    function draw3DMagCanvas(cx, cy, width, height) {
+      const SCALE_3D = 18;
+      const AXIS_LEN = 12;
+      const ax = magPoint.ax;
+      const ay = magPoint.ay;
+      const az = magPoint.az;
+
+      // 1. Draw 3D Ground Grid (XY Horizontal Plane, z = 0)
+      magCtx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+      magCtx.lineWidth = 1;
+      for (let g = -10; g <= 10; g += 2) {
+        const p1 = project3DMag(g, -10, 0, cx, cy, SCALE_3D);
+        const p2 = project3DMag(g, 10, 0, cx, cy, SCALE_3D);
+        magCtx.beginPath(); magCtx.moveTo(p1.x, p1.y); magCtx.lineTo(p2.x, p2.y); magCtx.stroke();
+
+        const p3 = project3DMag(-10, g, 0, cx, cy, SCALE_3D);
+        const p4 = project3DMag(10, g, 0, cx, cy, SCALE_3D);
+        magCtx.beginPath(); magCtx.moveTo(p3.x, p3.y); magCtx.lineTo(p4.x, p4.y); magCtx.stroke();
+      }
+
+      // 2. 3D Coordinate Axes
+      const o = project3DMag(0, 0, 0, cx, cy, SCALE_3D);
+
+      // Negative Dashed Axes
+      magCtx.setLineDash([3, 3]);
+      magCtx.strokeStyle = '#334155';
+      magCtx.lineWidth = 1.2;
+      [
+        [-AXIS_LEN, 0, 0],
+        [0, -AXIS_LEN, 0],
+        [0, 0, -AXIS_LEN]
+      ].forEach(pt => {
+        const pNeg = project3DMag(pt[0], pt[1], pt[2], cx, cy, SCALE_3D);
+        magCtx.beginPath(); magCtx.moveTo(o.x, o.y); magCtx.lineTo(pNeg.x, pNeg.y); magCtx.stroke();
+      });
+      magCtx.setLineDash([]);
+
+      // +X Axis (Cyan / Horizontal)
+      const xEnd = project3DMag(AXIS_LEN, 0, 0, cx, cy, SCALE_3D);
+      drawArrow(magCtx, o.x, o.y, xEnd.x, xEnd.y, '#06b6d4', 2.2);
+      magCtx.fillStyle = '#06b6d4';
+      magCtx.font = 'bold 12px Fira Code';
+      magCtx.fillText('+X (Ax)', xEnd.x + 6, xEnd.y + 4);
+
+      // +Y Axis (Purple / Horizontal)
+      const yEnd = project3DMag(0, AXIS_LEN, 0, cx, cy, SCALE_3D);
+      drawArrow(magCtx, o.x, o.y, yEnd.x, yEnd.y, '#a855f7', 2.2);
+      magCtx.fillStyle = '#a855f7';
+      magCtx.fillText('+Y (Ay)', yEnd.x + 6, yEnd.y - 4);
+
+      // +Z Axis (Emerald / Vertical UP)
+      const zEnd = project3DMag(0, 0, AXIS_LEN, cx, cy, SCALE_3D);
+      drawArrow(magCtx, o.x, o.y, zEnd.x, zEnd.y, '#10b981', 2.2);
+      magCtx.fillStyle = '#10b981';
+      magCtx.fillText('+Z (Az)', zEnd.x - 6, zEnd.y - 8);
+
+      // Origin Point
+      magCtx.fillStyle = '#ffffff';
+      magCtx.beginPath(); magCtx.arc(o.x, o.y, 4, 0, Math.PI * 2); magCtx.fill();
+      magCtx.fillStyle = '#94a3b8';
+      magCtx.font = '11px Fira Code';
+      magCtx.fillText('O(0,0,0)', o.x - 45, o.y + 15);
+
+      // 3. 3D Component Cuboid Points (XY Ground Base, Z Vertical)
+      const ptX = project3DMag(ax, 0, 0, cx, cy, SCALE_3D);
+      const ptXY = project3DMag(ax, ay, 0, cx, cy, SCALE_3D); // ground corner
+      const ptY = project3DMag(0, ay, 0, cx, cy, SCALE_3D);
+      const ptZ = project3DMag(0, 0, az, cx, cy, SCALE_3D);
+      const ptXZ = project3DMag(ax, 0, az, cx, cy, SCALE_3D);
+      const ptYZ = project3DMag(0, ay, az, cx, cy, SCALE_3D);
+      const ptA = project3DMag(ax, ay, az, cx, cy, SCALE_3D); // top 3D point
+
+      // Shaded ground base (XY)
+      magCtx.fillStyle = 'rgba(6, 182, 212, 0.07)';
+      magCtx.beginPath();
+      magCtx.moveTo(o.x, o.y);
+      magCtx.lineTo(ptX.x, ptX.y);
+      magCtx.lineTo(ptXY.x, ptXY.y);
+      magCtx.lineTo(ptY.x, ptY.y);
+      magCtx.closePath();
+      magCtx.fill();
+
+      // Shaded vertical Pythagorean triangle (o -> ptXY -> ptA)
+      magCtx.fillStyle = 'rgba(139, 92, 246, 0.12)';
+      magCtx.beginPath();
+      magCtx.moveTo(o.x, o.y);
+      magCtx.lineTo(ptXY.x, ptXY.y);
+      magCtx.lineTo(ptA.x, ptA.y);
+      magCtx.closePath();
+      magCtx.fill();
+
+      // Dashed Cuboid Frame
+      magCtx.setLineDash([4, 4]);
+      magCtx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+      magCtx.lineWidth = 1.3;
+
+      const drawDashedLine = (p1, p2) => {
+        magCtx.beginPath(); magCtx.moveTo(p1.x, p1.y); magCtx.lineTo(p2.x, p2.y); magCtx.stroke();
+      };
+
+      // Base edges (XY ground)
+      drawDashedLine(o, ptX);
+      drawDashedLine(ptX, ptXY);
+      drawDashedLine(ptXY, ptY);
+      drawDashedLine(ptY, o);
+
+      // Pillar edges (Z direction)
+      drawDashedLine(o, ptZ);
+      drawDashedLine(ptX, ptXZ);
+      drawDashedLine(ptXY, ptA);
+      drawDashedLine(ptY, ptYZ);
+
+      // Top edges
+      drawDashedLine(ptZ, ptXZ);
+      drawDashedLine(ptXZ, ptA);
+      drawDashedLine(ptA, ptYZ);
+      drawDashedLine(ptYZ, ptZ);
+
+      // Ground diagonal (Step 1: d_xy = √(Ax² + Ay²))
+      magCtx.setLineDash([3, 3]);
+      magCtx.strokeStyle = '#06b6d4';
+      magCtx.lineWidth = 2;
+      magCtx.beginPath(); magCtx.moveTo(o.x, o.y); magCtx.lineTo(ptXY.x, ptXY.y); magCtx.stroke();
+
+      // Vertical rise (Step 2: Az along Z)
+      magCtx.strokeStyle = '#10b981';
+      magCtx.lineWidth = 2.5;
+      magCtx.beginPath(); magCtx.moveTo(ptXY.x, ptXY.y); magCtx.lineTo(ptA.x, ptA.y); magCtx.stroke();
+
+      magCtx.setLineDash([]);
+
+      // Labels
+      const dGround = Math.sqrt(ax * ax + ay * ay);
+      magCtx.fillStyle = '#06b6d4';
+      magCtx.font = 'bold 11px Fira Code';
+      magCtx.fillText(`d_তল = ${dGround.toFixed(1)}`, (o.x + ptXY.x) / 2 - 15, (o.y + ptXY.y) / 2 + 14);
+
+      magCtx.fillStyle = '#10b981';
+      magCtx.fillText(`Az = ${az}`, (ptXY.x + ptA.x) / 2 + 8, (ptXY.y + ptA.y) / 2);
+
+      // Main Space Diagonal Vector |A| (Step 3: |A| = √(d² + Az²))
+      const mag3D = Math.sqrt(ax * ax + ay * ay + az * az);
+      drawArrow(magCtx, o.x, o.y, ptA.x, ptA.y, '#f59e0b', 3.8);
+
+      magCtx.fillStyle = '#fbbf24';
+      magCtx.font = 'bold 14px Fira Code';
+      magCtx.fillText(`|A| = ${mag3D.toFixed(2)}`, (o.x + ptA.x) / 2 - 20, (o.y + ptA.y) / 2 - 10);
+
+      // Point A Marker
+      magCtx.beginPath();
+      magCtx.arc(ptA.x, ptA.y, 6.5, 0, Math.PI * 2);
+      magCtx.fillStyle = '#f43f5e';
+      magCtx.fill();
+      magCtx.strokeStyle = '#ffffff';
+      magCtx.lineWidth = 2;
+      magCtx.stroke();
+
+      magCtx.fillStyle = '#ffffff';
+      magCtx.font = 'bold 12px Hind Siliguri';
+      magCtx.fillText(`A(${ax}, ${ay}, ${az})`, ptA.x + 10, ptA.y - 6);
+    }
+
+    /* ---------------- Mouse & Touch Event Listeners for Mag ---------------- */
+    function attachMagCanvasEvents() {
+      const start = (e) => {
+        isMagDraggingCanvas = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        magLastMousePos = { x: clientX, y: clientY };
+
+        if (magDimension === '2D') {
+          handle2DMagDrag(e);
+        } else if (isMagAutoRotating) {
+          toggleMagAutoRotate();
+        }
+      };
+
+      const move = (e) => {
+        if (!isMagDraggingCanvas) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        if (magDimension === '2D') {
+          handle2DMagDrag(e);
+        } else {
+          const dx = clientX - magLastMousePos.x;
+          const dy = clientY - magLastMousePos.y;
+          magRotY += dx * 0.01;
+          magRotX = Math.max(-1.2, Math.min(1.2, magRotX + dy * 0.01));
+          magLastMousePos = { x: clientX, y: clientY };
+          drawMagCanvas();
+        }
+      };
+
+      const end = () => { isMagDraggingCanvas = false; };
+
+      magCanvas.onmousedown = start;
+      magCanvas.onmousemove = move;
+      window.onmouseup = end;
+
+      magCanvas.ontouchstart = start;
+      magCanvas.ontouchmove = move;
+      window.ontouchend = end;
+    }
+
+    function syncMagInputs() {
+      const elAx = document.getElementById('mag-ax');
+      const elAy = document.getElementById('mag-ay');
+      const elAz = document.getElementById('mag-az');
+      const elAxR = document.getElementById('mag-ax-range');
+      const elAyR = document.getElementById('mag-ay-range');
+      const elAzR = document.getElementById('mag-az-range');
+
+      if (elAx) elAx.value = magPoint.ax;
+      if (elAy) elAy.value = magPoint.ay;
+      if (elAz) elAz.value = magPoint.az;
+      if (elAxR) elAxR.value = magPoint.ax;
+      if (elAyR) elAyR.value = magPoint.ay;
+      if (elAzR) elAzR.value = magPoint.az;
+    }
+
+    function updateMagFromSliders() {
+      magPoint.ax = parseFloat(document.getElementById('mag-ax-range').value) || 0;
+      magPoint.ay = parseFloat(document.getElementById('mag-ay-range').value) || 0;
+      magPoint.az = parseFloat(document.getElementById('mag-az-range').value) || 0;
+      const elAx = document.getElementById('mag-ax');
+      const elAy = document.getElementById('mag-ay');
+      const elAz = document.getElementById('mag-az');
+      if (elAx) elAx.value = magPoint.ax;
+      if (elAy) elAy.value = magPoint.ay;
+      if (elAz) elAz.value = magPoint.az;
+      calculateMagnitudeLive();
+      drawMagCanvas();
+    }
+
+    function updateMagFromNumberInputs() {
+      magPoint.ax = parseFloat(document.getElementById('mag-ax').value) || 0;
+      magPoint.ay = parseFloat(document.getElementById('mag-ay').value) || 0;
+      magPoint.az = parseFloat(document.getElementById('mag-az').value) || 0;
+      const elAxR = document.getElementById('mag-ax-range');
+      const elAyR = document.getElementById('mag-ay-range');
+      const elAzR = document.getElementById('mag-az-range');
+      if (elAxR) elAxR.value = magPoint.ax;
+      if (elAyR) elAyR.value = magPoint.ay;
+      if (elAzR) elAzR.value = magPoint.az;
+      calculateMagnitudeLive();
+      drawMagCanvas();
+    }
+
+    function calculateMagnitudeLive() {
+      const ax = magPoint.ax;
+      const ay = magPoint.ay;
+      const az = magDimension === '2D' ? 0 : magPoint.az;
+
+      const signY = ay >= 0 ? '+' : '-';
+      const signZ = az >= 0 ? '+' : '-';
+
+      if (magDimension === '2D') {
+        const mag2D = Math.sqrt(ax * ax + ay * ay);
+        setMath('mag-input-vec-str', `\\vec{A} = ${ax}\\hat{i} ${signY} ${Math.abs(ay)}\\hat{j}`);
+        setMath('mag-step-1', `|\\vec{A}| = \\sqrt{(${ax})^2 + (${ay})^2}`);
+        setMath('mag-step-2', `|\\vec{A}| = \\sqrt{${(ax*ax).toFixed(0)} + ${(ay*ay).toFixed(0)}} = \\sqrt{${(mag2D*mag2D).toFixed(1)}}`);
+        
+        const finalEl = document.getElementById('mag-final-result');
+        if (finalEl) finalEl.innerHTML = `${mag2D.toFixed(2)} <span class="text-sm text-slate-400 font-normal">একক</span>`;
+
+        const diagElem = document.getElementById('mag-step-3d-diag');
+        if (diagElem) diagElem.classList.add('hidden');
+
+        if (mag2D !== 0) {
+          const ux = (ax / mag2D).toFixed(2);
+          const uy = (ay / mag2D).toFixed(2);
+          setMath('mag-unit-vec-str', `\\hat{a} = ${ux}\\hat{i} ${uy >= 0 ? '+' : '-'} ${Math.abs(uy)}\\hat{j}`);
+        } else {
+          document.getElementById('mag-unit-vec-str').innerText = 'অসংজ্ঞায়িত (নাল ভেক্টরের একক ভেক্টর নেই)';
+        }
+
+        let deg = Math.atan2(ay, ax) * (180 / Math.PI);
+        if (deg < 0) deg += 360;
+        const angleTitle = document.getElementById('mag-angle-title');
+        if (angleTitle) angleTitle.innerText = 'দিক / কোণ (X-অক্ষের সাথে):';
+        const angleDisp = document.getElementById('mag-angle-display');
+        if (angleDisp) angleDisp.innerHTML = `<span class="text-emerald-400 font-bold">${deg.toFixed(2)}°</span> (ধনাত্মক X-অক্ষ হতে)`;
+      } else {
+        const mag3D = Math.sqrt(ax * ax + ay * ay + az * az);
+        const dGround = Math.sqrt(ax * ax + ay * ay);
+
+        setMath('mag-input-vec-str', `\\vec{A} = ${ax}\\hat{i} ${signY} ${Math.abs(ay)}\\hat{j} ${signZ} ${Math.abs(az)}\\hat{k}`);
+        setMath('mag-step-1', `|\\vec{A}| = \\sqrt{(${ax})^2 + (${ay})^2 + (${az})^2}`);
+        setMath('mag-step-2', `|\\vec{A}| = \\sqrt{${(ax*ax).toFixed(0)} + ${(ay*ay).toFixed(0)} + ${(az*az).toFixed(0)}} = \\sqrt{${(mag3D*mag3D).toFixed(1)}}`);
+        
+        const diagElem = document.getElementById('mag-step-3d-diag');
+        if (diagElem) {
+          diagElem.classList.remove('hidden');
+          setMath('mag-step-3d-diag', `\\text{তলীয় কর্ণ (XY-তল) } d_{xy} = \\sqrt{(${ax})^2 + (${ay})^2} = ${dGround.toFixed(2)}, \\quad |\\vec{A}| = \\sqrt{d_{xy}^2 + (${az})^2}`);
+        }
+
+        const finalEl = document.getElementById('mag-final-result');
+        if (finalEl) finalEl.innerHTML = `${mag3D.toFixed(2)} <span class="text-sm text-slate-400 font-normal">একক</span>`;
+
+        if (mag3D !== 0) {
+          const ux = (ax / mag3D).toFixed(2);
+          const uy = (ay / mag3D).toFixed(2);
+          const uz = (az / mag3D).toFixed(2);
+          setMath('mag-unit-vec-str', `\\hat{a} = ${ux}\\hat{i} ${uy >= 0 ? '+' : '-'} ${Math.abs(uy)}\\hat{j} ${uz >= 0 ? '+' : '-'} ${Math.abs(uz)}\\hat{k}`);
+          
+          const alpha = (Math.acos(ax / mag3D) * 180 / Math.PI).toFixed(1);
+          const beta = (Math.acos(ay / mag3D) * 180 / Math.PI).toFixed(1);
+          const gamma = (Math.acos(az / mag3D) * 180 / Math.PI).toFixed(1);
+          const angleTitle = document.getElementById('mag-angle-title');
+          if (angleTitle) angleTitle.innerText = 'অক্ষত্রয়ের সাথে দিক কোণ (Direction Angles):';
+          const angleDisp = document.getElementById('mag-angle-display');
+          if (angleDisp) {
+            angleDisp.innerHTML = `
+              <div>$\\alpha = ${alpha}^\\circ$ (X-অক্ষ), $\\beta = ${beta}^\\circ$ (Y-অক্ষ), $\\gamma = ${gamma}^\\circ$ (Z-অক্ষ)</div>
+            `;
+            renderAllKaTeX();
+          }
+        } else {
+          document.getElementById('mag-unit-vec-str').innerText = 'অসংজ্ঞায়িত (নাল ভেক্টরের একক ভেক্টর নেই)';
+          document.getElementById('mag-angle-display').innerText = 'অসংজ্ঞায়িত (মূলবিন্দু)';
+        }
+      }
+    }
+
+    function resetMagInputs() {
+      if (magDimension === '2D') {
+        magPoint = { ax: 6, ay: 8, az: 0 };
+      } else {
+        magPoint = { ax: 4, ay: 3, az: 5 };
+      }
+      magRotX = 0.45;
+      magRotY = -0.65;
+      syncMagInputs();
+      calculateMagnitudeLive();
+      drawMagCanvas();
+      playTone(440);
+    }
+
+    /* =========================================================
+       MODULE 3: TRIANGLE LAW
+       ========================================================= */
+    let triCanvas, triCtx;
+    let animId = null;
+
+    function initTriCanvas() {
+      triCanvas = document.getElementById('triCanvas');
+      if (!triCanvas) return;
+      triCtx = triCanvas.getContext('2d');
+
+      const rect = triCanvas.getBoundingClientRect();
+      triCanvas.width = rect.width * window.devicePixelRatio || 700;
+      triCanvas.height = 420 * window.devicePixelRatio || 420;
+      triCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      drawTriangleCanvas();
+    }
+
+    function drawTriangleCanvas() {
+      if (!triCtx) return;
+      const width = triCanvas.width / window.devicePixelRatio;
+      const height = triCanvas.height / window.devicePixelRatio;
+
+      const pLen = parseFloat(document.getElementById('slider-tri-p').value);
+      const qLen = parseFloat(document.getElementById('slider-tri-q').value);
+      const angleDeg = parseFloat(document.getElementById('slider-tri-angle').value);
+      const angleRad = (angleDeg * Math.PI) / 180;
+
+      document.getElementById('tri-p-len').innerText = `${pLen} px`;
+      document.getElementById('tri-q-len').innerText = `${qLen} px`;
+      document.getElementById('tri-angle-val').innerText = `${angleDeg}°`;
+
+      triCtx.clearRect(0, 0, width, height);
+
+      const ax = 80, ay = height - 90;
+      const bx = ax + pLen, by = ay;
+      const cx = bx + qLen * Math.cos(Math.PI - angleRad);
+      const cy = by - qLen * Math.sin(Math.PI - angleRad);
+
+      drawArrow(triCtx, ax, ay, bx, by, '#3b82f6', 3.5);
+      triCtx.fillStyle = '#60a5fa';
+      triCtx.font = 'bold 14px Fira Code';
+      triCtx.fillText('P (ভেক্টর ১)', (ax + bx) / 2 - 20, ay + 25);
+
+      drawArrow(triCtx, bx, by, cx, cy, '#f59e0b', 3.5);
+      triCtx.fillStyle = '#fbbf24';
+      triCtx.font = 'bold 14px Fira Code';
+      triCtx.fillText('Q (ভেক্টর ২)', (bx + cx) / 2 + 15, (by + cy) / 2);
+
+      drawArrow(triCtx, ax, ay, cx, cy, '#10b981', 4);
+      triCtx.fillStyle = '#34d399';
+      triCtx.font = 'bold 15px Fira Code';
+      triCtx.fillText('R = P + Q (লব্ধি)', (ax + cx) / 2 - 40, (ay + cy) / 2 - 15);
+
+      drawVertexDot(triCtx, ax, ay, 'A (আদি)', '#ffffff');
+      drawVertexDot(triCtx, bx, by, 'B', '#ffffff');
+      drawVertexDot(triCtx, cx, cy, 'C (শেষ)', '#ffffff');
+    }
+
+    function drawVertexDot(ctx, x, y, label, color) {
+      ctx.beginPath();
+      ctx.arc(x, y, 6, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 13px Hind Siliguri';
+      ctx.fillText(label, x - 10, y - 12);
+    }
+
+    function animateTrianglePath() {
+      if (animId) cancelAnimationFrame(animId);
+      playTone(523.25, 'sine', 0.2);
+
+      let step = 0;
+      const width = triCanvas.width / window.devicePixelRatio;
+      const height = triCanvas.height / window.devicePixelRatio;
+
+      const pLen = parseFloat(document.getElementById('slider-tri-p').value);
+      const qLen = parseFloat(document.getElementById('slider-tri-q').value);
+      const angleDeg = parseFloat(document.getElementById('slider-tri-angle').value);
+      const angleRad = (angleDeg * Math.PI) / 180;
+
+      const ax = 80, ay = height - 90;
+      const bx = ax + pLen, by = ay;
+      const cx = bx + qLen * Math.cos(Math.PI - angleRad);
+      const cy = by - qLen * Math.sin(Math.PI - angleRad);
+
+      function renderFrame() {
+        step += 0.015;
+        triCtx.clearRect(0, 0, width, height);
+
+        if (step <= 0.33) {
+          const curP = step / 0.33;
+          drawArrow(triCtx, ax, ay, ax + (bx - ax) * curP, ay, '#3b82f6', 3.5);
+          drawVertexDot(triCtx, ax, ay, 'A', '#fff');
+        } else if (step <= 0.66) {
+          drawArrow(triCtx, ax, ay, bx, by, '#3b82f6', 3.5);
+          const curQ = (step - 0.33) / 0.33;
+          drawArrow(triCtx, bx, by, bx + (cx - bx) * curQ, by + (cy - by) * curQ, '#f59e0b', 3.5);
+          drawVertexDot(triCtx, ax, ay, 'A', '#fff');
+          drawVertexDot(triCtx, bx, by, 'B', '#fff');
+        } else if (step <= 1.0) {
+          drawArrow(triCtx, ax, ay, bx, by, '#3b82f6', 3.5);
+          drawArrow(triCtx, bx, by, cx, cy, '#f59e0b', 3.5);
+          const curR = (step - 0.66) / 0.34;
+          drawArrow(triCtx, ax, ay, ax + (cx - ax) * curR, ay + (cy - ay) * curR, '#10b981', 4);
+          drawVertexDot(triCtx, ax, ay, 'A', '#fff');
+          drawVertexDot(triCtx, bx, by, 'B', '#fff');
+          drawVertexDot(triCtx, cx, cy, 'C', '#fff');
+        } else {
+          drawTriangleCanvas();
+          playTone(659.25, 'sine', 0.25);
+          return;
+        }
+        animId = requestAnimationFrame(renderFrame);
+      }
+      renderFrame();
+    }
+
+    /* =========================================================
+       MODULE 4: VECTOR OPERATIONS (2D & 3D DUAL ENGINE)
+       ========================================================= */
+    let opsCanvas, opsCtx;
+    let opsDimension = '3D'; // '2D' or '3D'
+    let opMode = 'add';
+    let vecA = { x: 4, y: 3, z: 2 };
+    let vecB = { x: 2, y: -2, z: 4 };
+
+    // 3D Camera Angles & Rotation for Ops
+    let opsRotX = 0.55; // pitch (elevation angle above XY ground)
+    let opsRotY = -0.65; // yaw (azimuth around vertical Z axis)
+    let isOpsDraggingCanvas = false;
+    let opsLastMousePos = { x: 0, y: 0 };
+    let isOpsAutoRotating = false;
+    let opsAutoRotateAnimId = null;
+
+    function initOpsCanvas() {
+      opsCanvas = document.getElementById('opsCanvas');
+      if (!opsCanvas) return;
+      opsCtx = opsCanvas.getContext('2d');
+
+      const rect = opsCanvas.getBoundingClientRect();
+      opsCanvas.width = rect.width * window.devicePixelRatio || 650;
+      opsCanvas.height = 420 * window.devicePixelRatio || 420;
+      opsCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      attachOpsCanvasEvents();
+      syncOpsSliders();
+      drawOpsCanvas();
+    }
+
+    function setOpsDimension(dim) {
+      opsDimension = dim;
+      playTone(dim === '3D' ? 620 : 440, 'sine', 0.1);
+
+      const btn2D = document.getElementById('btn-ops-dim-2d');
+      const btn3D = document.getElementById('btn-ops-dim-3d');
+      const containerAz = document.getElementById('container-ops-az');
+      const containerBz = document.getElementById('container-ops-bz');
+      const autoRotateBtn = document.getElementById('btn-ops-auto-rotate');
+      const instruction = document.getElementById('ops-canvas-instruction');
+
+      if (dim === '2D') {
+        if (btn2D) btn2D.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-gradient-to-r from-brand-amber to-emerald-500 text-white shadow-md';
+        if (btn3D) btn3D.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white';
+        if (containerAz) containerAz.classList.add('hidden');
+        if (containerBz) containerBz.classList.add('hidden');
+        if (autoRotateBtn) autoRotateBtn.classList.add('hidden');
+        if (isOpsAutoRotating) toggleOpsAutoRotate();
+        if (instruction) instruction.innerText = '💡 ২D মোড: সমতলে ভেক্টর যোজন ও বিয়োজন (ত্রিভুজ নিয়মে ক্রমিক সংযোগ)';
+      } else {
+        if (btn3D) btn3D.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold transition bg-gradient-to-r from-brand-amber to-emerald-500 text-white shadow-md';
+        if (btn2D) btn2D.className = 'px-3 py-1 rounded-lg text-xs font-mono font-bold transition text-slate-400 hover:text-white';
+        if (containerAz) containerAz.classList.remove('hidden');
+        if (containerBz) containerBz.classList.remove('hidden');
+        if (autoRotateBtn) autoRotateBtn.classList.remove('hidden');
+        if (instruction) instruction.innerText = '💡 ৩D মোড: XY-অনুভূমিক তলে ভিত্তি করে ত্রিমাত্রিক ভেক্টর যোজন ও বিয়োজন দেখো!';
+      }
+
+      drawOpsCanvas();
+    }
+
+    function setOpMode(mode) {
+      opMode = mode;
+      playTone(mode === 'add' ? 520 : 380, 'sine', 0.1);
+
+      const addBtn = document.getElementById('btn-mode-add');
+      const subBtn = document.getElementById('btn-mode-sub');
+      const badge = document.getElementById('op-badge-mode');
+
+      if (mode === 'add') {
+        if (addBtn) addBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold font-mono transition bg-gradient-to-r from-emerald-500 to-teal-500 text-white shadow-md';
+        if (subBtn) subBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold font-mono transition bg-slate-800 text-slate-400 hover:text-white';
+        if (badge) {
+          badge.className = 'px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold';
+          badge.innerText = 'মোড: যোজন (Addition)';
+        }
+      } else {
+        if (subBtn) subBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold font-mono transition bg-gradient-to-r from-pink-500 to-rose-500 text-white shadow-md';
+        if (addBtn) addBtn.className = 'px-4 py-2 rounded-lg text-xs font-bold font-mono transition bg-slate-800 text-slate-400 hover:text-white';
+        if (badge) {
+          badge.className = 'px-2.5 py-1 rounded bg-pink-500/20 text-pink-300 border border-pink-500/30 font-bold';
+          badge.innerText = 'মোড: বিয়োজন (Subtraction)';
+        }
+      }
+      drawOpsCanvas();
+    }
+
+    function toggleOpsAutoRotate() {
+      isOpsAutoRotating = !isOpsAutoRotating;
+      const icon = document.getElementById('opsRotateIcon');
+      const btn = document.getElementById('btn-ops-auto-rotate');
+
+      if (isOpsAutoRotating) {
+        if (btn) btn.classList.add('bg-amber-900/60', 'border-amber-500');
+        if (icon) icon.classList.add('animate-spin');
+        animateOpsAutoRotate();
+      } else {
+        if (btn) btn.classList.remove('bg-amber-900/60', 'border-amber-500');
+        if (icon) icon.classList.remove('animate-spin');
+        if (opsAutoRotateAnimId) cancelAnimationFrame(opsAutoRotateAnimId);
+      }
+    }
+
+    function animateOpsAutoRotate() {
+      if (!isOpsAutoRotating || opsDimension !== '3D') return;
+      opsRotY += 0.008;
+      drawOpsCanvas();
+      opsAutoRotateAnimId = requestAnimationFrame(animateOpsAutoRotate);
+    }
+
+    // 3D Projection Formula for Vector Operations (XY Ground Plane, +Z Vertical Height)
+    function project3DOps(x, y, z, cx, cy, scale) {
+      // Rotation around vertical Z axis (Yaw)
+      const cosYaw = Math.cos(opsRotY), sinYaw = Math.sin(opsRotY);
+      const x1 = x * cosYaw - y * sinYaw;
+      const y1 = x * sinYaw + y * cosYaw;
+      const z1 = z;
+
+      // Rotation around screen horizontal axis (Pitch / Elevation)
+      const cosPitch = Math.cos(opsRotX), sinPitch = Math.sin(opsRotX);
+      const x2 = x1;
+      const y2 = y1 * cosPitch - z1 * sinPitch; // depth
+      const z2 = y1 * sinPitch + z1 * cosPitch; // screen height (vertical)
+
+      const sx = cx + x2 * scale;
+      const sy = cy - z2 * scale;
+      return { x: sx, y: sy, depth: z2 };
+    }
+
+    function attachOpsCanvasEvents() {
+      const start = (e) => {
+        isOpsDraggingCanvas = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        opsLastMousePos = { x: clientX, y: clientY };
+
+        if (opsDimension === '3D' && isOpsAutoRotating) {
+          toggleOpsAutoRotate();
+        }
+      };
+
+      const move = (e) => {
+        if (!isOpsDraggingCanvas) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        if (opsDimension === '3D') {
+          const dx = clientX - opsLastMousePos.x;
+          const dy = clientY - opsLastMousePos.y;
+          opsRotY += dx * 0.01;
+          opsRotX = Math.max(-1.2, Math.min(1.2, opsRotX + dy * 0.01));
+          opsLastMousePos = { x: clientX, y: clientY };
+          drawOpsCanvas();
+        }
+      };
+
+      const end = () => { isOpsDraggingCanvas = false; };
+
+      opsCanvas.onmousedown = start;
+      opsCanvas.onmousemove = move;
+      window.onmouseup = end;
+
+      opsCanvas.ontouchstart = start;
+      opsCanvas.ontouchmove = move;
+      window.ontouchend = end;
+    }
+
+    function updateOpsFromSliders() {
+      vecA.x = parseInt(document.getElementById('slider-op-ax').value) || 0;
+      vecA.y = parseInt(document.getElementById('slider-op-ay').value) || 0;
+      vecA.z = parseInt(document.getElementById('slider-op-az').value) || 0;
+      vecB.x = parseInt(document.getElementById('slider-op-bx').value) || 0;
+      vecB.y = parseInt(document.getElementById('slider-op-by').value) || 0;
+      vecB.z = parseInt(document.getElementById('slider-op-bz').value) || 0;
+
+      syncOpsSliders();
+      drawOpsCanvas();
+    }
+
+    function syncOpsSliders() {
+      const elAx = document.getElementById('op-ax-val');
+      const elAy = document.getElementById('op-ay-val');
+      const elAz = document.getElementById('op-az-val');
+      const elBx = document.getElementById('op-bx-val');
+      const elBy = document.getElementById('op-by-val');
+      const elBz = document.getElementById('op-bz-val');
+
+      if (elAx) elAx.innerText = vecA.x;
+      if (elAy) elAy.innerText = vecA.y;
+      if (elAz) elAz.innerText = vecA.z;
+      if (elBx) elBx.innerText = vecB.x;
+      if (elBy) elBy.innerText = vecB.y;
+      if (elBz) elBz.innerText = vecB.z;
+    }
+
+    function drawOpsCanvas() {
+      if (!opsCtx) return;
+      const width = opsCanvas.width / window.devicePixelRatio;
+      const height = opsCanvas.height / window.devicePixelRatio;
+      const cx = width / 2;
+      const cy = height / 2;
+
+      opsCtx.clearRect(0, 0, width, height);
+
+      if (opsDimension === '2D') {
+        draw2DOpsCanvas(cx, cy, width, height);
+      } else {
+        draw3DOpsCanvas(cx, cy, width, height);
+      }
+    }
+
+    /* ---------------- 2D Vector Operations Renderer ---------------- */
+    function draw2DOpsCanvas(cx, cy, width, height) {
+      const SCALE = 22;
+
+      // Grid
+      opsCtx.strokeStyle = '#151f33';
+      opsCtx.lineWidth = 1;
+      for (let x = cx % SCALE; x < width; x += SCALE) {
+        opsCtx.beginPath(); opsCtx.moveTo(x, 0); opsCtx.lineTo(x, height); opsCtx.stroke();
+      }
+      for (let y = cy % SCALE; y < height; y += SCALE) {
+        opsCtx.beginPath(); opsCtx.moveTo(0, y); opsCtx.lineTo(width, y); opsCtx.stroke();
+      }
+
+      // Axes
+      opsCtx.strokeStyle = '#2d3b55';
+      opsCtx.lineWidth = 1.5;
+      opsCtx.beginPath(); opsCtx.moveTo(0, cy); opsCtx.lineTo(width, cy); opsCtx.stroke();
+      opsCtx.beginPath(); opsCtx.moveTo(cx, 0); opsCtx.lineTo(cx, height); opsCtx.stroke();
+
+      opsCtx.fillStyle = '#64748b';
+      opsCtx.font = '12px Fira Code';
+      opsCtx.fillText('X', width - 20, cy - 8);
+      opsCtx.fillText('Y', cx + 8, 20);
+      opsCtx.fillText('O(0,0)', cx - 45, cy + 16);
+
+      const ax = cx + vecA.x * SCALE;
+      const ay = cy - vecA.y * SCALE;
+
+      // Vector A (Cyan)
+      drawArrow(opsCtx, cx, cy, ax, ay, '#06b6d4', 3);
+      opsCtx.fillStyle = '#06b6d4';
+      opsCtx.font = 'bold 13px Fira Code';
+      opsCtx.fillText('A', ax + 6, ay - 6);
+
+      let effectiveBx = vecB.x;
+      let effectiveBy = vecB.y;
+
+      if (opMode === 'sub') {
+        effectiveBx = -vecB.x;
+        effectiveBy = -vecB.y;
+
+        const origBx = cx + vecB.x * SCALE;
+        const origBy = cy - vecB.y * SCALE;
+        opsCtx.setLineDash([4, 4]);
+        drawArrow(opsCtx, cx, cy, origBx, origBy, '#64748b', 2);
+        opsCtx.setLineDash([]);
+        opsCtx.fillStyle = '#64748b';
+        opsCtx.font = '11px Fira Code';
+        opsCtx.fillText('+B (আসল)', origBx + 6, origBy + 6);
+      }
+
+      const rx = ax + effectiveBx * SCALE;
+      const ry = ay - effectiveBy * SCALE;
+
+      // Vector B or -B chained (Purple or Pink)
+      drawArrow(opsCtx, ax, ay, rx, ry, opMode === 'add' ? '#8b5cf6' : '#ec4899', 3);
+      opsCtx.fillStyle = opMode === 'add' ? '#a78bfa' : '#f472b6';
+      opsCtx.font = 'bold 13px Fira Code';
+      opsCtx.fillText(opMode === 'add' ? 'B' : '-B', (ax + rx) / 2 + 8, (ay + ry) / 2);
+
+      // Resultant Vector R or D (Emerald)
+      drawArrow(opsCtx, cx, cy, rx, ry, '#10b981', 4);
+      opsCtx.fillStyle = '#34d399';
+      opsCtx.font = 'bold 14px Fira Code';
+      opsCtx.fillText(opMode === 'add' ? 'R = A + B' : 'D = A - B', (cx + rx) / 2 - 20, (cy + ry) / 2 - 10);
+
+      // Point dots
+      [
+        { x: cx, y: cy, label: 'O', col: '#fff' },
+        { x: ax, y: ay, label: `A(${vecA.x},${vecA.y})`, col: '#06b6d4' },
+        { x: rx, y: ry, label: `${opMode==='add'?'R':'D'}(${vecA.x+effectiveBx},${vecA.y+effectiveBy})`, col: '#10b981' }
+      ].forEach(pt => {
+        opsCtx.beginPath();
+        opsCtx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+        opsCtx.fillStyle = pt.col;
+        opsCtx.fill();
+      });
+
+      // Calculations update for 2D
+      const rxVal = vecA.x + effectiveBx;
+      const ryVal = vecA.y + effectiveBy;
+      const magR = Math.sqrt(rxVal * rxVal + ryVal * ryVal);
+
+      const opSymbol = opMode === 'add' ? '+' : '-';
+      const rSymbol = opMode === 'add' ? '\\vec{R}' : '\\vec{D}';
+      const formulaLine = opMode === 'add' 
+        ? `\\vec{R} = (A_x + B_x)\\hat{i} + (A_y + B_y)\\hat{j}`
+        : `\\vec{D} = (A_x - B_x)\\hat{i} + (A_y - B_y)\\hat{j}`;
+      
+      const bSignX = vecB.x >= 0 ? `${vecB.x}` : `(${vecB.x})`;
+      const bSignY = vecB.y >= 0 ? `${vecB.y}` : `(${vecB.y})`;
+      const stepLine = `${rSymbol} = (${vecA.x} ${opSymbol} ${bSignX})\\hat{i} + (${vecA.y} ${opSymbol} ${bSignY})\\hat{j}`;
+      const resultLine = `${rSymbol} = ${rxVal}\\hat{i} ${ryVal >= 0 ? '+' : '-'} ${Math.abs(ryVal)}\\hat{j}`;
+      const magLine = `\\text{মান } |${rSymbol}| = \\sqrt{(${rxVal})^2 + (${ryVal})^2} = ${magR.toFixed(2)} \\text{ একক}`;
+
+      let deg = Math.atan2(ryVal, rxVal) * (180 / Math.PI);
+      if (deg < 0) deg += 360;
+      const angleLine = `\\text{দিক কোণ: } \\theta = ${deg.toFixed(2)}^\\circ \\text{ (X-অক্ষের সাথে)}`;
+
+      setMath('op-calc-line1', formulaLine);
+      setMath('op-calc-line2', stepLine);
+      setMath('op-calc-result', resultLine);
+      setMath('op-calc-mag', magLine);
+      setMath('op-calc-angle', angleLine);
+    }
+
+    /* ---------------- 3D Vector Operations Renderer ---------------- */
+    function draw3DOpsCanvas(cx, cy, width, height) {
+      const SCALE_3D = 18;
+      const AXIS_LEN = 11;
+
+      // 1. Draw 3D Ground Grid (XY Horizontal Plane, z = 0)
+      opsCtx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+      opsCtx.lineWidth = 1;
+      for (let g = -10; g <= 10; g += 2) {
+        const p1 = project3DOps(g, -10, 0, cx, cy, SCALE_3D);
+        const p2 = project3DOps(g, 10, 0, cx, cy, SCALE_3D);
+        opsCtx.beginPath(); opsCtx.moveTo(p1.x, p1.y); opsCtx.lineTo(p2.x, p2.y); opsCtx.stroke();
+
+        const p3 = project3DOps(-10, g, 0, cx, cy, SCALE_3D);
+        const p4 = project3DOps(10, g, 0, cx, cy, SCALE_3D);
+        opsCtx.beginPath(); opsCtx.moveTo(p3.x, p3.y); opsCtx.lineTo(p4.x, p4.y); opsCtx.stroke();
+      }
+
+      // 2. 3D Coordinate Axes
+      const o = project3DOps(0, 0, 0, cx, cy, SCALE_3D);
+
+      // Negative Dashed Axes
+      opsCtx.setLineDash([3, 3]);
+      opsCtx.strokeStyle = '#334155';
+      opsCtx.lineWidth = 1.2;
+      [
+        [-AXIS_LEN, 0, 0],
+        [0, -AXIS_LEN, 0],
+        [0, 0, -AXIS_LEN]
+      ].forEach(pt => {
+        const pNeg = project3DOps(pt[0], pt[1], pt[2], cx, cy, SCALE_3D);
+        opsCtx.beginPath(); opsCtx.moveTo(o.x, o.y); opsCtx.lineTo(pNeg.x, pNeg.y); opsCtx.stroke();
+      });
+      opsCtx.setLineDash([]);
+
+      // +X Axis (Cyan / Horizontal)
+      const xEnd = project3DOps(AXIS_LEN, 0, 0, cx, cy, SCALE_3D);
+      drawArrow(opsCtx, o.x, o.y, xEnd.x, xEnd.y, '#06b6d4', 2.2);
+      opsCtx.fillStyle = '#06b6d4';
+      opsCtx.font = 'bold 12px Fira Code';
+      opsCtx.fillText('+X (î)', xEnd.x + 6, xEnd.y + 4);
+
+      // +Y Axis (Purple / Horizontal)
+      const yEnd = project3DOps(0, AXIS_LEN, 0, cx, cy, SCALE_3D);
+      drawArrow(opsCtx, o.x, o.y, yEnd.x, yEnd.y, '#a855f7', 2.2);
+      opsCtx.fillStyle = '#a855f7';
+      opsCtx.fillText('+Y (ĵ)', yEnd.x + 6, yEnd.y - 4);
+
+      // +Z Axis (Emerald / Vertical UP)
+      const zEnd = project3DOps(0, 0, AXIS_LEN, cx, cy, SCALE_3D);
+      drawArrow(opsCtx, o.x, o.y, zEnd.x, zEnd.y, '#10b981', 2.2);
+      opsCtx.fillStyle = '#10b981';
+      opsCtx.fillText('+Z (k̂)', zEnd.x - 6, zEnd.y - 8);
+
+      // Origin Point
+      opsCtx.fillStyle = '#ffffff';
+      opsCtx.beginPath(); opsCtx.arc(o.x, o.y, 4, 0, Math.PI * 2); opsCtx.fill();
+      opsCtx.fillStyle = '#94a3b8';
+      opsCtx.font = '11px Fira Code';
+      opsCtx.fillText('O(0,0,0)', o.x - 45, o.y + 15);
+
+      // 3. 3D Spatial Vector Points
+      const ax = vecA.x, ay = vecA.y, az = vecA.z;
+      const ptA = project3DOps(ax, ay, az, cx, cy, SCALE_3D);
+
+      // Draw Vector A (Cyan)
+      drawArrow(opsCtx, o.x, o.y, ptA.x, ptA.y, '#06b6d4', 3.2);
+      opsCtx.fillStyle = '#06b6d4';
+      opsCtx.font = 'bold 13px Fira Code';
+      opsCtx.fillText('A', ptA.x + 6, ptA.y - 6);
+
+      let effectiveBx = vecB.x;
+      let effectiveBy = vecB.y;
+      let effectiveBz = vecB.z;
+
+      if (opMode === 'sub') {
+        effectiveBx = -vecB.x;
+        effectiveBy = -vecB.y;
+        effectiveBz = -vecB.z;
+
+        // Dashed reference +B from origin
+        const ptOrigB = project3DOps(vecB.x, vecB.y, vecB.z, cx, cy, SCALE_3D);
+        opsCtx.setLineDash([4, 4]);
+        drawArrow(opsCtx, o.x, o.y, ptOrigB.x, ptOrigB.y, '#64748b', 1.8);
+        opsCtx.setLineDash([]);
+        opsCtx.fillStyle = '#64748b';
+        opsCtx.font = '11px Fira Code';
+        opsCtx.fillText('+B (আসল)', ptOrigB.x + 6, ptOrigB.y + 6);
+      } else {
+        // Dashed reference +B from origin
+        const ptOrigB = project3DOps(vecB.x, vecB.y, vecB.z, cx, cy, SCALE_3D);
+        opsCtx.setLineDash([4, 4]);
+        drawArrow(opsCtx, o.x, o.y, ptOrigB.x, ptOrigB.y, 'rgba(139, 92, 246, 0.45)', 1.8);
+        opsCtx.setLineDash([]);
+      }
+
+      // Tip of resultant
+      const rxVal = ax + effectiveBx;
+      const ryVal = ay + effectiveBy;
+      const rzVal = az + effectiveBz;
+      const ptR = project3DOps(rxVal, ryVal, rzVal, cx, cy, SCALE_3D);
+
+      // Vector B or -B chained from Tip of A (Purple or Pink)
+      drawArrow(opsCtx, ptA.x, ptA.y, ptR.x, ptR.y, opMode === 'add' ? '#8b5cf6' : '#ec4899', 3.2);
+      opsCtx.fillStyle = opMode === 'add' ? '#a78bfa' : '#f472b6';
+      opsCtx.font = 'bold 13px Fira Code';
+      opsCtx.fillText(opMode === 'add' ? 'B' : '-B', (ptA.x + ptR.x) / 2 + 8, (ptA.y + ptR.y) / 2);
+
+      // Resultant Vector R or D from Origin to ptR (Emerald)
+      drawArrow(opsCtx, o.x, o.y, ptR.x, ptR.y, '#10b981', 4);
+      opsCtx.fillStyle = '#34d399';
+      opsCtx.font = 'bold 14px Fira Code';
+      opsCtx.fillText(opMode === 'add' ? 'R = A + B' : 'D = A - B', (o.x + ptR.x) / 2 - 25, (o.y + ptR.y) / 2 - 10);
+
+      // Dashed ground projection for 3D depth (drop down to XY ground plane)
+      const ptRGround = project3DOps(rxVal, ryVal, 0, cx, cy, SCALE_3D);
+      opsCtx.setLineDash([3, 3]);
+      opsCtx.strokeStyle = 'rgba(16, 185, 129, 0.4)';
+      opsCtx.lineWidth = 1.5;
+      opsCtx.beginPath(); opsCtx.moveTo(ptR.x, ptR.y); opsCtx.lineTo(ptRGround.x, ptRGround.y); opsCtx.stroke();
+      opsCtx.beginPath(); opsCtx.moveTo(o.x, o.y); opsCtx.lineTo(ptRGround.x, ptRGround.y); opsCtx.stroke();
+      opsCtx.setLineDash([]);
+
+      // Point dots
+      [
+        { pt: ptA, label: `A(${ax},${ay},${az})`, col: '#06b6d4' },
+        { pt: ptR, label: `${opMode==='add'?'R':'D'}(${rxVal},${ryVal},${rzVal})`, col: '#10b981' }
+      ].forEach(item => {
+        opsCtx.beginPath();
+        opsCtx.arc(item.pt.x, item.pt.y, 5, 0, Math.PI * 2);
+        opsCtx.fillStyle = item.col;
+        opsCtx.fill();
+        opsCtx.strokeStyle = '#ffffff';
+        opsCtx.lineWidth = 1.5;
+        opsCtx.stroke();
+        opsCtx.fillStyle = '#ffffff';
+        opsCtx.font = 'bold 11px Hind Siliguri';
+        opsCtx.fillText(item.label, item.pt.x + 8, item.pt.y - 6);
+      });
+
+      // Calculations update for 3D
+      const magR = Math.sqrt(rxVal * rxVal + ryVal * ryVal + rzVal * rzVal);
+
+      const opSymbol = opMode === 'add' ? '+' : '-';
+      const rSymbol = opMode === 'add' ? '\\vec{R}' : '\\vec{D}';
+      const formulaLine = opMode === 'add' 
+        ? `\\vec{R} = (A_x + B_x)\\hat{i} + (A_y + B_y)\\hat{j} + (A_z + B_z)\\hat{k}`
+        : `\\vec{D} = (A_x - B_x)\\hat{i} + (A_y - B_y)\\hat{j} + (A_z - B_z)\\hat{k}`;
+      
+      const bSignX = vecB.x >= 0 ? `${vecB.x}` : `(${vecB.x})`;
+      const bSignY = vecB.y >= 0 ? `${vecB.y}` : `(${vecB.y})`;
+      const bSignZ = vecB.z >= 0 ? `${vecB.z}` : `(${vecB.z})`;
+      const stepLine = `${rSymbol} = (${vecA.x} ${opSymbol} ${bSignX})\\hat{i} + (${vecA.y} ${opSymbol} ${bSignY})\\hat{j} + (${vecA.z} ${opSymbol} ${bSignZ})\\hat{k}`;
+      const resultLine = `${rSymbol} = ${rxVal}\\hat{i} ${ryVal >= 0 ? '+' : '-'} ${Math.abs(ryVal)}\\hat{j} ${rzVal >= 0 ? '+' : '-'} ${Math.abs(rzVal)}\\hat{k}`;
+      const magLine = `\\text{মান } |${rSymbol}| = \\sqrt{(${rxVal})^2 + (${ryVal})^2 + (${rzVal})^2} = ${magR.toFixed(2)} \\text{ একক}`;
+
+      let angleLine = '';
+      if (magR > 0) {
+        const alpha = (Math.acos(rxVal / magR) * 180 / Math.PI).toFixed(1);
+        const beta = (Math.acos(ryVal / magR) * 180 / Math.PI).toFixed(1);
+        const gamma = (Math.acos(rzVal / magR) * 180 / Math.PI).toFixed(1);
+        angleLine = `\\alpha = ${alpha}^\\circ \\text{ (X)}, \\beta = ${beta}^\\circ \\text{ (Y)}, \\gamma = ${gamma}^\\circ \\text{ (Z)}`;
+      } else {
+        angleLine = '\\text{অসংজ্ঞায়িত (নাল ভেক্টর)}';
+      }
+
+      setMath('op-calc-line1', formulaLine);
+      setMath('op-calc-line2', stepLine);
+      setMath('op-calc-result', resultLine);
+      setMath('op-calc-mag', magLine);
+      setMath('op-calc-angle', angleLine);
+    }
+
+    function resetOpsVector() {
+      if (opsDimension === '2D') {
+        vecA = { x: 4, y: 3, z: 0 };
+        vecB = { x: 2, y: -2, z: 0 };
+      } else {
+        vecA = { x: 4, y: 3, z: 2 };
+        vecB = { x: 2, y: -2, z: 4 };
+      }
+      opsRotX = 0.55;
+      opsRotY = -0.65;
+      syncOpsSliders();
+      drawOpsCanvas();
+      playTone(440);
+    }
+
+    /* =========================================================
+       MODULE 5: DIRECTION COSINES (3D INTERACTIVE ENGINE)
+       ========================================================= */
+    let cosCanvas, cosCtx;
+    let cosPoint = { x: 2, y: 3, z: 6 };
+    let cosRotX = 0.55; // pitch (elevation angle above XY ground)
+    let cosRotY = -0.65; // yaw (azimuth around vertical Z axis)
+    let isCosDraggingCanvas = false;
+    let cosLastMousePos = { x: 0, y: 0 };
+    let isCosAutoRotating = false;
+    let cosAutoRotateAnimId = null;
+
+    function initCosCanvas() {
+      cosCanvas = document.getElementById('cosCanvas');
+      if (!cosCanvas) return;
+      cosCtx = cosCanvas.getContext('2d');
+
+      const rect = cosCanvas.getBoundingClientRect();
+      cosCanvas.width = rect.width * window.devicePixelRatio || 650;
+      cosCanvas.height = 420 * window.devicePixelRatio || 420;
+      cosCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+      attachCosCanvasEvents();
+      syncCosSliders();
+      calculateCosLive();
+      draw3DCosCanvas();
+    }
+
+    function toggleCosAutoRotate() {
+      isCosAutoRotating = !isCosAutoRotating;
+      const icon = document.getElementById('cosRotateIcon');
+      const btn = document.getElementById('btn-cos-auto-rotate');
+
+      if (isCosAutoRotating) {
+        if (btn) btn.classList.add('bg-cyan-900/60', 'border-cyan-500');
+        if (icon) icon.classList.add('animate-spin');
+        animateCosAutoRotate();
+      } else {
+        if (btn) btn.classList.remove('bg-cyan-900/60', 'border-cyan-500');
+        if (icon) icon.classList.remove('animate-spin');
+        if (cosAutoRotateAnimId) cancelAnimationFrame(cosAutoRotateAnimId);
+      }
+    }
+
+    function animateCosAutoRotate() {
+      if (!isCosAutoRotating) return;
+      cosRotY += 0.008;
+      draw3DCosCanvas();
+      cosAutoRotateAnimId = requestAnimationFrame(animateCosAutoRotate);
+    }
+
+    // 3D Projection for Direction Cosines (XY Ground Plane, +Z Vertical Height)
+    function project3DCos(x, y, z, cx, cy, scale) {
+      const cosYaw = Math.cos(cosRotY), sinYaw = Math.sin(cosRotY);
+      const x1 = x * cosYaw - y * sinYaw;
+      const y1 = x * sinYaw + y * cosYaw;
+      const z1 = z;
+
+      const cosPitch = Math.cos(cosRotX), sinPitch = Math.sin(cosRotX);
+      const x2 = x1;
+      const y2 = y1 * cosPitch - z1 * sinPitch; // depth
+      const z2 = y1 * sinPitch + z1 * cosPitch; // screen height (vertical)
+
+      const sx = cx + x2 * scale;
+      const sy = cy - z2 * scale;
+      return { x: sx, y: sy, depth: z2 };
+    }
+
+    function attachCosCanvasEvents() {
+      const start = (e) => {
+        isCosDraggingCanvas = true;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        cosLastMousePos = { x: clientX, y: clientY };
+
+        if (isCosAutoRotating) {
+          toggleCosAutoRotate();
+        }
+      };
+
+      const move = (e) => {
+        if (!isCosDraggingCanvas) return;
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+        const dx = clientX - cosLastMousePos.x;
+        const dy = clientY - cosLastMousePos.y;
+        cosRotY += dx * 0.01;
+        cosRotX = Math.max(-1.2, Math.min(1.2, cosRotX + dy * 0.01));
+        cosLastMousePos = { x: clientX, y: clientY };
+        draw3DCosCanvas();
+      };
+
+      const end = () => { isCosDraggingCanvas = false; };
+
+      cosCanvas.onmousedown = start;
+      cosCanvas.onmousemove = move;
+      window.onmouseup = end;
+
+      cosCanvas.ontouchstart = start;
+      cosCanvas.ontouchmove = move;
+      window.ontouchend = end;
+    }
+
+    function setCosPreset(type) {
+      if (type === 'std') {
+        cosPoint = { x: 2, y: 3, z: 6 };
+      } else if (type === 'equal') {
+        cosPoint = { x: 4, y: 4, z: 4 };
+      } else if (type === 'xaxis') {
+        cosPoint = { x: 6, y: 0, z: 0 };
+      } else if (type === 'neg') {
+        cosPoint = { x: 3, y: -4, z: 12 };
+      }
+      playTone(520, 'sine', 0.1);
+      syncCosSliders();
+      calculateCosLive();
+      draw3DCosCanvas();
+    }
+
+    function updateCosFromSliders() {
+      cosPoint.x = parseInt(document.getElementById('slider-cos-ax').value) || 0;
+      cosPoint.y = parseInt(document.getElementById('slider-cos-ay').value) || 0;
+      cosPoint.z = parseInt(document.getElementById('slider-cos-az').value) || 0;
+
+      syncCosSliders();
+      calculateCosLive();
+      draw3DCosCanvas();
+    }
+
+    function syncCosSliders() {
+      const elAx = document.getElementById('cos-ax-val');
+      const elAy = document.getElementById('cos-ay-val');
+      const elAz = document.getElementById('cos-az-val');
+      const slAx = document.getElementById('slider-cos-ax');
+      const slAy = document.getElementById('slider-cos-ay');
+      const slAz = document.getElementById('slider-cos-az');
+
+      if (elAx) elAx.innerText = cosPoint.x;
+      if (elAy) elAy.innerText = cosPoint.y;
+      if (elAz) elAz.innerText = cosPoint.z;
+      if (slAx) slAx.value = cosPoint.x;
+      if (slAy) slAy.value = cosPoint.y;
+      if (slAz) slAz.value = cosPoint.z;
+    }
+
+    function resetCosVector() {
+      cosPoint = { x: 2, y: 3, z: 6 };
+      cosRotX = 0.55;
+      cosRotY = -0.65;
+      syncCosSliders();
+      calculateCosLive();
+      draw3DCosCanvas();
+      playTone(440);
+    }
+
+    function draw3DAngleArc(ctx, v, axis, radius, color, label, cx, cy, scale) {
+      const vLen = Math.sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+      if (vLen === 0) return;
+      const vNorm = { x: v.x / vLen, y: v.y / vLen, z: v.z / vLen };
+      
+      const dot = Math.max(-1, Math.min(1, vNorm.x * axis.x + vNorm.y * axis.y + vNorm.z * axis.z));
+      const angle = Math.acos(dot);
+      if (angle < 0.05) return;
+
+      const perp = {
+        x: vNorm.x - dot * axis.x,
+        y: vNorm.y - dot * axis.y,
+        z: vNorm.z - dot * axis.z
+      };
+      const perpLen = Math.sqrt(perp.x * perp.x + perp.y * perp.y + perp.z * perp.z);
+      if (perpLen < 0.001) return;
+      const perpNorm = { x: perp.x / perpLen, y: perp.y / perpLen, z: perp.z / perpLen };
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      const segments = 24;
+      let midPt = null;
+      for (let i = 0; i <= segments; i++) {
+        const t = i / segments;
+        const curAngle = t * angle;
+        const cosA = Math.cos(curAngle);
+        const sinA = Math.sin(curAngle);
+        const pt3D = {
+          x: radius * (cosA * axis.x + sinA * perpNorm.x),
+          y: radius * (cosA * axis.y + sinA * perpNorm.y),
+          z: radius * (cosA * axis.z + sinA * perpNorm.z)
+        };
+        const pt2D = project3DCos(pt3D.x, pt3D.y, pt3D.z, cx, cy, scale);
+        if (i === 0) ctx.moveTo(pt2D.x, pt2D.y);
+        else ctx.lineTo(pt2D.x, pt2D.y);
+
+        if (i === Math.floor(segments / 2)) {
+          midPt = pt2D;
+        }
+      }
+      ctx.stroke();
+
+      if (midPt && label) {
+        ctx.fillStyle = color;
+        ctx.font = 'bold 12px Hind Siliguri, Fira Code';
+        ctx.fillText(label, midPt.x + 6, midPt.y - 4);
+      }
+    }
+
+    function draw3DCosCanvas() {
+      if (!cosCtx) return;
+      const width = cosCanvas.width / window.devicePixelRatio;
+      const height = cosCanvas.height / window.devicePixelRatio;
+      const cx = width / 2;
+      const cy = height / 2;
+
+      cosCtx.clearRect(0, 0, width, height);
+
+      const SCALE_3D = 18;
+      const AXIS_LEN = 11;
+      const ax = cosPoint.x, ay = cosPoint.y, az = cosPoint.z;
+
+      // 1. Draw 3D Ground Grid (XY Horizontal Plane, z = 0)
+      cosCtx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+      cosCtx.lineWidth = 1;
+      for (let g = -10; g <= 10; g += 2) {
+        const p1 = project3DCos(g, -10, 0, cx, cy, SCALE_3D);
+        const p2 = project3DCos(g, 10, 0, cx, cy, SCALE_3D);
+        cosCtx.beginPath(); cosCtx.moveTo(p1.x, p1.y); cosCtx.lineTo(p2.x, p2.y); cosCtx.stroke();
+
+        const p3 = project3DCos(-10, g, 0, cx, cy, SCALE_3D);
+        const p4 = project3DCos(10, g, 0, cx, cy, SCALE_3D);
+        cosCtx.beginPath(); cosCtx.moveTo(p3.x, p3.y); cosCtx.lineTo(p4.x, p4.y); cosCtx.stroke();
+      }
+
+      // 2. 3D Coordinate Axes
+      const o = project3DCos(0, 0, 0, cx, cy, SCALE_3D);
+
+      // Negative Dashed Axes
+      cosCtx.setLineDash([3, 3]);
+      cosCtx.strokeStyle = '#334155';
+      cosCtx.lineWidth = 1.2;
+      [
+        [-AXIS_LEN, 0, 0],
+        [0, -AXIS_LEN, 0],
+        [0, 0, -AXIS_LEN]
+      ].forEach(pt => {
+        const pNeg = project3DCos(pt[0], pt[1], pt[2], cx, cy, SCALE_3D);
+        cosCtx.beginPath(); cosCtx.moveTo(o.x, o.y); cosCtx.lineTo(pNeg.x, pNeg.y); cosCtx.stroke();
+      });
+      cosCtx.setLineDash([]);
+
+      // +X Axis (Cyan / Horizontal)
+      const xEnd = project3DCos(AXIS_LEN, 0, 0, cx, cy, SCALE_3D);
+      drawArrow(cosCtx, o.x, o.y, xEnd.x, xEnd.y, '#06b6d4', 2.2);
+      cosCtx.fillStyle = '#06b6d4';
+      cosCtx.font = 'bold 12px Fira Code';
+      cosCtx.fillText('+X (î)', xEnd.x + 6, xEnd.y + 4);
+
+      // +Y Axis (Purple / Horizontal)
+      const yEnd = project3DCos(0, AXIS_LEN, 0, cx, cy, SCALE_3D);
+      drawArrow(cosCtx, o.x, o.y, yEnd.x, yEnd.y, '#a855f7', 2.2);
+      cosCtx.fillStyle = '#a855f7';
+      cosCtx.fillText('+Y (ĵ)', yEnd.x + 6, yEnd.y - 4);
+
+      // +Z Axis (Emerald / Vertical UP)
+      const zEnd = project3DCos(0, 0, AXIS_LEN, cx, cy, SCALE_3D);
+      drawArrow(cosCtx, o.x, o.y, zEnd.x, zEnd.y, '#10b981', 2.2);
+      cosCtx.fillStyle = '#10b981';
+      cosCtx.fillText('+Z (k̂)', zEnd.x - 6, zEnd.y - 8);
+
+      // Origin Point
+      cosCtx.fillStyle = '#ffffff';
+      cosCtx.beginPath(); cosCtx.arc(o.x, o.y, 4, 0, Math.PI * 2); cosCtx.fill();
+      cosCtx.fillStyle = '#94a3b8';
+      cosCtx.font = '11px Fira Code';
+      cosCtx.fillText('O(0,0,0)', o.x - 45, o.y + 15);
+
+      // 3. Projections & Cuboid Lines
+      const ptA = project3DCos(ax, ay, az, cx, cy, SCALE_3D);
+      const ptXY = project3DCos(ax, ay, 0, cx, cy, SCALE_3D);
+      const ptX = project3DCos(ax, 0, 0, cx, cy, SCALE_3D);
+      const ptY = project3DCos(0, ay, 0, cx, cy, SCALE_3D);
+      const ptZ = project3DCos(0, 0, az, cx, cy, SCALE_3D);
+
+      // Dashed Projections
+      cosCtx.setLineDash([3, 3]);
+      cosCtx.strokeStyle = 'rgba(148, 163, 184, 0.4)';
+      cosCtx.lineWidth = 1.3;
+
+      // Base to Ground
+      cosCtx.beginPath(); cosCtx.moveTo(o.x, o.y); cosCtx.lineTo(ptX.x, ptX.y); cosCtx.lineTo(ptXY.x, ptXY.y); cosCtx.lineTo(ptY.x, ptY.y); cosCtx.closePath(); cosCtx.stroke();
+      // Drop from A to ground XY
+      cosCtx.beginPath(); cosCtx.moveTo(ptA.x, ptA.y); cosCtx.lineTo(ptXY.x, ptXY.y); cosCtx.stroke();
+      // Drops to Axes
+      cosCtx.beginPath(); cosCtx.moveTo(ptA.x, ptA.y); cosCtx.lineTo(ptZ.x, ptZ.y); cosCtx.stroke();
+      cosCtx.setLineDash([]);
+
+      // 4. Main Vector Arrow A
+      drawArrow(cosCtx, o.x, o.y, ptA.x, ptA.y, '#f59e0b', 3.8);
+      cosCtx.fillStyle = '#fbbf24';
+      cosCtx.font = 'bold 15px Fira Code';
+      cosCtx.fillText('A', (o.x + ptA.x) / 2 - 15, (o.y + ptA.y) / 2 - 10);
+
+      // 5. 3D Angle Arcs for alpha, beta, gamma
+      const mag = Math.sqrt(ax * ax + ay * ay + az * az);
+      if (mag > 0.01) {
+        const v = { x: ax, y: ay, z: az };
+        // Alpha with X (Cyan)
+        draw3DAngleArc(cosCtx, v, { x: 1, y: 0, z: 0 }, 3.5, '#06b6d4', 'α', cx, cy, SCALE_3D);
+        // Beta with Y (Purple)
+        draw3DAngleArc(cosCtx, v, { x: 0, y: 1, z: 0 }, 4.2, '#a855f7', 'β', cx, cy, SCALE_3D);
+        // Gamma with Z (Emerald)
+        draw3DAngleArc(cosCtx, v, { x: 0, y: 0, z: 1 }, 4.9, '#10b981', 'γ', cx, cy, SCALE_3D);
+      }
+
+      // Point A dot
+      cosCtx.beginPath();
+      cosCtx.arc(ptA.x, ptA.y, 6, 0, Math.PI * 2);
+      cosCtx.fillStyle = '#f43f5e';
+      cosCtx.fill();
+      cosCtx.strokeStyle = '#ffffff';
+      cosCtx.lineWidth = 2;
+      cosCtx.stroke();
+      cosCtx.fillStyle = '#ffffff';
+      cosCtx.font = 'bold 11px Hind Siliguri';
+      cosCtx.fillText(`A(${ax}, ${ay}, ${az})`, ptA.x + 8, ptA.y - 6);
+    }
+
+    function calculateCosLive() {
+      const ax = cosPoint.x, ay = cosPoint.y, az = cosPoint.z;
+      const mag = Math.sqrt(ax * ax + ay * ay + az * az);
+
+      const signY = ay >= 0 ? '+' : '-';
+      const signZ = az >= 0 ? '+' : '-';
+      const vecStr = `\\vec{A} = ${ax}\\hat{i} ${signY} ${Math.abs(ay)}\\hat{j} ${signZ} ${Math.abs(az)}\\hat{k}`;
+      const magStr = `\\text{মান } |\\vec{A}| = \\sqrt{(${ax})^2 + (${ay})^2 + (${az})^2} = ${mag.toFixed(2)} \\text{ একক}`;
+
+      setMath('cos-vec-str', vecStr);
+      setMath('cos-calc-mag', magStr);
+
+      if (mag > 0.001) {
+        const l = ax / mag;
+        const m = ay / mag;
+        const n = az / mag;
+
+        const alpha = Math.acos(Math.max(-1, Math.min(1, l))) * (180 / Math.PI);
+        const beta = Math.acos(Math.max(-1, Math.min(1, m))) * (180 / Math.PI);
+        const gamma = Math.acos(Math.max(-1, Math.min(1, n))) * (180 / Math.PI);
+
+        // Update legend
+        const legAlpha = document.getElementById('cos-legend-alpha');
+        const legBeta = document.getElementById('cos-legend-beta');
+        const legGamma = document.getElementById('cos-legend-gamma');
+        if (legAlpha) legAlpha.innerText = `${alpha.toFixed(1)}°`;
+        if (legBeta) legBeta.innerText = `${beta.toFixed(1)}°`;
+        if (legGamma) legGamma.innerText = `${gamma.toFixed(1)}°`;
+
+        const lStr = `l = \\cos\\alpha = \\frac{A_x}{|\\vec{A}|} = \\frac{${ax}}{${mag.toFixed(2)}} = ${l.toFixed(3)} \\implies \\alpha = ${alpha.toFixed(1)}^\\circ`;
+        const mStr = `m = \\cos\\beta = \\frac{A_y}{|\\vec{A}|} = \\frac{${ay}}{${mag.toFixed(2)}} = ${m.toFixed(3)} \\implies \\beta = ${beta.toFixed(1)}^\\circ`;
+        const nStr = `n = \\cos\\gamma = \\frac{A_z}{|\\vec{A}|} = \\frac{${az}}{${mag.toFixed(2)}} = ${n.toFixed(3)} \\implies \\gamma = ${gamma.toFixed(1)}^\\circ`;
+
+        setMath('cos-calc-l', lStr);
+        setMath('cos-calc-m', mStr);
+        setMath('cos-calc-n', nStr);
+
+        const sumCosSq = l * l + m * m + n * n;
+        const identityStr = `\\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma = (${l.toFixed(2)})^2 + (${m.toFixed(2)})^2 + (${n.toFixed(2)})^2 = ${sumCosSq.toFixed(3)} = 1`;
+        setMath('cos-calc-identity', identityStr);
+
+        const sinSqSum = (1 - l*l) + (1 - m*m) + (1 - n*n);
+        const sinIdentityStr = `\\sin^2\\alpha + \\sin^2\\beta + \\sin^2\\gamma = 3 - 1 = ${sinSqSum.toFixed(2)}`;
+        setMath('cos-calc-sin-identity', sinIdentityStr);
+
+        const unitVecStr = `\\hat{a} = l\\hat{i} + m\\hat{j} + n\\hat{k} = ${l.toFixed(2)}\\hat{i} ${m >= 0 ? '+' : '-'} ${Math.abs(m).toFixed(2)}\\hat{j} ${n >= 0 ? '+' : '-'} ${Math.abs(n).toFixed(2)}\\hat{k}`;
+        setMath('cos-calc-unit-vec', unitVecStr);
+      } else {
+        const legAlpha = document.getElementById('cos-legend-alpha');
+        const legBeta = document.getElementById('cos-legend-beta');
+        const legGamma = document.getElementById('cos-legend-gamma');
+        if (legAlpha) legAlpha.innerText = '0°';
+        if (legBeta) legBeta.innerText = '0°';
+        if (legGamma) legGamma.innerText = '0°';
+        setMath('cos-calc-l', '\\text{অসংজ্ঞায়িত (নাল ভেক্টর)}');
+        setMath('cos-calc-m', '');
+        setMath('cos-calc-n', '');
+        setMath('cos-calc-identity', '');
+        setMath('cos-calc-sin-identity', '');
+        setMath('cos-calc-unit-vec', '');
+      }
+    }
+
+    /* =========================================================================
+       MODULE 6: ২৫টি সুনির্দিষ্ট ৫-টপিক কুইজ ডাটাবেজ
+       ========================================================================= */
+    const quizData = [
+      // TOPIC 1: অবস্থান ভেক্টর (Q1 - Q5)
+      {
+        standard: "ঢাকা বোর্ড '২২",
+        topic: "অবস্থান ভেক্টর",
+        q: "মূলবিন্দু $O(0,0,0)$ এর সাপেক্ষে $P(3, -4, 12)$ বিন্দুর অবস্থান ভেক্টরের মান কত?",
+        options: ["$5$ একক", "$13$ একক", "$\\sqrt{7}$ একক", "$169$ একক"],
+        ans: 1,
+        exp: "অবস্থান ভেক্টরের মান $|\\vec{r}| = \\sqrt{x^2 + y^2 + z^2} = \\sqrt{3^2 + (-4)^2 + 12^2} = \\sqrt{9 + 16 + 144} = \\sqrt{169} = 13$ একক।"
+      },
+      {
+        standard: "DU '২১-২২",
+        topic: "অবস্থান ভেক্টর",
+        q: "প্রসঙ্গ কাঠামোতে $A(1, 2, 3)$ এবং $B(4, 6, 8)$ দুটি বিন্দুর অবস্থান ভেক্টর যথাক্রমে $\\vec{r}_A$ ও $\\vec{r}_B$ হলে, $\\vec{AB}$ ভেক্টরটি কোনটি?",
+        options: [
+          "$3\\hat{i} + 4\\hat{j} + 5\\hat{k}$",
+          "$5\\hat{i} + 8\\hat{j} + 11\\hat{k}$",
+          "$-3\\hat{i} - 4\\hat{j} - 5\\hat{k}$",
+          "$4\\hat{i} + 12\\hat{j} + 24\\hat{k}$"
+        ],
+        ans: 0,
+        exp: "$\\vec{AB} = \\vec{r}_B - \\vec{r}_A = (4-1)\\hat{i} + (6-2)\\hat{j} + (8-3)\\hat{k} = 3\\hat{i} + 4\\hat{j} + 5\\hat{k}$।"
+      },
+      {
+        standard: "BUET '১৮-১৯",
+        topic: "অবস্থান ভেক্টর",
+        q: "একটি কণার অবস্থান ভেক্টর $\\vec{r} = 3\\hat{i} - 4\\hat{j} + 12\\hat{k}$ হলে, $XY$-সমতলে অবস্থান ভেক্টরটির প্রক্ষেপণ বা দৈর্ঘ্যের মান কত?",
+        options: ["$5$ একক", "$13$ একক", "$\\sqrt{7}$ একক", "$\\sqrt{153}$ একক"],
+        ans: 0,
+        exp: "$XY$-সমতলে প্রক্ষেপণের ক্ষেত্রে $Z$-উপাংশ বাদ যায়। সুতরাং দৈর্ঘ্য $= \\sqrt{x^2 + y^2} = \\sqrt{3^2 + (-4)^2} = \\sqrt{25} = 5$ একক।"
+      },
+      {
+        standard: "MAT '২৩-২৪",
+        topic: "অবস্থান ভেক্টর",
+        q: "প্রসঙ্গ কাঠামোর মূলবিন্দু থেকে কোনো বিন্দুর অবস্থান নির্দেশক ভেক্টরকে অবস্থান ভেক্টরের পাশাপাশি আর কী বলা হয়?",
+        options: ["বিপ্রতীপ ভেক্টর", "নাল ভেক্টর", "ব্যাসার্ধ ভেক্টর (Radius Vector)", "একক ভেক্টর"],
+        ans: 2,
+        exp: "মূলবিন্দুর সাপেক্ষে কোনো বিন্দুর অবস্থান নির্দেশকারী ভেক্টর $\\vec{r}$-কে ব্যাসার্ধ ভেক্টর (Radius Vector) বলা হয়।"
+      },
+      {
+        standard: "GST '২২-২৩",
+        topic: "অবস্থান ভেক্টর",
+        q: "কোনো বিন্দুর অবস্থান ভেক্টর $\\vec{r} = x\\hat{i} + y\\hat{j} + z\\hat{k}$ অক্ষত্রয়ের সাথে $\\alpha, \\beta, \\gamma$ কোণ তৈরি করলে $\\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma = ?$ ",
+        options: ["$0$", "$1$", "$2$", "$3$"],
+        ans: 1,
+        exp: "অবস্থান ভেক্টরের দিক কোসাইনসমূহের বর্গের সমষ্টি সর্বদা $1$ হয়: $\\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma = \\frac{x^2+y^2+z^2}{|r|^2} = 1$।"
+      },
+
+      // TOPIC 2: ভেক্টরের মান ও একক ভেক্টর (Q6 - Q10)
+      {
+        standard: "DU '১৮-১৯",
+        topic: "ভেক্টরের মান",
+        q: "$\\vec{A} = 2\\hat{i} - 2\\hat{j} + \\hat{k}$ ভেক্টরটির সমান্তরাল একক ভেক্টর (Unit Vector) কোনটি?",
+        options: [
+          "$\\frac{1}{3}(2\\hat{i} - 2\\hat{j} + \\hat{k})$",
+          "$\\frac{1}{\\sqrt{3}}(2\\hat{i} - 2\\hat{j} + \\hat{k})$",
+          "$\\frac{1}{9}(2\\hat{i} - 2\\hat{j} + \\hat{k})$",
+          "$2\\hat{i} - 2\\hat{j} + \\hat{k}$"
+        ],
+        ans: 0,
+        exp: "$|\\vec{A}| = \\sqrt{2^2 + (-2)^2 + 1^2} = \\sqrt{9} = 3$। সুতরাং একক ভেক্টর $\\hat{a} = \\frac{\\vec{A}}{|\\vec{A}|} = \\frac{1}{3}(2\\hat{i} - 2\\hat{j} + \\hat{k})$।"
+      },
+      {
+        standard: "BUET '১৬-১৭",
+        topic: "ভেক্টরের মান",
+        q: "$\\vec{A} = a\\hat{i} + 2\\hat{j} - 4\\hat{k}$ ভেক্টরটির মান $\\sqrt{29}$ একক হলে, $a$ এর মান কত?",
+        options: ["$\\pm 2$", "$\\pm 3$", "$\\pm 4$", "$\\pm 5$"],
+        ans: 1,
+        exp: "$|\\vec{A}| = \\sqrt{a^2 + 2^2 + (-4)^2} = \\sqrt{29} \\implies a^2 + 4 + 16 = 29 \\implies a^2 = 9 \\implies a = \\pm 3$।"
+      },
+      {
+        standard: "চট্টগ্রাম বোর্ড '২১",
+        topic: "ভেক্টরের মান",
+        q: "$\\vec{A} = 0.4\\hat{i} + 0.8\\hat{j} + c\\hat{k}$ একটি একক ভেক্টর হলে, $c$ এর মান কত?",
+        options: ["$\\sqrt{0.2}$", "$0.2$", "$\\sqrt{0.8}$", "$0.5$"],
+        ans: 0,
+        exp: "একক ভেক্টরের মান ১: $\\sqrt{(0.4)^2 + (0.8)^2 + c^2} = 1 \\implies 0.16 + 0.64 + c^2 = 1 \\implies c^2 = 0.20 \\implies c = \\sqrt{0.2}$।"
+      },
+      {
+        standard: "CKET '২০-২১",
+        topic: "ভেক্টরের মান",
+        q: "$\\vec{P} = 2\\hat{i} + 4\\hat{j} - \\sqrt{5}\\hat{k}$ ভেক্টরটির পরম মান (Magnitude) কত?",
+        options: ["$5$ একক", "$\\sqrt{21}$ একক", "$7$ একক", "$25$ একক"],
+        ans: 0,
+        exp: "$|\\vec{P}| = \\sqrt{2^2 + 4^2 + (-\\sqrt{5})^2} = \\sqrt{4 + 16 + 5} = \\sqrt{25} = 5$ একক।"
+      },
+      {
+        standard: "MAT '১৭-১৮",
+        topic: "ভেক্টরের মান",
+        q: "$\\vec{r} = 6\\hat{i} + 8\\hat{j}$ ভেক্টরটির মান এবং X-অক্ষের সাথে সৃষ্ট কোণ কত?",
+        options: [
+          "মান $10$ এবং $\\tan^{-1}(4/3)$",
+          "মান $14$ এবং $\\tan^{-1}(3/4)$",
+          "মান $10$ এবং $\\tan^{-1}(3/4)$",
+          "মান $48$ এবং $45^\\circ$"
+        ],
+        ans: 0,
+        exp: "মান $|\\vec{r}| = \\sqrt{6^2 + 8^2} = 10$ একক এবং কোণ $\\theta = \\tan^{-1}\\left(\\frac{y}{x}\\right) = \\tan^{-1}\\left(\\frac{8}{6}\\right) = \\tan^{-1}\\left(\\frac{4}{3}\\right)$।"
+      },
+
+      // TOPIC 3: ত্রিভুজ সূত্র (Q11 - Q15)
+      {
+        standard: "রাজশাহী বোর্ড '২৩",
+        topic: "ত্রিভুজ সূত্র",
+        q: "একটি ত্রিভুজের তিনটি বাহু দ্বারা একই ক্রমে তিনটি ভেক্টর $\\vec{P}, \\vec{Q}, \\vec{S}$ নির্দেশিত হলে এদের লব্ধি কত হবে?",
+        options: ["$\\vec{P} + \\vec{Q}$", "$2\\vec{S}$", "$\\vec{0}$ (নাল ভেক্টর)", "$\\vec{P} - \\vec{Q}$"],
+        ans: 2,
+        exp: "ত্রিভুজ সূত্রানুসারে, একই ক্রমে গৃহীত বাহুগুলোর শেষবিন্দু আদিবিন্দুতে ফিরে আসে, ফলে মোট লব্ধি $\\vec{P} + \\vec{Q} + \\vec{S} = \\vec{0}$ হয়।"
+      },
+      {
+        standard: "BUET '১৫-১৬",
+        topic: "ত্রিভুজ সূত্র",
+        q: "$\\triangle ABC$ ত্রিভুজে $\\vec{AB} + \\vec{BC} + \\vec{CA}$ এর মান কত?",
+        options: ["$\\vec{0}$", "$2\\vec{AB}$", "$\\vec{AC}$", "$2\\vec{CA}$"],
+        ans: 0,
+        exp: "ত্রিভুজ সূত্রানুযায়ী: $\\vec{AB} + \\vec{BC} = \\vec{AC}$। সুতরাং $\\vec{AB} + \\vec{BC} + \\vec{CA} = \\vec{AC} + \\vec{CA} = \\vec{AC} - \\vec{AC} = \\vec{0}$।"
+      },
+      {
+        standard: "MAT '২১-২২",
+        topic: "ত্রিভুজ সূত্র",
+        q: "ত্রিভুজ গঠনের শর্ত অনুযায়ী নিচের কোন তিনটি মানের বল কোনো বিন্দুতে সাম্যাবস্থা (লব্ধি শূন্য) তৈরি করতে পারবে না?",
+        options: [
+          "$3\\text{ N}, 4\\text{ N}, 5\\text{ N}$",
+          "$2\\text{ N}, 4\\text{ N}, 7\\text{ N}$",
+          "$5\\text{ N}, 5\\text{ N}, 5\\text{ N}$",
+          "$6\\text{ N}, 8\\text{ N}, 10\\text{ N}$"
+        ],
+        ans: 1,
+        exp: "ত্রিভুজের যেকোনো দুই বাহুর সমষ্টি ৩য় বাহু অপেক্ষা বৃহত্তর হতে হয়। কিন্তু $2 + 4 = 6 < 7$, তাই এরা কোনো ত্রিভুজ গঠন করতে পারে না।"
+      },
+      {
+        standard: "DU '২০-২১",
+        topic: "ত্রিভুজ সূত্র",
+        q: "$\\triangle ABC$ ত্রিভুজের $D$ বিন্দুটি $BC$ বাহুর মধ্যবিন্দু হলে, ভেক্টরের ত্রিভুজ সূত্রানুযায়ী $\\vec{AB} + \\vec{AC}$ কার সমান?",
+        options: ["$\\vec{AD}$", "$2\\vec{AD}$", "$\\frac{1}{2}\\vec{AD}$", "$3\\vec{AD}$"],
+        ans: 1,
+        exp: "$\\triangle ABD$ তে $\\vec{AB} = \\vec{AD} + \\vec{DB}$ এবং $\\triangle ACD$ তে $\\vec{AC} = \\vec{AD} + \\vec{DC}$। যেহেতু $\\vec{DB} = -\\vec{DC}$, তাই যোগ করলে $\\vec{AB} + \\vec{AC} = 2\\vec{AD}$।"
+      },
+      {
+        standard: "যশোর বোর্ড '২২",
+        topic: "ত্রিভুজ সূত্র",
+        q: "ত্রিভুজ সূত্র প্রয়োগের সময় প্রথম ভেক্টরের শীর্ষবিন্দুতে দ্বিতীয় ভেক্টরের পাদবিন্দু স্থাপন করার পদ্ধতিকে কী বলা হয়?",
+        options: [
+          "টেইল-টু-টেইল মেথড",
+          "হেড-টু-টেইল মেথড (Head-to-Tail)",
+          "বিনিময় মেথড",
+          "উপাংশ মেথড"
+        ],
+        ans: 1,
+        exp: "একটির শীর্ষের (Head) সাথে অন্যটির পাদবিন্দু (Tail) জুড়ে দিয়ে ভেক্টর যোগ করার নিয়মকে Head-to-Tail পদ্ধতি বলা হয়।"
+      },
+
+      // TOPIC 4: ভেক্টরের যোজন ও বিয়োজন (Q16 - Q20)
+      {
+        standard: "BUET '১২-১৩",
+        topic: "যোজন ও বিয়োজন",
+        q: "দুটি একক ভেক্টরের যোগফল একটি একক ভেক্টর হলে, এদের বিয়োগফলের মান কত?",
+        options: ["$1$", "$\\sqrt{2}$", "$\\sqrt{3}$", "$2$"],
+        ans: 2,
+        exp: "$|\\hat{a}+\\hat{b}|=1 \\implies 1^2+1^2+2(1)(1)\\cos\\theta=1 \\implies 2\\cos\\theta=-1$। সুতরাং $|\\hat{a}-\\hat{b}| = \\sqrt{1^2+1^2-2\\cos\\theta} = \\sqrt{2 - (-1)} = \\sqrt{3}$।"
+      },
+      {
+        standard: "DU '১৯-২০",
+        topic: "যোজন ও বিয়োজন",
+        q: "$\\vec{A} = 3\\hat{i} + 4\\hat{j}$ এবং $\\vec{B} = 2\\hat{i} - \\hat{j}$ হলে বিয়োজন ভেক্টর $\\vec{A} - \\vec{B}$ এর মান কত?",
+        options: ["$\\sqrt{26}$ একক", "$\\sqrt{34}$ একক", "$5$ একক", "$\\sqrt{10}$ একক"],
+        ans: 0,
+        exp: "$\\vec{A} - \\vec{B} = (3-2)\\hat{i} + (4 - (-1))\\hat{j} = 1\\hat{i} + 5\\hat{j}$। মান $= \\sqrt{1^2 + 5^2} = \\sqrt{26}$ একক।"
+      },
+      {
+        standard: "MAT '১৯-২০",
+        topic: "যোজন ও বিয়োজন",
+        q: "দুটি ভেক্টরের মান $5$ একক ও $12$ একক হলে, এদের বিয়োগফল ভেক্টরের মান $|\\vec{A} - \\vec{B}|$ সর্বনিম্ন কত হতে পারে?",
+        options: ["$17$ একক", "$13$ একক", "$7$ একক", "$0$ একক"],
+        ans: 2,
+        exp: "বিয়োগফলের ন্যূনতম মান হলো ভেক্টরদ্বয়ের মানের পরম পার্থক্যের সমান: $|A - B| = |5 - 12| = 7$ একক।"
+      },
+      {
+        standard: "CKET '১৯-২০",
+        topic: "যোজন ও বিয়োজন",
+        q: "যদি $|\\vec{A} + \\vec{B}| = |\\vec{A} - \\vec{B}|$ হয়, তবে ভেক্টর $\\vec{A}$ এবং $\\vec{B}$-এর মধ্যবর্তী কোণ কত?",
+        options: ["$0^\\circ$", "$45^\\circ$", "$90^\\circ$", "$180^\\circ$"],
+        ans: 2,
+        exp: "$A^2 + B^2 + 2AB\\cos\\theta = A^2 + B^2 - 2AB\\cos\\theta \\implies 4AB\\cos\\theta = 0 \\implies \\cos\\theta = 0 \\implies \\theta = 90^\\circ$।"
+      },
+      {
+        standard: "দিনাজপুর বোর্ড '২২",
+        topic: "যোজন ও বিয়োজন",
+        q: "$\\vec{A} = 4\\hat{i} + 3\\hat{j}$ এবং $\\vec{B} = -4\\hat{i} + 3\\hat{j}$ হলে লব্ধি ভেক্টর $\\vec{A} + \\vec{B}$ কোন অক্ষ বরাবর ক্রিয়া করে?",
+        options: ["X-অক্ষ বরাবর", "Y-অক্ষ বরাবর", "Z-অক্ষ বরাবর", "উভয় অক্ষের সাথে $45^\\circ$ কোণে"],
+        ans: 1,
+        exp: "$\\vec{A} + \\vec{B} = (4-4)\\hat{i} + (3+3)\\hat{j} = 0\\hat{i} + 6\\hat{j} = 6\\hat{j}$। যেহেতু শুধুমাত্র $\\hat{j}$ উপাংশ রয়েছে, তাই এটি ধনাত্মক Y-অক্ষ বরাবর ক্রিয়া করে।"
+      },
+
+      // TOPIC 5: দিক কোসাইন ও দিক কোণ (Q21 - Q25)
+      {
+        standard: "BUET '১৫-১৬",
+        topic: "দিক কোসাইন",
+        q: "কোনো ভেক্টর স্থানাঙ্ক অক্ষত্রয়ের সাথে $\\alpha, \\beta, \\gamma$ কোণ তৈরি করলে $\\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma$ এর মান কত?",
+        options: ["$0$", "$1$", "$2$", "$\\sqrt{3}$"],
+        ans: 1,
+        exp: "দিক কোসাইনের মৌলিক উপপাদ্য অনুযায়ী: $l^2 + m^2 + n^2 = \\cos^2\\alpha + \\cos^2\\beta + \\cos^2\\gamma = 1$।"
+      },
+      {
+        standard: "DU '১৭-১৮",
+        topic: "দিক কোসাইন",
+        q: "কোনো ত্রিমাত্রিক ভেক্টরের দিক কোণ $\\alpha, \\beta, \\gamma$ হলে $\\sin^2\\alpha + \\sin^2\\beta + \\sin^2\\gamma$ এর মান কত?",
+        options: ["$1$", "$2$", "$3$", "$0$"],
+        ans: 1,
+        exp: "$\\sin^2\\alpha + \\sin^2\\beta + \\sin^2\\gamma = (1-\\cos^2\\alpha) + (1-\\cos^2\\beta) + (1-\\cos^2\\gamma) = 3 - (\\cos^2\\alpha+\\cos^2\\beta+\\cos^2\\gamma) = 3 - 1 = 2$।"
+      },
+      {
+        standard: "CKET '২১-২২",
+        topic: "দিক কোসাইন",
+        q: "$\\vec{A} = 2\\hat{i} + 3\\hat{j} + 6\\hat{k}$ ভেক্টরটি Z-অক্ষের সাথে কত কোণ তৈরি করে?",
+        options: ["$\\cos^{-1}(2/7)$", "$\\cos^{-1}(3/7)$", "$\\cos^{-1}(6/7)$", "$\\cos^{-1}(6/11)$"],
+        ans: 2,
+        exp: "ভেক্টরের মান $|\\vec{A}| = \\sqrt{2^2 + 3^2 + 6^2} = \\sqrt{4+9+36} = 7$। Z-অক্ষের সাথে দিক কোসাইন $\\cos\\gamma = \\frac{A_z}{|\\vec{A}|} = \\frac{6}{7} \\implies \\gamma = \\cos^{-1}(6/7) \\approx 31^\\circ$।"
+      },
+      {
+        standard: "মেডিকেল '১৯-২০",
+        topic: "দিক কোসাইন",
+        q: "একটি ভেক্টর তিনটি স্থানাঙ্ক অক্ষের সাথে সমান কোণ উৎপন্ন করলে এর প্রতিটি দিক কোসাইনের মান কত?",
+        options: ["$1$", "$\\frac{1}{2}$", "$\\frac{1}{\\sqrt{2}}$", "$\\frac{1}{\\sqrt{3}}$"],
+        ans: 3,
+        exp: "যেহেতু $\\alpha = \\beta = \\gamma$, তাই $\\cos^2\\alpha + \\cos^2\\alpha + \\cos^2\\alpha = 1 \\implies 3\\cos^2\\alpha = 1 \\implies \\cos\\alpha = \\frac{1}{\\sqrt{3}}$।"
+      },
+      {
+        standard: "রাজশাহী বোর্ড '২৩",
+        topic: "দিক কোসাইন",
+        q: "$\\vec{A} = 4\\hat{i} - 3\\hat{j}$ ভেক্টরটি Z-অক্ষের সাথে কত কোণ উৎপন্ন করে?",
+        options: ["$0^\\circ$", "$45^\\circ$", "$90^\\circ$", "$180^\\circ$"],
+        ans: 2,
+        exp: "ভেক্টরটিতে Z-উপাংশ $A_z = 0$। সুতরাং $\\cos\\gamma = \\frac{0}{|\\vec{A}|} = 0 \\implies \\gamma = \\cos^{-1}(0) = 90^\\circ$।"
+      }
+    ];
+
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let userAnswers = new Array(quizData.length).fill(null);
+    let isQuizStarted = false;
+
+    const QUESTION_TIME_LIMIT = 37;
+    let questionTimer = null;
+    let questionTimes = new Array(quizData.length).fill(QUESTION_TIME_LIMIT);
+
+    function startQuizExam() {
+      isQuizStarted = true;
+      const startScreen = document.getElementById('quiz-start-screen');
+      const activeContainer = document.getElementById('quiz-active-container');
+      if (startScreen) startScreen.classList.add('hidden');
+      if (activeContainer) activeContainer.classList.remove('hidden');
+
+      currentQuizIndex = 0;
+      loadQuizQuestion();
+      playTone(520, 'sine', 0.15);
+    }
+
+    function startQuestionTimer() {
+      stopQuestionTimer();
+      if (!isQuizStarted) return;
+
+      const isAnswered = userAnswers[currentQuizIndex] !== null;
+      const timerBadge = document.getElementById('q-timer-badge');
+      const timerText = document.getElementById('q-timer-text');
+      const timerBar = document.getElementById('q-timer-bar');
+
+      if (isAnswered) {
+        if (timerText) timerText.innerText = 'সম্পন্ন';
+        if (timerBadge) {
+          timerBadge.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 border border-slate-700 text-slate-400 text-xs font-mono font-bold transition';
+        }
+        if (timerBar) {
+          timerBar.style.width = '0%';
+          timerBar.className = 'h-full bg-slate-700 transition-all duration-300';
+        }
+        return;
+      }
+
+      let timeLeft = questionTimes[currentQuizIndex];
+      updateTimerUI(timeLeft);
+
+      questionTimer = setInterval(() => {
+        timeLeft--;
+        questionTimes[currentQuizIndex] = timeLeft;
+        updateTimerUI(timeLeft);
+
+        if (timeLeft <= 5 && timeLeft > 0) {
+          playTone(880, 'sine', 0.04);
+        }
+
+        if (timeLeft <= 0) {
+          stopQuestionTimer();
+          handleQuestionTimeout();
+        }
+      }, 1000);
+    }
+
+    function stopQuestionTimer() {
+      if (questionTimer) {
+        clearInterval(questionTimer);
+        questionTimer = null;
+      }
+    }
+
+    function updateTimerUI(seconds) {
+      const timerBadge = document.getElementById('q-timer-badge');
+      const timerText = document.getElementById('q-timer-text');
+      const timerBar = document.getElementById('q-timer-bar');
+
+      if (timerText) timerText.innerText = `${banglaNum(seconds)} সে.`;
+
+      const pct = Math.max(0, Math.min(100, (seconds / QUESTION_TIME_LIMIT) * 100));
+      if (timerBar) {
+        timerBar.style.width = `${pct}%`;
+        if (seconds <= 10) {
+          timerBar.className = 'h-full bg-gradient-to-r from-rose-600 to-red-500 transition-all duration-1000 ease-linear';
+        } else if (seconds <= 20) {
+          timerBar.className = 'h-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-1000 ease-linear';
+        } else {
+          timerBar.className = 'h-full bg-gradient-to-r from-cyan-400 via-emerald-400 to-amber-400 transition-all duration-1000 ease-linear';
+        }
+      }
+
+      if (timerBadge) {
+        if (seconds <= 10) {
+          timerBadge.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-950/80 border border-rose-500/60 text-rose-300 text-xs font-mono font-bold animate-pulse transition';
+        } else if (seconds <= 20) {
+          timerBadge.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-950/60 border border-amber-500/50 text-amber-300 text-xs font-mono font-bold transition';
+        } else {
+          timerBadge.className = 'flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 text-xs font-mono font-bold transition';
+        }
+      }
+    }
+
+    function handleQuestionTimeout() {
+      if (userAnswers[currentQuizIndex] !== null) return;
+      userAnswers[currentQuizIndex] = -1; // -1 indicates timeout
+
+      const pBtn = document.getElementById(`palette-btn-${currentQuizIndex}`);
+      if (pBtn) pBtn.classList.add('wrong');
+      playTone(180, 'sawtooth', 0.35);
+
+      loadQuizQuestion();
+    }
+
+    function initQuizPalette() {
+      const palette = document.getElementById('quiz-palette');
+      if (!palette) return;
+      palette.innerHTML = '';
+      quizData.forEach((_, idx) => {
+        const btn = document.createElement('button');
+        btn.id = `palette-btn-${idx}`;
+        btn.className = `q-palette-btn p-2 rounded-lg border border-slate-800 bg-slate-900/90 text-slate-400 hover:border-cyan-500/40 transition font-bold text-center ${idx === currentQuizIndex ? 'active' : ''}`;
+        btn.innerText = idx + 1;
+        btn.onclick = () => {
+          currentQuizIndex = idx;
+          loadQuizQuestion();
+        };
+        palette.appendChild(btn);
+      });
+    }
+
+    function loadQuizQuestion() {
+      if (!isQuizStarted) return;
+      const q = quizData[currentQuizIndex];
+      document.getElementById('q-standard-badge').innerText = `[${q.standard}]`;
+      document.getElementById('q-topic-badge').innerText = `টপিক: ${q.topic}`;
+      document.getElementById('q-number').innerText = `প্রশ্ন ${banglaNum(currentQuizIndex + 1)}/${banglaNum(quizData.length)}`;
+      document.getElementById('quiz-progress-text').innerText = `প্রশ্ন ${banglaNum(currentQuizIndex + 1)}/${banglaNum(quizData.length)}`;
+      document.getElementById('q-question').innerHTML = q.q;
+
+      quizData.forEach((_, idx) => {
+        const pBtn = document.getElementById(`palette-btn-${idx}`);
+        if (pBtn) {
+          pBtn.classList.remove('active');
+          if (idx === currentQuizIndex) pBtn.classList.add('active');
+        }
+      });
+
+      const optsContainer = document.getElementById('q-options');
+      optsContainer.innerHTML = '';
+
+      const isAnswered = userAnswers[currentQuizIndex] !== null;
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        let btnClasses = 'w-full p-4 rounded-xl border transition font-mono flex items-center justify-between text-left ';
+
+        if (!isAnswered) {
+          btnClasses += 'bg-slate-900 border-slate-800 hover:border-cyan-500/50 hover:bg-slate-800 text-slate-200 cursor-pointer';
+          btn.onclick = () => selectQuizAnswer(idx);
+        } else {
+          if (idx === q.ans) {
+            btnClasses += 'bg-emerald-950/80 border-emerald-500 text-emerald-300';
+          } else if (idx === userAnswers[currentQuizIndex]) {
+            btnClasses += 'bg-rose-950/80 border-rose-500 text-rose-300';
+          } else {
+            btnClasses += 'bg-slate-900/60 border-slate-800/60 text-slate-500 opacity-60';
+          }
+        }
+
+        btn.className = btnClasses;
+        btn.innerHTML = `<span><b class="text-cyan-400 mr-2">${String.fromCharCode(65 + idx)}.</b> ${opt}</span> <i class="fa-regular ${isAnswered && idx === q.ans ? 'fa-circle-check text-emerald-400' : 'fa-circle text-slate-600'}"></i>`;
+        optsContainer.appendChild(btn);
+      });
+
+      const expBox = document.getElementById('q-explanation');
+      if (isAnswered) {
+        expBox.innerHTML = `<b>💡 ব্যাখ্যা [${q.standard}]:</b> ${q.exp}`;
+        expBox.classList.remove('hidden');
+        if (userAnswers[currentQuizIndex] === q.ans) {
+          document.getElementById('q-feedback').innerHTML = '<span class="text-emerald-400 font-bold">🎉 সঠিক উত্তর! (+১ নম্বর)</span>';
+        } else if (userAnswers[currentQuizIndex] === -1) {
+          document.getElementById('q-feedback').innerHTML = '<span class="text-rose-400 font-bold">⏰ সময় শেষ (৩৭ সে. অতিবাহিত)! সঠিক সমাধান দেখে নাও।</span>';
+        } else {
+          document.getElementById('q-feedback').innerHTML = '<span class="text-rose-400 font-bold">❌ সঠিক হয়নি! সমাধান দেখে নাও।</span>';
+        }
+      } else {
+        expBox.classList.add('hidden');
+        document.getElementById('q-feedback').innerText = 'সঠিক উত্তর নির্বাচন করো (প্রতি প্রশ্নে ৩৭ সেকেন্ড)';
+      }
+
+      document.getElementById('q-prev-btn').disabled = currentQuizIndex === 0;
+      document.getElementById('q-prev-btn').style.opacity = currentQuizIndex === 0 ? '0.4' : '1';
+
+      renderAllKaTeX();
+      startQuestionTimer();
+    }
+
+    function selectQuizAnswer(selectedIndex) {
+      if (userAnswers[currentQuizIndex] !== null) return;
+      stopQuestionTimer();
+      userAnswers[currentQuizIndex] = selectedIndex;
+
+      const q = quizData[currentQuizIndex];
+      const pBtn = document.getElementById(`palette-btn-${currentQuizIndex}`);
+
+      if (selectedIndex === q.ans) {
+        playTone(600, 'sine', 0.2);
+        triggerConfetti();
+        if (pBtn) pBtn.classList.add('correct');
+      } else {
+        playTone(220, 'sawtooth', 0.3);
+        if (pBtn) pBtn.classList.add('wrong');
+      }
+
+      const correctCount = userAnswers.filter((ans, i) => ans === quizData[i].ans).length;
+      quizScore = correctCount * 1; // 1 mark per question
+      document.getElementById('totalScore').innerText = banglaNum(quizScore);
+      document.getElementById('quiz-correct-count').innerText = `${banglaNum(correctCount)} টি`;
+
+      loadQuizQuestion();
+    }
+
+    function nextQuizQuestion() {
+      if (currentQuizIndex < quizData.length - 1) {
+        currentQuizIndex++;
+        loadQuizQuestion();
+      } else {
+        showQuizSummary();
+      }
+    }
+
+    function prevQuizQuestion() {
+      if (currentQuizIndex > 0) {
+        currentQuizIndex--;
+        loadQuizQuestion();
+      }
+    }
+
+    function showQuizSummary() {
+      stopQuestionTimer();
+      const correctCount = userAnswers.filter((ans, i) => ans === quizData[i].ans).length;
+      quizScore = correctCount * 1;
+      const percentage = ((correctCount / quizData.length) * 100).toFixed(0);
+
+      document.getElementById('quiz-card').innerHTML = `
+        <div class="text-center py-8 space-y-5">
+          <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-pink-500 flex items-center justify-center text-4xl text-white shadow-xl shadow-pink-500/30">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <h3 class="text-2xl md:text-3xl font-bold text-white">চমৎকার! তুমি ২৫টি স্পেশাল কুইজ সম্পন্ন করেছ!</h3>
+          
+          <div class="grid grid-cols-3 gap-3 max-w-md mx-auto font-mono text-center pt-2">
+            <div class="bg-slate-900 p-3 rounded-xl border border-brand-border">
+              <span class="text-xs text-slate-400 block">মোট স্কোর</span>
+              <span class="text-xl font-bold text-cyan-300">${banglaNum(quizScore)}/২৫</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-brand-border">
+              <span class="text-xs text-slate-400 block">সঠিক</span>
+              <span class="text-xl font-bold text-emerald-400">${banglaNum(correctCount)} টি</span>
+            </div>
+            <div class="bg-slate-900 p-3 rounded-xl border border-brand-border">
+              <span class="text-xs text-slate-400 block">নির্ভুলতা</span>
+              <span class="text-xl font-bold text-amber-400">${percentage}%</span>
+            </div>
+          </div>
+
+          <p class="text-slate-400 text-sm max-w-lg mx-auto">
+            অবস্থান ভেক্টর, মান, ত্রিভুজ সূত্র, যোজন-বিয়োজন এবং দিক কোসাইনের এই প্রশ্নগুলো তোমার পরীক্ষার পূর্ণাঙ্গ প্রস্তুতি নিশ্চিত করবে।
+          </p>
+
+          <div class="pt-4 flex justify-center gap-3">
+            <button onclick="location.reload()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-white font-bold transition shadow-lg hover:opacity-90 cursor-pointer">
+              <i class="fa-solid fa-rotate-left mr-2"></i> পুনরায় পরীক্ষা দাও
+            </button>
+          </div>
+        </div>
+      `;
+      triggerConfetti();
+    }
+
+    function banglaNum(num) {
+      const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+      return num.toString().split('').map(d => bnDigits[d] || d).join('');
+    }
+
+    function triggerConfetti() {
+      if (window.confetti) {
+        confetti({ particleCount: 75, spread: 70, origin: { y: 0.6 } });
+      }
+    }
+
+    /* =========================================================
+       INITIALIZATION
+       ========================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAllKaTeX();
+      initPosCanvas();
+      initMagCanvas();
+      calculateMagnitudeLive();
+      initTriCanvas();
+      initOpsCanvas();
+      initCosCanvas();
+      calculateCosLive();
+      initQuizPalette();
+    });
+
+    window.addEventListener('resize', () => {
+      initPosCanvas();
+      initMagCanvas();
+      initTriCanvas();
+      initOpsCanvas();
+      initCosCanvas();
+    });
+  </script>
+</body>
+</html>
