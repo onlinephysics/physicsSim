@@ -11,9 +11,9 @@
 
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="katex/katex.min.css">
+  <script src="katex/katex.min.js"></script>
+  <script src="katex/contrib/auto-render.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
   <script>
@@ -62,6 +62,7 @@
     .sort-chip { transition: all .15s ease; }
     .sort-chip.done-scalar { border-color:#10b981 !important; background: rgba(16,185,129,.15) !important; color:#6ee7b7 !important; }
     .sort-chip.done-vector { border-color:#8b5cf6 !important; background: rgba(139,92,246,.15) !important; color:#c4b5fd !important; }
+    .bank-sub.active { background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%); color: white; font-weight: 700; border-color: transparent !important; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col antialiased selection:bg-brand-cyan selection:text-black">
@@ -108,6 +109,9 @@
       <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
         <i class="fa-solid fa-gamepad text-pink-400"></i> ৪. কুইজ
       </button>
+      <button onclick="switchTab('bank')" id="tab-bank" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-database text-sky-300"></i> ৫. প্রশ্নব্যাংক
+      </button>
       <button onclick="switchTab('homework')" id="tab-homework" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
         <i class="fa-solid fa-book-bookmark text-amber-400"></i> চিটশিট ও বাড়ির কাজ
       </button>
@@ -129,6 +133,15 @@
             <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300"><i class="fa-regular fa-clock text-cyan-400 mr-1"></i> ৪০ মিনিট</span>
             <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300"><i class="fa-solid fa-graduation-cap text-purple-400 mr-1"></i> HSC একাদশ-দ্বাদশ</span>
             <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300"><i class="fa-solid fa-arrow-right-long text-emerald-400 mr-1"></i> পরবর্তী: সামান্তরিক সূত্র</span>
+          </div>
+          <div class="mt-3 flex items-center gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-brand-amber via-brand-pink to-brand-purple flex items-center justify-center text-white font-bold text-sm shadow-lg shrink-0">AH</div>
+            <div>
+              <div class="text-[11px] uppercase tracking-widest text-slate-400 font-mono">Instructor</div>
+              <div class="font-bold text-white leading-tight">Abu Hasan</div>
+              <div class="text-xs text-slate-400">Assistant Professor in Physics • Rangpur Government College</div>
+              <div class="text-xs font-mono text-cyan-300 mt-0.5"><i class="fa-solid fa-phone mr-1"></i>01341116111</div>
+            </div>
           </div>
         </div>
         <div class="lg:w-[340px] bg-slate-900/80 border border-brand-border p-4 rounded-xl">
@@ -336,6 +349,104 @@
       </div>
     </section>
 
+    <!-- TAB 5: QUESTION BANK -->
+    <section id="sec-bank" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-cyan">
+        <div class="flex flex-col md:flex-row justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-cyan">Board + Admission Question Bank</span>
+            <h2 class="text-2xl font-bold text-white mt-1">প্রশ্নব্যাংক 📚</h2>
+            <p class="text-slate-300 mt-2">বোর্ড ও ভর্তি পরীক্ষার প্রশ্ন — টাইপ অনুযায়ী সাজানো। MCQ-তে প্রতি প্রশ্নে <b>৩৭ সেকেন্ড</b> টাইমার।</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-sky-950/40 border border-sky-500/30 p-3 rounded-xl text-center min-w-[120px]">
+              <div class="text-xs text-sky-300">ব্যাংক স্কোর</div>
+              <div id="bank-score-text" class="font-bold text-white font-mono">০</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-col sm:flex-row gap-2">
+          <div class="flex gap-2 flex-wrap">
+            <button onclick="switchBankSub('gyan')" id="bank-sub-gyan" class="bank-sub active px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-200 transition">জ্ঞানমূলক</button>
+            <button onclick="switchBankSub('onu')" id="bank-sub-onu" class="bank-sub px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition">অনুধাবনমূলক</button>
+            <button onclick="switchBankSub('board')" id="bank-sub-board" class="bank-sub px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition">বোর্ড MCQ</button>
+            <button onclick="switchBankSub('adm')" id="bank-sub-adm" class="bank-sub px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition">ভর্তি MCQ</button>
+          </div>
+          <div class="relative flex-1 min-w-[200px]">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+            <input id="bank-search" oninput="filterBank()" placeholder="ব্যাংকে খুঁজো…" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- জ্ঞান / অনুধাবন browse panels -->
+      <div id="bank-panel-gyan" class="space-y-3"></div>
+      <div id="bank-panel-onu" class="space-y-3 hidden"></div>
+
+      <!-- MCQ exam panels -->
+      <div id="bank-panel-board" class="hidden space-y-5">
+        <div class="glass-panel p-4 rounded-2xl">
+          <div class="text-xs text-slate-400 mb-2 font-mono flex items-center justify-between">
+            <span><i class="fa-solid fa-list-ol mr-1 text-cyan-400"></i> প্রশ্ন প্যালেট (বোর্ড MCQ):</span>
+            <span id="bank-board-progress" class="text-cyan-300 font-bold"></span>
+          </div>
+          <div id="bank-board-palette" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5 font-mono text-xs"></div>
+        </div>
+        <div class="max-w-3xl mx-auto glass-panel p-6 rounded-3xl space-y-4">
+          <div class="flex flex-wrap justify-between gap-2 border-b border-slate-800 pb-3">
+            <span id="bank-board-topic" class="text-xs font-mono text-slate-400"></span>
+            <div class="flex items-center gap-2">
+              <span id="bank-board-timer" class="text-xs font-mono px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 font-bold">৩৭ সে.</span>
+              <span id="bank-board-num" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-cyan-300 font-bold border border-slate-700"></span>
+            </div>
+          </div>
+          <div class="w-full bg-slate-800/80 h-1.5 rounded-full overflow-hidden"><div id="bank-board-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-1000 ease-linear" style="width:100%"></div></div>
+          <h3 id="bank-board-q" class="text-lg font-bold text-white leading-relaxed"></h3>
+          <div id="bank-board-fig"></div>
+          <div id="bank-board-opts" class="grid grid-cols-1 gap-2.5 font-mono text-sm"></div>
+          <div id="bank-board-exp" class="hidden p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-sm"></div>
+          <div class="flex justify-between items-center pt-4 border-t border-slate-800">
+            <span id="bank-board-fb" class="text-xs text-slate-400"></span>
+            <div class="flex gap-2">
+              <button onclick="bankBoard.prev()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">← আগের</button>
+              <button onclick="bankBoard.next()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-xs font-bold text-white">পরের →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bank-panel-adm" class="hidden space-y-5">
+        <div class="glass-panel p-4 rounded-2xl">
+          <div class="text-xs text-slate-400 mb-2 font-mono flex items-center justify-between">
+            <span><i class="fa-solid fa-list-ol mr-1 text-purple-400"></i> প্রশ্ন প্যালেট (ভর্তি MCQ):</span>
+            <span id="bank-adm-progress" class="text-purple-300 font-bold"></span>
+          </div>
+          <div id="bank-adm-palette" class="grid grid-cols-8 gap-1.5 font-mono text-xs"></div>
+        </div>
+        <div class="max-w-3xl mx-auto glass-panel p-6 rounded-3xl space-y-4">
+          <div class="flex flex-wrap justify-between gap-2 border-b border-slate-800 pb-3">
+            <span id="bank-adm-topic" class="text-xs font-mono text-slate-400"></span>
+            <div class="flex items-center gap-2">
+              <span id="bank-adm-timer" class="text-xs font-mono px-3 py-1 rounded-full bg-purple-950/60 border border-purple-500/40 text-purple-300 font-bold">৩৭ সে.</span>
+              <span id="bank-adm-num" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-purple-300 font-bold border border-slate-700"></span>
+            </div>
+          </div>
+          <div class="w-full bg-slate-800/80 h-1.5 rounded-full overflow-hidden"><div id="bank-adm-bar" class="h-full bg-gradient-to-r from-purple-400 to-pink-400 transition-all duration-1000 ease-linear" style="width:100%"></div></div>
+          <h3 id="bank-adm-q" class="text-lg font-bold text-white leading-relaxed"></h3>
+          <div id="bank-adm-fig"></div>
+          <div id="bank-adm-opts" class="grid grid-cols-1 gap-2.5 font-mono text-sm"></div>
+          <div id="bank-adm-exp" class="hidden p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-sm"></div>
+          <div class="flex justify-between items-center pt-4 border-t border-slate-800">
+            <span id="bank-adm-fb" class="text-xs text-slate-400"></span>
+            <div class="flex gap-2">
+              <button onclick="bankAdm.prev()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">← আগের</button>
+              <button onclick="bankAdm.next()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-brand-purple to-brand-pink text-xs font-bold text-white">পরের →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 5: HOMEWORK -->
     <section id="sec-homework" class="tab-content hidden space-y-6">
       <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-amber-500">
@@ -464,6 +575,8 @@ function switchTab(id){
   renderAllKaTeX();
   if(id==='represent') initRepCanvas();
   if(id==='types') initTypeCanvas();
+  if(id==='bank') initBank();
+  if(id!=='bank') stopBankTimers();
 }
 
 /* ============ SHARED ARROW ============ */
@@ -822,6 +935,199 @@ function showBasicsSummary(){
   const c=bqAnswers.filter((a,i)=>a===basicsQuiz[i].a).length, pct=Math.round(c/basicsQuiz.length*100);
   document.getElementById('quiz-card').innerHTML='<div class="text-center py-8 space-y-4"><div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-pink-500 flex items-center justify-center text-3xl text-white"><i class="fa-solid fa-award"></i></div><h3 class="text-2xl font-bold text-white">কুইজ সম্পন্ন! 🎉</h3><div class="grid grid-cols-3 gap-3 max-w-md mx-auto font-mono"><div class="bg-slate-900 p-3 rounded-xl border border-brand-border"><div class="text-xs text-slate-400">স্কোর</div><div class="text-xl font-bold text-cyan-300">'+banglaNum(c)+'/'+banglaNum(basicsQuiz.length)+'</div></div><div class="bg-slate-900 p-3 rounded-xl border border-brand-border"><div class="text-xs text-slate-400">সঠিক</div><div class="text-xl font-bold text-emerald-400">'+banglaNum(c)+' টি</div></div><div class="bg-slate-900 p-3 rounded-xl border border-brand-border"><div class="text-xs text-slate-400">নির্ভুলতা</div><div class="text-xl font-bold text-amber-400">'+pct+'%</div></div></div><button onclick="location.reload()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-white font-bold"><i class="fa-solid fa-rotate-left mr-2"></i>আবার দাও</button></div>';
   if(window.confetti) confetti({particleCount:120,spread:80,origin:{y:.6}});
+}
+
+/* ============ TAB5: QUESTION BANK DATA (L01) ============ */
+const bankGyanData=[
+ {t:'ভেক্টর',b:'',q:'ভেক্টর কী?',a:'যেসব ভৌত রাশির মান ও দিক উভয়ই আছে এবং যা ভেক্টর যোগসূত্র (ত্রিভুজ/সামান্তরিক) মেনে চলে, তাকে ভেক্টর বলে।'},
+ {t:'ভেক্টর',b:'',q:'ভেক্টর রাশি কী?',a:'সম্পূর্ণ প্রকাশে মান ও দিক উভয়ের প্রয়োজন হয় এমন ভৌত রাশিই ভেক্টর রাশি; যেমন সরণ, বেগ, বল।'},
+ {t:'ভেক্টর',b:'',q:'স্কেলার রাশি কী?',a:'সম্পূর্ণ প্রকাশে কেবল মানের প্রয়োজন হয়, দিকের নয়; যেমন ভর, সময়, কাজ।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’২৩; য. বো. ’২২',q:'একক ভেক্টর কাকে বলে?',a:'যে ভেক্টরের মান ১ একক: $\\hat{a} = \\vec{A}/|\\vec{A}|$। এটি শুধু দিক নির্দেশ করে, একক-মাত্রাহীন।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’২৪; রা. বো. ’২৪',q:'অবস্থান ভেক্টর কাকে বলে?',a:'মূলবিন্দু $O(0,0,0)$ থেকে $P(x,y,z)$ বিন্দুর ভেক্টর $\\vec{r} = x\\hat{i}+y\\hat{j}+z\\hat{k}$-কে অবস্থান ভেক্টর বলে।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’২১; চ. বো. ’২৫',q:'নাল বা শূন্য ভেক্টর কাকে বলে?',a:'যে ভেক্টরের মান শূন্য ($\\vec{0}$); পাদবিন্দু ও শীর্ষবিন্দু একই বিন্দুতে মিলে যায়, দিক অনির্ণেয়।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’২৪; চ. বো. ’২৫',q:'আয়ত একক ভেক্টর কী?',a:'$X, Y, Z$ অক্ষ বরাবর আদর্শ একক ভেক্টর $\\hat{i}, \\hat{j}, \\hat{k}$-কে আয়ত একক ভেক্টর বলে।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’২৩; সি. বো. ’২৩',q:'সমতলীয় ভেক্টরের সংজ্ঞা দাও।',a:'দুই বা ততোধিক ভেক্টর একই সমতলে (বা সমান্তরাল তলে) অবস্থান করলে তাদের সমতলীয় ভেক্টর বলে।'},
+ {t:'বিশেষ ভেক্টর',b:'চি. বো. ’২২; ব. বো. ’২১',q:'সরণ ভেক্টর কাকে বলে?',a:'আদি অবস্থান থেকে শেষ অবস্থানের পরিবর্তন $\\Delta\\vec{r} = \\vec{r}_2-\\vec{r}_1$-কে সরণ ভেক্টর বলে।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’১৬',q:'ব্যাসার্ধ ভেক্টর কী?',a:'ঘূর্ণন কেন্দ্র/মূলবিন্দু থেকে ঘূর্ণায়মান বস্তুর অবস্থান ভেক্টরকে ব্যাসার্ধ ভেক্টর বলে।'},
+ {t:'বিশেষ ভেক্টর',b:'য. বো. ’১৭; ব. বো. ’২২',q:'স্বাধীন ভেক্টর কী?',a:'যে ভেক্টরের পাদবিন্দু ইচ্ছেমতো যেকোনো বিন্দুতে নেওয়া যায়; মান-দিক ঠিক রেখে স্থানান্তরযোগ্য।'},
+ {t:'বিশেষ ভেক্টর',b:'দি. বো. ’২২',q:'সদৃশ ভেক্টর কী?',a:'একই জাতীয়, দিক একই কিন্তু মান অসমান হতে পারে এমন ভেক্টর; যেমন $3\\hat{i}$ ও $5\\hat{i}$।'},
+ {t:'বিশেষ ভেক্টর',b:'য. বো. ’২৩',q:'বিসদৃশ ভেক্টর কী?',a:'একই জাতীয়, মান অসমান এবং দিক বিপরীতমুখী ভেক্টর; যেমন $4\\hat{i}$ ও $-7\\hat{i}$।'},
+ {t:'বিশেষ ভেক্টর',b:'বি. বো. ’২৫',q:'সমরেখ ভেক্টর কী?',a:'একই সরলরেখা বরাবর বা পরস্পর সমান্তরালে ক্রিয়াশীল ভেক্টরকে সমরেখ ভেক্টর বলে।'},
+ {t:'বিশেষ ভেক্টর',b:'য. বো. ’১৯; কু. বো. ’২৪',q:'সীমাবদ্ধ ভেক্টর কাকে বলে?',a:'যে ভেক্টরের পাদবিন্দু নির্দিষ্ট বিন্দুতে স্থির থাকে; যেমন মূলবিন্দু-ভিত্তিক অবস্থান ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'',q:'ঋণাত্মক ভেক্টর কী?',a:'মান সমান কিন্তু দিক $180^\\circ$ বিপরীত ভেক্টর; $\\vec{B} = -\\vec{A}$।'},
+ {t:'বিশেষ ভেক্টর',b:'কু. বো. ’২৩; রা. বো. ’১৯',q:'বিপ্রতীপ ভেক্টর কী?',a:'দিক একই রেখে মান গুণাত্মক বিপরীত ($1/|A|$) ভেক্টর; যেমন $7\\hat{i}$-এর বিপ্রতীপ $\\frac{1}{7}\\hat{i}$।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’২২',q:'সমান ভেক্টর কী?',a:'একই জাতীয়, মান সমান ও দিক একই হলে সমান ভেক্টর: $|\\vec{A}|=|\\vec{B}|$, $\\theta=0^\\circ$।'}
+];
+const bankOnuData=[
+ {t:'ভেক্টর প্রকাশ',b:'সি. বো. ’১৫',q:'ভেক্টরের মান কখন ঋণাত্মক হয় এবং কেন? ব্যাখ্যা করো।',a:'ভেক্টরের মান (দৈর্ঘ্য) কখনো ঋণাত্মক হয় না; মান সর্বদা অঋণাত্মক। ঋণ চিহ্ন কেবল বিপরীত দিক বোঝায়।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’২১',q:'“আয়ত একক ভেক্টরের দিক নির্দিষ্ট হলেও একক ভেক্টরের দিক নির্দিষ্ট নয়”— ব্যাখ্যা করো।',a:'$\\hat{i},\\hat{j},\\hat{k}$ সর্বদা অক্ষ বরাবর স্থির; কিন্তু সাধারণ একক ভেক্টর $\\hat{a}$ মূল ভেক্টরের যেকোনো দিকেই হতে পারে।'},
+ {t:'বিশেষ ভেক্টর',b:'দি. বো. ’২৩',q:'একটি বিপ্রতীপ ভেক্টরকে সমরেখ ভেক্টর বলা যাবে কি? ব্যাখ্যা করো।',a:'হ্যাঁ; বিপ্রতীপ ভেক্টর মূল ভেক্টরের সমান্তরাল ও একই দিকমুখী, তাই সমরেখ ভেক্টরের শর্ত পূরণ করে।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’২১',q:'বিপরীত ও বিপ্রতীপ ভেক্টরের মধ্যবর্তী কোণ প্রসঙ্গে ব্যাখ্যা করো।',a:'বিপরীত ভেক্টর জোড়ার কোণ সর্বদা $180^\\circ$; বিপ্রতীপ জোড়ার কোণ সর্বদা $0^\\circ$ — প্রতিটি ক্ষেত্রে কোণ নির্দিষ্ট।'},
+ {t:'বিশেষ ভেক্টর',b:'চ. বো. ’২১',q:'সমান ভেক্টর, সমান্তরাল ভেক্টর কি-না? ব্যাখ্যা করো।',a:'হ্যাঁ; সমান ভেক্টরের দিক একই, তাই তারা পরস্পর সমান্তরাল (সদৃশ ও সমরেখও বটে)।'},
+ {t:'বিশেষ ভেক্টর',b:'য. বো. ’২১',q:'$\\hat{i}$ ও $\\hat{j}$ এর মধ্যবর্তী কোণ $90^\\circ$ এর চেয়ে কম হওয়া সম্ভব নয়— ব্যাখ্যা করো।',a:'$\\hat{i},\\hat{j}$ সংজ্ঞায়ত $X,Y$ অক্ষ বরাবর; অক্ষদ্বয় পরস্পর লম্ব, তাই কোণ সর্বদা $90^\\circ$।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’১৬; সি. বো. ’২১',q:'নাল বা শূন্য ভেক্টরের কোনো নির্দিষ্ট দিক নেই কেন?',a:'আদিবিন্দু ও শেষবিন্দু একই বিন্দুতে মিলে যাওয়ায় দিক নির্ধারণের কোনো রেখাংশই থাকে না।'},
+ {t:'বিশেষ ভেক্টর',b:'দি. বো. ’২৪',q:'$\\vec{r} = 5\\hat{i} + 3\\hat{j}$ একটি সীমাবদ্ধ ভেক্টর— ব্যাখ্যা করো।',a:'এটি মূলবিন্দু-ভিত্তিক অবস্থান ভেক্টর; পাদবিন্দু $O$-তে স্থির বলে সীমাবদ্ধ।'},
+ {t:'বিশেষ ভেক্টর',b:'কু. বো. ’২২; চ. বো. ’২৪',q:'অবস্থান ভেক্টর একটি সীমাবদ্ধ ভেক্টর— ব্যাখ্যা করো।',a:'অবস্থান ভেক্টর সর্বদা প্রসঙ্গ কাঠামোর মূলবিন্দু থেকে আঁকতে হয় — পাদবিন্দু সরানো যায় না।'},
+ {t:'বিশেষ ভেক্টর',b:'সি. বো. ’১৫',q:'স্বাধীন ভেক্টরের পাদবিন্দু মূল বিন্দুতে নয় কেন? ব্যাখ্যা করো।',a:'স্বাধীন ভেক্টরের পাদবিন্দু ইচ্ছেমতো যেকোনো বিন্দুতে নেওয়া যায়; মূলে রাখা বাধ্যতামূলক নয়।'},
+ {t:'বিশেষ ভেক্টর',b:'কু. বো. ’১৯',q:'সকল সমরেখ ভেক্টর সমান ভেক্টর নয়— ব্যাখ্যা করো।',a:'সমরেখায় দিক বিপরীত বা মান ভিন্ন হতে পারে; সমান হতে মান+দিক উভয়ই এক হতে হবে।'},
+ {t:'বিশেষ ভেক্টর',b:'',q:'ব্যাসার্ধ ভেক্টর বলতে কী বুঝ?',a:'ঘূর্ণন কেন্দ্র থেকে বস্তুর তাৎক্ষণিক অবস্থান নির্দেশক ভেক্টর; বৃত্তীয় গতিতে স্পর্শক বেগের সাথে লম্ব।'}
+];
+
+const bankBoardData=[
+ {t:'ভেক্টর ও প্রকাশ',b:'রা. বো. ’২৫',q:'নিচের কোনটি ভেক্টর রাশি নয়?',o:['গ্র্যাডিয়েন্ট','ডাইভারজেন্স','সরণ','কার্ল'],a:1,e:'ডাইভারজেন্স $\\vec{\\nabla}\\cdot\\vec{V}$ একটি স্কেলার রাশি; বাকিগুলো ভেক্টর।'},
+ {t:'ভেক্টর ও প্রকাশ',b:'ম. বো. ’২৫',q:'নিচের কোনটি ভেক্টর রাশি?',o:['তড়িৎ প্রবাহ','বিভব','ক্ষুদ্র ক্ষেত্রফল','কাজ'],a:2,e:'ক্ষুদ্র ক্ষেত্রফল $d\\vec{A} = dA\\hat{n}$ একটি ভেক্টর; প্রবাহ, বিভব, কাজ স্কেলার।'},
+ {t:'ভেক্টর ও প্রকাশ',b:'ঢা. বো. ’২৪',q:'নিচের কোনটিতে সবগুলো ভেক্টর রাশি?',o:['ভর, সময়, বেগ','বিদ্যুৎ প্রবাহমাত্রা, ত্বরণ, কৌণিক ভরবেগ','চৌম্বক ক্ষেত্র, টর্ক, কৌণিক সরণ','চাপ, বল, তাপমাত্রা'],a:2,e:'শুধু গ-তে তিনটিই ভেক্টর; অন্যগুলোতে স্কেলার (ভর, প্রবাহ, চাপ) মিশ্রিত।'},
+ {t:'ভেক্টর ও প্রকাশ',b:'দি. বো. ’২১; ম. বো. ’২১',q:'স্কেলার রাশির উদাহরণ—',o:['কাজ','বল','টর্ক','কৌণিক ভরবেগ'],a:0,e:'কাজ $W = \\vec{F}\\cdot\\vec{r}$ স্কেলার; বাকিগুলো ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'চ. বো. ’২৫',q:'যেসব ভেক্টরের পাদবিন্দু অভিন্ন তাকে কী ভেক্টর বলে?',o:['অবস্থান','সঠিক','সমপ্রারম্ভিক','সমতলীয়'],a:2,e:'একই পাদবিন্দুর ভেক্টর = সমপ্রারম্ভিক (co-initial) ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'কু. বো. ’২৪; ব. বো. ’২৩',q:'কোনো ভেক্টরের পাদবিন্দু নির্দিষ্ট করা থাকলে তাকে কী বলে?',o:['সমরেখ ভেক্টর','স্বাধীন ভেক্টর','নাল ভেক্টর','সীমাবদ্ধ ভেক্টর'],a:3,e:'পাদবিন্দু স্থির = সীমাবদ্ধ (localized) ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’২১; চ. বো. ’২৪',q:'এক বিন্দুতে ক্রিয়াশীল $\\vec{P}$ ও $\\vec{P}$ এর ঋণ ভেক্টরের লব্ধির মান কত?',o:['0','1','$\\sqrt{2}P$','2P'],a:0,e:'$\\vec{P}+(-\\vec{P}) = \\vec{0}$; মান $0$।'},
+ {t:'বিশেষ ভেক্টর',b:'সি. বো. ’২৪',q:'পাদবিন্দু সুনির্দিষ্ট নয় এমন ভেক্টরকে কী বলে?',o:['সীমাবদ্ধ ভেক্টর','স্বাধীন ভেক্টর','সমরেখ ভেক্টর','নাল ভেক্টর'],a:1,e:'পাদবিন্দু ইচ্ছেমতো = স্বাধীন (free) ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'য. বো. ’২৩',q:'কোনটি সঠিক ভেক্টর নয়?',o:['একক ভেক্টর','নাল ভেক্টর','ঋণ ভেক্টর','অবস্থান ভেক্টর'],a:1,e:'সঠিক ভেক্টরে মান $\\neq 0$; নাল ভেক্টরের মান $0$।'},
+ {t:'বিশেষ ভেক্টর',b:'কু. বো. ’২৩',q:'$\\vec{A} = -5\\hat{j}$ হলে $\\vec{A}$ এর দিক কোন অক্ষ বরাবর?',o:['+X অক্ষ','+Y অক্ষ','–Y অক্ষ','–Z অক্ষ'],a:2,e:'$-\\hat{j}$ = ঋণাত্মক $Y$-অক্ষ বরাবর।'},
+ {t:'বিশেষ ভেক্টর',b:'দি. বো. ’২৩',q:'একই দিকে ক্রিয়াশীল সমজাতীয় অসমমানের দুটি ভেক্টরকে কী বলে?',o:['সমান ভেক্টর','বিপরীত ভেক্টর','সদৃশ ভেক্টর','বিসদৃশ ভেক্টর'],a:2,e:'দিক একই, মান ভিন্ন = সদৃশ (like) ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’২২',q:'$\\frac{1}{2}\\hat{i} + \\frac{1}{2}\\hat{j} + m\\hat{k}$ একটি একক ভেক্টর হলে m-এর মান কত?',o:['$\\frac{1}{\\sqrt{2}}$','$\\frac{1}{2}$','$\\frac{1}{4}$','1'],a:0,e:'$1/4+1/4+m^2=1 \\Rightarrow m^2=1/2 \\Rightarrow m=1/\\sqrt{2}$।'},
+ {t:'বিশেষ ভেক্টর',b:'য. বো. ’২২',q:'একটি বস্তু নির্দিষ্ট দিকে যে দূরত্ব অতিক্রম করে তাকে কী বলে?',o:['অবস্থান ভেক্টর','সরণ ভেক্টর','একক ভেক্টর','নাল ভেক্টর'],a:1,e:'নির্দিষ্ট দিকের দূরত্ব = সরণ ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’২১',q:'$\\hat{j} \\times (\\hat{j} \\times \\hat{k}) = ?$',o:['0','$\\hat{i}$','$\\hat{k}$','$-\\hat{k}$'],a:3,e:'ভেতরে $\\hat{j}\\times\\hat{k}=\\hat{i}$; ফলে $\\hat{j}\\times\\hat{i}=-\\hat{k}$। ⚠️ বইয়ের কী-তে খ দেওয়া; সঠিক ঘ।'},
+ {t:'বিশেষ ভেক্টর',b:'দি. বো. ’২৫',q:'যে ভেক্টরের প্রাথমিক ও চূড়ান্ত বিন্দু একই তাকে বলে—',o:['একক ভেক্টর','শূন্য ভেক্টর','অবস্থান ভেক্টর','সম ভেক্টর'],a:1,e:'আদি = শেষ $\\Rightarrow$ মান শূন্য $\\Rightarrow$ শূন্য (নাল) ভেক্টর। ⚠️ বইয়ের কী-তে ঘ দেওয়া; সঠিক খ।'},
+ {t:'বিশেষ ভেক্টর',b:'ব. বো. ’২১; কু. বো. ’১৭',q:'নিচের কোনটির দিক নির্দিষ্ট নয়?',o:['সমান ভেক্টর','বিপরীত ভেক্টর','সমান্তরাল ভেক্টর','শূন্য ভেক্টর'],a:3,e:'শূন্য ভেক্টরের আদি = শেষ বিন্দু, তাই দিক অনির্ণেয়।'},
+ {t:'বিশেষ ভেক্টর',b:'বি. বো. ’২২',q:'সমজাতীয় অসমমানের এবং বিপরীতমুখী ভেক্টরকে কী বলে?',o:['বিপরীত ভেক্টর','বিপ্রতীপ ভেক্টর','বিসদৃশ ভেক্টর','সদৃশ ভেক্টর'],a:2,e:'মান ভিন্ন + দিক বিপরীত = বিসদৃশ (unlike) ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'চ. বো. ’২৩',q:'সমান ভেক্টরের বৈশিষ্ট্য — i. সমজাতীয় রাশি ii. মান সমান iii. দিক একই',o:['i ও ii','i ও iii','ii ও iii','i, ii ও iii'],a:3,e:'সমান ভেক্টরে তিনটি শর্তই লাগে।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’২২',q:'$\\vec{A} = \\hat{i} + \\hat{j} + \\hat{k}$ ভেক্টরটি — i. একক ii. সঠিক iii. অবস্থান',o:['i ও ii','ii ও iii','i ও iii','i, ii ও iii'],a:1,e:'$|A|=\\sqrt{3}\\neq 1$ (একক নয়); সঠিক ✓ ও অবস্থান-রূপ ✓।'}
+];
+const bankAdmData=[
+ {t:'একক ভেক্টর',b:'মেডিকেল ’২৪-২৫',q:'মান শূন্য নয় এমন ভেক্টরকে তার মান দিয়ে ভাগ করলে কি পাওয়া যায়?',o:['একক ভেক্টর','নাল ভেক্টর','সমতলীয় ভেক্টর','অবস্থান ভেক্টর'],a:0,e:'$\\hat{a} = \\vec{A}/|\\vec{A}|$ সংজ্ঞানুযায়ী একক ভেক্টর।'},
+ {t:'একক ভেক্টর',b:'রা.বি. ’১৮-১৯',q:'এমন একটি একক ভেক্টর নির্ণয় করো যা xy তলের সমান্তরাল এবং $2\\hat{i} - 2\\hat{j} + 6\\hat{k}$ এর সাথে সমকোণে অবস্থিত?',o:['$\\pm\\frac{\\hat{i} + \\hat{j}}{\\sqrt{2}}$','$\\pm\\frac{\\hat{k}}{\\sqrt{2}}$','$\\pm\\frac{\\hat{i} + \\hat{j}}{\\sqrt{44}}$','$\\pm\\frac{\\hat{i} + \\hat{j}}{2\\sqrt{2}}$'],a:0,e:'$(1,1,0)\\cdot(2,-2,6)=0$ ✓ এবং মান $1$ ✓।'},
+ {t:'সরণ',b:'মেডিকেল ’২০-২১',q:'সূর্যোদয়ের দিকে 12 মিটার যাওয়ার পরে এক ব্যক্তি উত্তর দিকে 5 মিটার চলে গেল। তার স্থানচ্যুতি কি হবে?',o:['17 m','17.67 m','16.67 m','13 m'],a:3,e:'লম্ব পথ: $\\sqrt{12^2+5^2} = 13\\text{ m}$।'},
+ {t:'স্কেলার',b:'মেডিকেল ’১৩-১৪',q:'স্কেলার রাশির বেলায় কোনটি সঠিক নয়?',o:['যোগ-বিয়োগ সাধারণ নিয়মে হয়','মান বদলালে রাশি বদলায়','মান অশূন্য হলেও গুণফল শূন্য হতে পারে','দুটি স্কেলারের গুণফল স্কেলার'],a:2,e:'সাধারণ সংখ্যার গুণফল অশূন্য মান থেকে শূন্য হতে পারে না।'}
+];
+
+/* ============ TAB5: QUESTION BANK ENGINE ============ */
+const BANK_TIME=37;
+var bankBoard=null, bankAdm=null, bankSub='gyan', bankInit=false;
+function switchBankSub(cat){
+  bankSub=cat; playTone(500,'sine',0.06);
+  ['gyan','onu','board','adm'].forEach(c=>{
+    document.getElementById('bank-panel-'+c).classList.toggle('hidden', c!==cat);
+    const b=document.getElementById('bank-sub-'+c);
+    b.classList.toggle('active', c===cat);
+    b.classList.toggle('text-slate-200', c===cat);
+    b.classList.toggle('text-slate-400', c!==cat);
+  });
+  stopBankTimers();
+  document.getElementById('bank-search').value='';
+  if(cat==='gyan') renderBankQA('gyan');
+  if(cat==='onu') renderBankQA('onu');
+  if(cat==='board'&&bankBoard) bankBoard.load();
+  if(cat==='adm'&&bankAdm) bankAdm.load();
+  renderAllKaTeX();
+}
+function stopBankTimers(){ if(bankBoard)bankBoard.stop(); if(bankAdm)bankAdm.stop(); }
+function initBank(){
+  if(!bankInit){ bankInit=true; renderBankQA('gyan');
+    bankBoard=makeBankQuiz('bank-board',bankBoardData);
+    bankAdm=makeBankQuiz('bank-adm',bankAdmData);
+  }
+  refreshBankScore();
+}
+function renderBankQA(cat){
+  const panel=document.getElementById('bank-panel-'+cat); if(!panel) return;
+  const data=cat==='gyan'?bankGyanData:bankOnuData;
+  panel.innerHTML='';
+  data.forEach((it,x)=>{
+    const d=document.createElement('div');
+    d.className='bank-qa-card glass-panel p-4 rounded-2xl border border-brand-border';
+    d.setAttribute('data-search',(it.q+' '+it.t+' '+(it.b||'')).toLowerCase());
+    d.innerHTML='<div class="flex flex-wrap items-center gap-2 mb-1.5"><span class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">'+it.t+'</span>'
+      +(it.b?'<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">'+it.b+'</span>':'')
+      +'<span class="text-[11px] font-mono text-slate-500 ml-auto">প্রশ্ন '+banglaNum(x+1)+'/'+banglaNum(data.length)+'</span></div>'
+      +'<p class="text-sm font-bold text-white leading-relaxed">'+it.q+'</p>'
+      +'<button onclick="document.getElementById(\'bank-'+cat+'-ans-'+x+'\').classList.toggle(\'hidden\')" class="mt-2 text-xs text-cyan-300 font-mono hover:text-cyan-200">উত্তর দেখো ▾</button>'
+      +'<p id="bank-'+cat+'-ans-'+x+'" class="hidden mt-2 text-[13px] text-emerald-200 leading-relaxed border-t border-slate-800 pt-2">'+it.a+'</p>';
+    panel.appendChild(d);
+  });
+  renderAllKaTeX();
+}
+function filterBank(){
+  const q=document.getElementById('bank-search').value.toLowerCase().trim();
+  if(bankSub==='gyan'||bankSub==='onu'){
+    document.querySelectorAll('#bank-panel-'+bankSub+' .bank-qa-card').forEach(c=>{
+      c.classList.toggle('hidden', q!==''&&!(c.getAttribute('data-search')||'').includes(q)); });
+  } else {
+    const inst=bankSub==='board'?bankBoard:bankAdm; if(!inst||q==='')return;
+    const idx=inst.data.findIndex(d=>((d.q||'')+' '+(d.t||'')+' '+(d.b||'')).toLowerCase().includes(q));
+    if(idx>=0){ inst.i=idx; inst.load(); }
+  }
+}
+function makeBankQuiz(prefix,data){
+  const S={i:0,ans:new Array(data.length).fill(null),times:new Array(data.length).fill(BANK_TIME),t:null};
+  const el=id=>document.getElementById(prefix+'-'+id);
+  function score(){ return S.ans.filter((a,x)=>a===data[x].a).length; }
+  function paint(sec){
+    el('timer').innerText=banglaNum(sec)+' সে.';
+    const pct=Math.max(0,sec/BANK_TIME*100), bar=el('bar');
+    bar.style.width=pct+'%';
+    bar.className='h-full transition-all duration-1000 ease-linear '+(sec<=10?'bg-gradient-to-r from-rose-600 to-red-500':sec<=20?'bg-gradient-to-r from-amber-500 to-yellow-400':'bg-gradient-to-r from-cyan-400 to-emerald-400');
+  }
+  function load(){
+    stop(); const q=data[S.i];
+    el('topic').innerText='টপিক: '+q.t+(q.b?' • '+q.b:'');
+    el('num').innerText='প্রশ্ন '+banglaNum(S.i+1)+'/'+banglaNum(data.length);
+    el('progress').innerText='সঠিক '+banglaNum(score())+'/'+banglaNum(data.length);
+    el('q').innerHTML=q.q; el('fig').innerHTML=q.fig||'';
+    data.forEach((_,x)=>{ const b=document.getElementById(prefix+'-pal-'+x);
+      if(b){ b.classList.remove('active'); if(x===S.i)b.classList.add('active'); } });
+    const box=el('opts'); box.innerHTML=''; const done=S.ans[S.i]!==null;
+    q.o.forEach((opt,x)=>{
+      const b=document.createElement('button');
+      let cls='w-full p-3.5 rounded-xl border transition text-left flex items-center justify-between ';
+      if(!done){ cls+='bg-slate-900 border-slate-800 hover:border-cyan-500/50 text-slate-200 cursor-pointer'; b.onclick=()=>answer(x); }
+      else if(x===q.a) cls+='bg-emerald-950/80 border-emerald-500 text-emerald-300';
+      else if(x===S.ans[S.i]) cls+='bg-rose-950/80 border-rose-500 text-rose-300';
+      else cls+='bg-slate-900/60 border-slate-800/60 text-slate-500 opacity-60';
+      b.className=cls;
+      b.innerHTML='<span><b class="text-cyan-400 mr-2">'+String.fromCharCode(65+x)+'.</b> '+opt+'</span><i class="fa-regular '+(done&&x===q.a?'fa-circle-check text-emerald-400':'fa-circle text-slate-600')+'"></i>';
+      box.appendChild(b);
+    });
+    const ex=el('exp');
+    if(done){
+      ex.innerHTML='<b>💡 ব্যাখ্যা:</b> '+q.e+(S.ans[S.i]===-1?' <span class="text-rose-400 font-bold">(⏰ সময় শেষ)</span>':'');
+      ex.classList.remove('hidden');
+      el('fb').innerHTML=S.ans[S.i]===q.a?'<span class="text-emerald-400 font-bold">🎉 সঠিক!</span>':'<span class="text-rose-400 font-bold">❌ ভুল — ব্যাখ্যা দেখো।</span>';
+    } else { ex.classList.add('hidden'); el('fb').innerText='সঠিক উত্তর বেছে নাও (৩৭ সে.)'; start(); }
+    renderAllKaTeX();
+  }
+  function start(){
+    let s=S.times[S.i]; paint(s);
+    S.t=setInterval(()=>{ s--; S.times[S.i]=s; paint(s);
+      if(s<=5&&s>0) playTone(880,'sine',0.04);
+      if(s<=0){ stop(); timeout(); } },1000);
+  }
+  function stop(){ if(S.t){ clearInterval(S.t); S.t=null; } }
+  function timeout(){
+    if(S.ans[S.i]!==null) return; S.ans[S.i]=-1;
+    const p=document.getElementById(prefix+'-pal-'+S.i); if(p)p.classList.add('wrong');
+    playTone(180,'sawtooth',0.35); refreshBankScore(); load();
+  }
+  function answer(x){
+    if(S.ans[S.i]!==null) return; stop(); S.ans[S.i]=x;
+    const p=document.getElementById(prefix+'-pal-'+S.i);
+    if(x===data[S.i].a){ playTone(660,'sine',0.2);
+      if(window.confetti) confetti({particleCount:50,spread:60,origin:{y:.6}});
+      if(p)p.classList.add('correct');
+    } else { playTone(220,'sawtooth',0.3); if(p)p.classList.add('wrong'); }
+    refreshBankScore(); load();
+  }
+  (function(){ const pal=document.getElementById(prefix+'-palette'); if(!pal)return; pal.innerHTML='';
+    data.forEach((_,x)=>{ const b=document.createElement('button'); b.id=prefix+'-pal-'+x;
+      b.className='q-palette-btn p-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 font-bold'+(x===0?' active':'');
+      b.innerText=x+1; b.onclick=()=>{ S.i=x; load(); }; pal.appendChild(b); }); })();
+  return {load,prev(){ if(S.i>0){S.i--; load();} },next(){ if(S.i<data.length-1){S.i++; load();} },stop,score,data,
+    get i(){return S.i;}, set i(v){S.i=v;}};
+}
+function refreshBankScore(){
+  const s=(bankBoard?bankBoard.score():0)+(bankAdm?bankAdm.score():0);
+  document.getElementById('bank-score-text').innerText=banglaNum(s);
+  document.getElementById('totalScore').innerText=banglaNum(sortScore+basicsScore+s);
 }
 
 /* ============ HOMEWORK ============ */
