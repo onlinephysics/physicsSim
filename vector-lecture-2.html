@@ -609,7 +609,7 @@ function switchTab(id){
   playTone(440,'sine',0.08);
   document.querySelectorAll('.tab-content').forEach(el=>el.classList.add('hidden'));
   document.querySelectorAll('.tab-btn').forEach(el=>{el.classList.remove('active');el.classList.add('bg-slate-800/60','text-slate-300');});
-  document.getElementById('sec-'+id).classList.remove('hidden');
+  const sec=document.getElementById('sec-'+id); if(sec) sec.classList.remove('hidden');
   const b=document.getElementById('tab-'+id);
   if(b){b.classList.add('active');b.classList.remove('bg-slate-800/60','text-slate-300');}
   renderAllKaTeX();
@@ -645,16 +645,17 @@ function setChainMode(m){
 }
 function initChainCanvas(){
   chainCanvas=document.getElementById('chainCanvas'); if(!chainCanvas) return;
-  chainCtx=chainCanvas.getContext('2d');
+  chainCtx=chainCanvas.getContext('2d'); if(!chainCtx) return;
+  const dpr=window.devicePixelRatio||1;
   const r=chainCanvas.getBoundingClientRect();
-  chainCanvas.width=r.width*window.devicePixelRatio||700;
-  chainCanvas.height=360*window.devicePixelRatio||360;
-  chainCtx.scale(window.devicePixelRatio,window.devicePixelRatio);
+  chainCanvas.width=(r.width*dpr)||700;
+  chainCanvas.height=360*dpr||360;
+  chainCtx.scale(dpr,dpr);
   attachChainEvents();
   drawChain();
 }
 function chainGeom(){
-  const W=chainCanvas.width/window.devicePixelRatio, H=chainCanvas.height/window.devicePixelRatio;
+  const W=chainCanvas.width/(window.devicePixelRatio||1), H=chainCanvas.height/(window.devicePixelRatio||1);
   return {W,H,cx:W/2,cy:H/2,S:CHAIN_S};
 }
 function chainPx(g,gx,gy){ return {x:g.cx+gx*g.S, y:g.cy-gy*g.S}; }
@@ -793,23 +794,28 @@ function resetPara(){
 }
 function initParaCanvas(){
   paraCanvas=document.getElementById('paraCanvas'); if(!paraCanvas) return;
-  paraCtx=paraCanvas.getContext('2d');
+  paraCtx=paraCanvas.getContext('2d'); if(!paraCtx) return;
+  const dpr=window.devicePixelRatio||1;
   const r=paraCanvas.getBoundingClientRect();
-  paraCanvas.width=r.width*window.devicePixelRatio||700;
-  paraCanvas.height=430*window.devicePixelRatio||430;
-  paraCtx.scale(window.devicePixelRatio,window.devicePixelRatio);
+  paraCanvas.width=(r.width*dpr)||700;
+  paraCanvas.height=430*dpr||430;
+  paraCtx.scale(dpr,dpr);
   drawPara(); updateParaMath();
 }
 function drawPara(){
   if(!paraCtx) return;
-  const W=paraCanvas.width/window.devicePixelRatio, H=paraCanvas.height/window.devicePixelRatio;
+  const W=paraCanvas.width/(window.devicePixelRatio||1), H=paraCanvas.height/(window.devicePixelRatio||1);
   paraCtx.clearRect(0,0,W,H);
   paraCtx.strokeStyle='rgba(30,41,59,.5)'; paraCtx.lineWidth=1;
   for(let x=0;x<W;x+=26){paraCtx.beginPath();paraCtx.moveTo(x,0);paraCtx.lineTo(x,H);paraCtx.stroke();}
   for(let y=0;y<H;y+=26){paraCtx.beginPath();paraCtx.moveTo(0,y);paraCtx.lineTo(W,y);paraCtx.stroke();}
-  const S=Math.min(30,(W-140)/12);
-  const ox=70, oy=H-90;
-  const rad=paraA*Math.PI/180;
+  let S=Math.min(30,(W-140)/12);
+  const rad=paraA*Math.PI/180, cosA=Math.cos(rad);
+  // Fit the whole OACB frame on-canvas: shift origin right when Q leans left (obtuse α),
+  // and shrink scale only if the total span still exceeds the width.
+  const spanPerS=Math.max(paraP,paraP+paraQ*cosA)-Math.min(0,paraQ*cosA);
+  if(spanPerS>0) S=Math.min(S,(W-110)/spanPerS);
+  const ox=70+Math.max(0,-paraQ*S*cosA), oy=H-90;
   const ax=ox+paraP*S, ay=oy;
   const bx=ox+paraQ*S*Math.cos(rad), by=oy-paraQ*S*Math.sin(rad);
   const cx=ax+(bx-ox), cy=ay+(by-oy);
@@ -978,6 +984,7 @@ function initPalette(){
   });
 }
 function loadQ(){
+  if(!document.getElementById('q-question')) return; // summary screen active — palette is inert
   const q=quizData[qIndex];
   document.getElementById('q-topic-badge').innerText='টপিক: '+q.topic;
   document.getElementById('q-number').innerText='প্রশ্ন '+banglaNum(qIndex+1)+'/'+banglaNum(quizData.length);
@@ -1011,7 +1018,7 @@ function answerQ(i){
   if(i===q.a){ playTone(660,'sine',0.2); if(window.confetti) confetti({particleCount:60,spread:65,origin:{y:.6}}); if(pb)pb.classList.add('correct'); }
   else { playTone(220,'sawtooth',0.3); if(pb)pb.classList.add('wrong'); }
   qScore=qAnswers.filter((a,ix)=>a===quizData[ix].a).length;
-  document.getElementById('totalScore').innerText=banglaNum(qScore);
+  refreshBankScore();
   document.getElementById('quiz-correct-count').innerText=banglaNum(qScore)+' টি';
   loadQ();
 }
@@ -1087,20 +1094,23 @@ function makeBankQuiz(prefix,data){
   const el=id=>document.getElementById(prefix+'-'+id);
   function score(){ return S.ans.filter((a,x)=>a===data[x].a).length; }
   function paint(sec){
-    el('timer').innerText=banglaNum(sec)+' সে.';
+    const tEl=el('timer'); if(tEl) tEl.innerText=banglaNum(sec)+' সে.';
     const pct=Math.max(0,sec/BANK_TIME*100), bar=el('bar');
+    if(!bar) return;
     bar.style.width=pct+'%';
     bar.className='h-full transition-all duration-1000 ease-linear '+(sec<=10?'bg-gradient-to-r from-rose-600 to-red-500':sec<=20?'bg-gradient-to-r from-amber-500 to-yellow-400':'bg-gradient-to-r from-cyan-400 to-emerald-400');
   }
   function load(){
-    stop(); const q=data[S.i];
-    el('topic').innerText='টপিক: '+q.t+(q.b?' • '+q.b:'');
-    el('num').innerText='প্রশ্ন '+banglaNum(S.i+1)+'/'+banglaNum(data.length);
-    el('progress').innerText='সঠিক '+banglaNum(score())+'/'+banglaNum(data.length);
-    el('q').innerHTML=q.q; el('fig').innerHTML=q.fig||'';
+    stop(); const q=data[S.i]; if(!q) return;
+    const topicEl=el('topic'), numEl=el('num'), progEl=el('progress'), qEl=el('q'), figEl=el('fig'), box=el('opts'), ex=el('exp'), fb=el('fb');
+    if(!qEl||!box) return;
+    if(topicEl) topicEl.innerText='টপিক: '+q.t+(q.b?' • '+q.b:'');
+    if(numEl) numEl.innerText='প্রশ্ন '+banglaNum(S.i+1)+'/'+banglaNum(data.length);
+    if(progEl) progEl.innerText='সঠিক '+banglaNum(score())+'/'+banglaNum(data.length);
+    qEl.innerHTML=q.q; if(figEl) figEl.innerHTML=q.fig||'';
     data.forEach((_,x)=>{ const b=document.getElementById(prefix+'-pal-'+x);
       if(b){ b.classList.remove('active'); if(x===S.i)b.classList.add('active'); } });
-    const box=el('opts'); box.innerHTML=''; const done=S.ans[S.i]!==null;
+    box.innerHTML=''; const done=S.ans[S.i]!==null;
     q.o.forEach((opt,x)=>{
       const b=document.createElement('button');
       let cls='w-full p-3.5 rounded-xl border transition text-left flex items-center justify-between ';
@@ -1112,12 +1122,12 @@ function makeBankQuiz(prefix,data){
       b.innerHTML='<span><b class="text-cyan-400 mr-2">'+String.fromCharCode(65+x)+'.</b> '+opt+'</span><i class="fa-regular '+(done&&x===q.a?'fa-circle-check text-emerald-400':'fa-circle text-slate-600')+'"></i>';
       box.appendChild(b);
     });
-    const ex=el('exp');
+    if(!ex||!fb){ renderAllKaTeX(); return; }
     if(done){
       ex.innerHTML='<b>💡 ব্যাখ্যা:</b> '+q.e+(S.ans[S.i]===-1?' <span class="text-rose-400 font-bold">(⏰ সময় শেষ)</span>':'');
       ex.classList.remove('hidden');
-      el('fb').innerHTML=S.ans[S.i]===q.a?'<span class="text-emerald-400 font-bold">🎉 সঠিক!</span>':'<span class="text-rose-400 font-bold">❌ ভুল — ব্যাখ্যা দেখো।</span>';
-    } else { ex.classList.add('hidden'); el('fb').innerText='সঠিক উত্তর বেছে নাও (৩৭ সে.)'; start(); }
+      fb.innerHTML=S.ans[S.i]===q.a?'<span class="text-emerald-400 font-bold">🎉 সঠিক!</span>':'<span class="text-rose-400 font-bold">❌ ভুল — ব্যাখ্যা দেখো।</span>';
+    } else { ex.classList.add('hidden'); fb.innerText='সঠিক উত্তর বেছে নাও (৩৭ সে.)'; start(); }
     renderAllKaTeX();
   }
   function start(){
@@ -1150,8 +1160,8 @@ function makeBankQuiz(prefix,data){
 }
 function refreshBankScore(){
   const s=(bankBoard?bankBoard.score():0)+(bankAdm?bankAdm.score():0);
-  document.getElementById('bank-score-text').innerText=banglaNum(s);
-  document.getElementById('totalScore').innerText=banglaNum(qScore+s);
+  const bs=document.getElementById('bank-score-text'); if(bs) bs.innerText=banglaNum(s);
+  const ts=document.getElementById('totalScore'); if(ts) ts.innerText=banglaNum(qScore+s);
 }
 
 /* ============ INIT ============ */

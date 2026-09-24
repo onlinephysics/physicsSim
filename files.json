@@ -15,6 +15,46 @@
     {
       "path": "vector-lecture-2.html",
       "title": "ভেক্টর যোগ ও সামান্তরিকের সূত্র | Lecture 02 Interactive Lab"
+    },
+    {
+      "path": "vector-lecture-3.html",
+      "title": "সামান্তরিকের প্রয়োগ ও ভেক্টর বিয়োগ | Lecture 03 Interactive Lab"
+    },
+    {
+      "path": "vector-lecture-4.html",
+      "title": "ভেক্টর বিভাজন ও বাস্তব প্রয়োগ | Lecture 04 Interactive Lab"
+    },
+    {
+      "path": "vector-lecture-5.html",
+      "title": "স্থানাঙ্ক ব্যবস্থা ও উপাংশ নীতি | Lecture 05 Interactive Lab"
+    },
+    {
+      "path": "vector-lecture-6.html",
+      "title": "আপেক্ষিক বেগ ও বাস্তব সমস্যা | Lecture 06 Interactive Lab"
+    },
+    {
+      "path": "vector-lecture-7.html",
+      "title": "নদী ও নৌকা (নদী পারাপার) | Lecture 07 Interactive Lab"
+    },
+    {
+      "path": "vector-lecture-8.html",
+      "title": "স্কেলার বা ডট গুণন | Lecture 08 Interactive Lab"
+    },
+    {
+      "path": "vector-lecture-9.html",
+      "title": "ভেক্টর বা ক্রস গুণন | Lecture 09 Interactive Lab"
+    },
+    {
+      "path": "vector-lecture-10.html",
+      "title": "ক্ষেত্রফল ও সমতলীয়তা | Lecture 10 Interactive Lab"
+    },
+    {
+      "path": "vector-lecture-11.html",
+      "title": "অন্তরীকরণ ও গ্রেডিয়েন্ট | Lecture 11 Interactive Lab"
+    },
+    {
+      "path": "vector-lecture-12.html",
+      "title": "ডাইভারজেন্স ও কার্ল | Lecture 12 Interactive Lab (Finale)"
     }
   ]
 }

@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>সামান্তরিকের প্রয়োগ ও ভেক্টর বিয়োগ | Lecture 03 Interactive Lab</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="katex/katex.min.css">
+  <script src="katex/katex.min.js"></script>
+  <script src="katex/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            bangla: ['"Hind Siliguri"', 'sans-serif'],
+            mono: ['"Fira Code"', 'monospace'],
+            sans: ['"Outfit"', '"Hind Siliguri"', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              dark: '#080c16',
+              card: '#131b2e',
+              border: '#1f2d4d',
+              cyan: '#06b6d4',
+              purple: '#8b5cf6',
+              pink: '#ec4899',
+              green: '#10b981',
+              amber: '#f59e0b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #080c16; color: #e2e8f0; font-family: 'Hind Siliguri', sans-serif; overflow-x: hidden; }
+    .interactive-canvas { background: radial-gradient(circle at center, #131d33 0%, #0c1220 100%); cursor: grab; touch-action: none; }
+    .tab-btn.active { background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%); color: white; font-weight: 700; box-shadow: 0 4px 20px rgba(6,182,212,.35); }
+    .glass-panel { background: rgba(19,27,46,.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.08); }
+    .katex { font-size: 1.08em; }
+    .katex-display { margin: .4em 0 !important; }
+    .q-palette-btn.active { border-color:#06b6d4; background: rgba(6,182,212,.25); color:#38bdf8; }
+    .q-palette-btn.correct { border-color:#10b981; background: rgba(16,185,129,.2); color:#34d399; }
+    .q-palette-btn.wrong { border-color:#f43f5e; background: rgba(244,63,94,.2); color:#fb7185; }
+    .bank-sub.active { background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%); color: white; font-weight: 700; border-color: transparent !important; }
+    .law-mode.active { background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%); color: white; font-weight: 700; border-color: transparent !important; }
+    ::-webkit-scrollbar { width:8px; height:8px; }
+    ::-webkit-scrollbar-track { background:#080c16; }
+    ::-webkit-scrollbar-thumb { background:#1f2d4d; border-radius:4px; }
+    ::-webkit-scrollbar-thumb:hover { background:#06b6d4; }
+    input[type=range] { cursor: pointer; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-cyan selection:text-black">
+
+  <!-- HEADER -->
+  <header class="glass-panel sticky top-0 z-50 border-b border-brand-border/60">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-purple to-brand-cyan flex items-center justify-center text-white text-xl shadow-lg shadow-cyan-500/30">
+          <i class="fa-solid fa-minus"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-white tracking-wide flex items-center gap-2">
+            সামান্তরিকের প্রয়োগ ও বিয়োগ <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-brand-cyan border border-cyan-500/30 font-mono">Lecture 03</span>
+          </h1>
+          <p class="text-xs text-slate-400">অধ্যায় ০২: ভেক্টর • একাদশ-দ্বাদশ / HSC • ৪০ মিনিট</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 border border-slate-700 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-house"></i> সব লেকচার
+        </a>
+        <button id="soundToggle" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-cyan-300 border border-slate-700 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+          <span id="soundText">সাউন্ড: অন</span>
+        </button>
+        <div class="px-3 py-1.5 rounded-lg bg-purple-950/60 border border-purple-800/50 text-xs text-purple-300 font-mono flex items-center gap-1.5">
+          <i class="fa-solid fa-trophy text-amber-400"></i>
+          <span>স্কোর: <b id="totalScore" class="text-white">০</b></span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="max-w-7xl mx-auto px-4 pb-2 pt-1 flex gap-2 overflow-x-auto text-sm font-medium">
+      <button onclick="switchTab('recall')" id="tab-recall" class="tab-btn active px-4 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-rotate-left"></i> ১. সূত্র রিকল
+      </button>
+      <button onclick="switchTab('sublab')" id="tab-sublab" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-scissors"></i> ২. বিয়োগ ল্যাব
+      </button>
+      <button onclick="switchTab('laws')" id="tab-laws" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-scale-balanced"></i> ৩. যোগের বিধি
+      </button>
+      <button onclick="switchTab('practice')" id="tab-practice" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-pen-to-square text-emerald-400"></i> ৪. প্র্যাকটিস
+      </button>
+      <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-gamepad text-pink-400"></i> ৫. কুইজ
+      </button>
+      <button onclick="switchTab('bank')" id="tab-bank" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-database text-sky-300"></i> ৬. প্রশ্নব্যাংক
+      </button>
+      <button onclick="switchTab('homework')" id="tab-homework" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-book-bookmark text-amber-400"></i> চিটশিট ও বাড়ির কাজ
+      </button>
+    </nav>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- INTRO + TIMELINE -->
+    <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-cyan mb-6">
+      <div class="flex flex-col lg:flex-row gap-5 justify-between">
+        <div class="flex-1">
+          <span class="text-xs font-mono uppercase tracking-widest text-brand-cyan">Physics 1st Paper • Chapter 02 • Lecture 03</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-white mt-1">সামান্তরিক সূত্রের প্রয়োগ ও ভেক্টর বিয়োগ</h2>
+          <p class="text-slate-300 mt-2 text-base leading-relaxed">
+            লেকচার ০২-এর সূত্র এবার বোর্ড-অঙ্কে প্রয়োগ করো: <b>লব্ধির দিক সমকোণে</b> থাকার শর্ত, <b>বল দ্বিগুণ</b> করার কেস, আর জ্যামিতিক সত্য — <b>বিয়োগ মানেই বিপরীত ভেক্টরের যোগ</b> ($\vec{A}-\vec{B} = \vec{A}+(-\vec{B})$)।
+          </p>
+          <div class="mt-3 bg-slate-900/80 border border-brand-border p-3 rounded-xl font-mono text-center">
+            <span class="text-xs text-slate-400">মূল সমীকরণ: </span>
+            <span id="hero-formula" class="text-rose-300 font-bold text-sm">$|\vec{A} - \vec{B}| = \sqrt{A^2 + B^2 - 2AB\cos\alpha}$</span>
+          </div>
+        </div>
+        <div class="lg:w-[340px] bg-slate-900/80 border border-brand-border p-4 rounded-xl">
+          <div class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-2"><i class="fa-solid fa-list-check mr-1"></i> ৪০ মিনিটের লেসন প্ল্যান</div>
+          <div class="space-y-2 text-xs">
+            <div class="flex gap-2"><span class="font-mono text-cyan-300 font-bold min-w-[64px]">০০–০৫</span><span class="text-slate-300">সূত্রের কুইক রিকল + বোর্ড টাইপ পরিচিতি</span></div>
+            <div class="flex gap-2"><span class="font-mono text-cyan-300 font-bold min-w-[64px]">০৫–২০</span><span class="text-slate-300">বোর্ড ম্যাথ: সমকোণী লব্ধি, বল দ্বিগুণ শর্ত</span></div>
+            <div class="flex gap-2"><span class="font-mono text-purple-300 font-bold min-w-[64px]">২০–৩২</span><span class="text-slate-300">বিয়োগের জ্যামিতি + যোগের বিধিসমূহ</span></div>
+            <div class="flex gap-2"><span class="font-mono text-pink-300 font-bold min-w-[64px]">৩২–৩৭</span><span class="text-slate-300">প্র্যাকটিস ও কুইজ</span></div>
+            <div class="flex gap-2"><span class="font-mono text-amber-300 font-bold min-w-[64px]">৩৭–৪০</span><span class="text-slate-300">প্রশ্নোত্তর ও অ্যাসাইনমেন্ট</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: RECALL -->
+    <section id="sec-recall" class="tab-content block space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-green">
+        <span class="text-xs font-mono uppercase tracking-widest text-brand-green">Part 01 • ০০–০৫ মিনিট</span>
+        <h2 class="text-2xl font-bold text-white mt-1">সূত্র রিকল ও বোর্ড টাইপসমূহ</h2>
+        <p class="text-slate-300 mt-2">লেকচার ০২-এর তিনটি সূত্র মনে করো — আজকের সব অঙ্ক এদেরই প্রয়োগ। কার্ডে ক্লিক করলে সংশ্লিষ্ট ল্যাবে যাবে।</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button onclick="switchTab('sublab')" class="glass-panel p-5 rounded-2xl border border-brand-border hover:border-rose-500/50 transition text-left space-y-2">
+          <div class="w-9 h-9 rounded-lg bg-rose-500/20 text-rose-300 flex items-center justify-center font-bold">১</div>
+          <h3 class="font-bold text-white">বিয়োগের সূত্র</h3>
+          <div class="bg-slate-900 p-3 rounded-xl font-mono text-xs text-rose-300 font-bold">$|\vec{A}-\vec{B}| = \sqrt{A^2+B^2-2AB\cos\alpha}$</div>
+          <p class="text-xs text-slate-400">যোগের সূত্রে শুধু $+2AB\cos\alpha \to -2AB\cos\alpha$। <span class="text-cyan-400">→ ল্যাবে দেখো</span></p>
+        </button>
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border space-y-2">
+          <div class="w-9 h-9 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center font-bold">২</div>
+          <h3 class="font-bold text-white">লব্ধির দিক সমকোণে</h3>
+          <p class="text-xs text-slate-400">লব্ধি $\vec{R}$, $\vec{P}$-এর লম্ব হলে পিথাগোরাস: $Q^2 = P^2 + R^2$। এই টাইপ বোর্ডে বারবার আসে।</p>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border space-y-2">
+          <div class="w-9 h-9 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center font-bold">৩</div>
+          <h3 class="font-bold text-white">max/min থেকে A, B</h3>
+          <p class="text-xs text-slate-400">$A+B = R_{max}$, $|A-B| = R_{min}$ — যোগ-বিয়োগ করে $A, B$ বের করো, তারপর লম্ব হলে $R = \sqrt{A^2+B^2}$।</p>
+        </div>
+      </div>
+      <div class="glass-panel p-5 rounded-2xl border border-brand-border text-sm space-y-2">
+        <h4 class="text-xs font-bold text-cyan-300 uppercase tracking-wider">যোগের তিন বিধি (আজকের ৩নং ট্যাবে লাইভ)</h4>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs">
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 text-slate-200">বিনিময়: $\vec{A}+\vec{B} = \vec{B}+\vec{A}$</div>
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 text-slate-200">সংযোগ: $(\vec{A}+\vec{B})+\vec{C} = \vec{A}+(\vec{B}+\vec{C})$</div>
+          <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800 text-slate-200">বণ্টন: $k(\vec{A}+\vec{B}) = k\vec{A}+k\vec{B}$</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SUBTRACTION LAB -->
+    <section id="sec-sublab" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-pink">
+        <span class="text-xs font-mono uppercase tracking-widest text-brand-pink">Part 02 • ২০–৩২ মিনিট</span>
+        <h2 class="text-2xl font-bold text-white mt-1">বিয়োগ ল্যাব: $\vec{D} = \vec{A} - \vec{B} = \vec{A} + (-\vec{B})$</h2>
+        <p class="text-slate-300 mt-2">সাদা ডট দুটি ড্র্যাগ করো — সায়ান $\vec{A}$, বেগুনি $\vec{B}$ (ড্যাশ রেফারেন্স), গোলাপি $-\vec{B}$ (A-এর মাথায় গাঁথা), সবুজ $\vec{D}$ লাইভ বদলাবে।</p>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 glass-panel p-4 rounded-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-mono font-bold text-rose-300"><span class="w-2 h-2 inline-block rounded-full bg-rose-400 animate-ping mr-1"></span> ড্র্যাগ ল্যাব: বিয়োগ ত্রিভুজ</h3>
+            <button onclick="resetSub()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition"><i class="fa-solid fa-rotate-left mr-1"></i> রিসেট</button>
+          </div>
+          <div class="relative w-full overflow-hidden rounded-xl border border-brand-border">
+            <canvas id="subCanvas" width="700" height="400" class="interactive-canvas w-full h-[340px] md:h-[400px]"></canvas>
+            <div class="absolute bottom-3 left-3 bg-black/70 px-3 py-1.5 rounded-lg border border-white/10 text-xs font-mono text-slate-300 pointer-events-none">💡 A ও B-এর মাথা (সাদা ডট) ড্র্যাগ করো</div>
+          </div>
+          <div id="sub-readout" class="mt-2 font-mono text-xs text-slate-300 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2"></div>
+        </div>
+        <div class="lg:col-span-5 space-y-4">
+          <div class="glass-panel p-5 rounded-2xl border-t-2 border-brand-pink space-y-3">
+            <h4 class="text-xs font-bold text-rose-300 uppercase tracking-wider">লাইভ প্রতিপাদন</h4>
+            <div class="bg-slate-900/95 p-4 rounded-xl border border-brand-border font-mono text-xs space-y-2">
+              <div class="text-slate-400 font-sans font-semibold">ধাপ ১ — বিপরীত ভেক্টর গাঁথো:</div>
+              <div id="sub-step1" class="text-slate-200"></div>
+              <div class="text-slate-400 font-sans font-semibold pt-1 border-t border-slate-800">ধাপ ২ — যোগের সূত্র $(-\vec{B})$-তে:</div>
+              <div id="sub-step2" class="text-slate-200"></div>
+              <div class="p-3 bg-rose-950/50 border border-rose-500/30 rounded-xl text-center">
+                <span class="text-xs text-rose-300 block font-sans font-semibold">বিয়োগফলের মান:</span>
+                <span id="sub-final" class="text-2xl font-bold text-white"></span>
+              </div>
+              <div id="sub-angle" class="text-amber-200"></div>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-950/40 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+            <b>⚠️ সতর্কতা:</b> বিয়োগ বিনিময় মানে না — $\vec{A}-\vec{B} \neq \vec{B}-\vec{A}$ (মান সমান, দিক বিপরীত)। ডট ড্র্যাগ করে যাচাই করো!
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LAWS -->
+    <section id="sec-laws" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-green">
+        <span class="text-xs font-mono uppercase tracking-widest text-brand-green">Part 03 • ২০–৩২ মিনিট</span>
+        <h2 class="text-2xl font-bold text-white mt-1">ভেক্টর যোগের বিধিসমূহ</h2>
+        <p class="text-slate-300 mt-2">মোড বদলে অ্যানিমেশন দেখো — প্রতিটি বিধি চিত্রেই প্রমাণিত হয়।</p>
+      </div>
+      <div class="glass-panel p-4 rounded-2xl">
+        <div class="flex flex-wrap gap-2 mb-3">
+          <button onclick="setLawMode('comm')" id="law-mode-comm" class="law-mode active px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-200 transition">বিনিময় বিধি</button>
+          <button onclick="setLawMode('assoc')" id="law-mode-assoc" class="law-mode px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition">সংযোগ বিধি</button>
+          <button onclick="setLawMode('dist')" id="law-mode-dist" class="law-mode px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition">বণ্টন বিধি</button>
+          <button onclick="replayLaw()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 transition ml-auto"><i class="fa-solid fa-play mr-1"></i> আবার চালাও</button>
+        </div>
+        <div class="relative w-full overflow-hidden rounded-xl border border-brand-border">
+          <canvas id="lawCanvas" width="700" height="360" class="interactive-canvas w-full h-[320px] md:h-[360px]"></canvas>
+        </div>
+        <div id="law-caption" class="mt-2 font-mono text-xs text-center text-slate-300 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PRACTICE -->
+    <section id="sec-practice" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-green">
+        <span class="text-xs font-mono uppercase tracking-widest text-brand-green">Part 04 • ০৫–২০ মিনিট</span>
+        <h2 class="text-2xl font-bold text-white mt-1">বোর্ড স্ট্যান্ডার্ড প্র্যাকটিস</h2>
+        <p class="text-slate-300 mt-2">আগে নিজে চেষ্টা করো, তারপর সমাধান খোলো।</p>
+      </div>
+      <div class="space-y-4">
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border">
+          <div class="text-xs font-mono text-cyan-300 font-bold mb-1">উদাহরণ ০১ • max/min থেকে A, B ও লম্ব লব্ধি</div>
+          <h3 class="font-bold text-white">দুটি বলের বৃহত্তম লব্ধি $13\text{ N}$, ক্ষুদ্রতম $5\text{ N}$। বলদ্বয় পরস্পর লম্ব হলে লব্ধি কত?</h3>
+          <button onclick="toggleSol('sol1')" class="mt-2 text-xs text-cyan-300 font-mono hover:text-cyan-200">সমাধান দেখো ▾</button>
+          <div id="sol1" class="hidden mt-3 font-mono text-[13px] space-y-1.5 border-t border-slate-800 pt-3">
+            <div class="text-slate-300">$A+B = 13$, $|A-B| = 5$ — যোগ-বিয়োগে $2A = 18 \\Rightarrow A = 9$, $B = 4$</div>
+            <div class="text-slate-300">লম্ব হলে $R = \\sqrt{9^2+4^2} = \\sqrt{97}$</div>
+            <div class="text-emerald-300 font-bold">✅ $\\sqrt{97} \\approx 9.85\\text{ N}$ (বাড়ির 17/7 অঙ্কের একই টাইপ!)</div>
+          </div>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border">
+          <div class="text-xs font-mono text-purple-300 font-bold mb-1">উদাহরণ ০২ • লব্ধির দিক সমকোণে</div>
+          <h3 class="font-bold text-white">$P = 6$, $Q = 10$ বলের লব্ধি $R$, $P$-এর সাথে সমকোণে থাকলে $R$ ও মধ্যবর্তী কোণ কত?</h3>
+          <button onclick="toggleSol('sol2')" class="mt-2 text-xs text-cyan-300 font-mono hover:text-cyan-200">সমাধান দেখো ▾</button>
+          <div id="sol2" class="hidden mt-3 font-mono text-[13px] space-y-1.5 border-t border-slate-800 pt-3">
+            <div class="text-slate-300">$R \\perp P$ হলে পিথাগোরাস: $Q^2 = P^2+R^2 \\Rightarrow R = \\sqrt{100-36} = 8$</div>
+            <div class="text-slate-300">$\\cos\\alpha = \\frac{P^2+Q^2-R^2}{2PQ}$ বা চিত্র থেকে $\\cos(180^\\circ-\\alpha) = P/Q$</div>
+            <div class="text-emerald-300 font-bold">✅ $R = 8$ একক, $\\alpha = \\cos^{-1}(-6/10) \\approx 126.87^\\circ$</div>
+          </div>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border">
+          <div class="text-xs font-mono text-amber-300 font-bold mb-1">উদাহরণ ০৩ • সংখ্যায় বিয়োগ</div>
+          <h3 class="font-bold text-white">$|\vec{A}| = 10$, $|\vec{B}| = 6$, মধ্যবর্তী কোণ $60^\\circ$ হলে $|\vec{A}-\\vec{B}|$ কত?</h3>
+          <button onclick="toggleSol('sol3')" class="mt-2 text-xs text-cyan-300 font-mono hover:text-cyan-200">সমাধান দেখো ▾</button>
+          <div id="sol3" class="hidden mt-3 font-mono text-[13px] space-y-1.5 border-t border-slate-800 pt-3">
+            <div class="text-slate-300">$|\\vec{A}-\\vec{B}|^2 = 100+36-2\\cdot10\\cdot6\\cdot\\cos60^\\circ = 136-60 = 76$</div>
+            <div class="text-emerald-300 font-bold">✅ $\\sqrt{76} = 2\\sqrt{19} \\approx 8.72$ একক</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: QUIZ -->
+    <section id="sec-quiz" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-pink">
+        <div class="flex flex-col md:flex-row justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-pink">Part 05 • ৩২–৩৭ মিনিট</span>
+            <h2 class="text-2xl font-bold text-white mt-1">ক্লাসরুম কুইজ 🏆</h2>
+            <p class="text-slate-300 mt-2">৬টি প্রশ্ন • ব্যাখ্যাসহ (L02-এর মতো টাইমার ছাড়া)।</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-pink-950/40 border border-pink-500/30 p-3 rounded-xl text-center min-w-[120px]">
+              <div class="text-xs text-pink-300">অগ্রগতি</div>
+              <div id="quiz-progress-text" class="font-bold text-white font-mono">প্রশ্ন ১/৬</div>
+            </div>
+            <div class="bg-emerald-950/40 border border-emerald-500/30 p-3 rounded-xl text-center min-w-[120px]">
+              <div class="text-xs text-emerald-300">সঠিক</div>
+              <div id="quiz-correct-count" class="font-bold text-emerald-400 font-mono">০ টি</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="quiz-start-screen" class="max-w-3xl mx-auto glass-panel p-8 rounded-3xl text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-brand-pink via-purple-600 to-cyan-400 flex items-center justify-center text-white text-2xl"><i class="fa-solid fa-scissors"></i></div>
+        <h3 class="text-xl font-bold text-white">Lecture 03 — বিয়োগ মাস্টার কুইজ</h3>
+        <p class="text-slate-400 text-sm">বিয়োগ, বিধি ও প্রয়োগের ৬টি বাছাই প্রশ্ন।</p>
+        <button onclick="startQuiz()" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-brand-pink via-purple-600 to-brand-cyan text-white font-bold shadow-xl hover:scale-105 transition"><i class="fa-solid fa-play mr-2"></i> কুইজ শুরু করো 🚀</button>
+      </div>
+      <div id="quiz-active-container" class="hidden space-y-5">
+        <div class="glass-panel p-4 rounded-2xl">
+          <div class="text-xs text-slate-400 mb-2 font-mono">প্রশ্ন প্যালেট:</div>
+          <div id="quiz-palette" class="grid grid-cols-6 gap-1.5 font-mono text-xs"></div>
+        </div>
+        <div class="max-w-3xl mx-auto glass-panel p-6 rounded-3xl space-y-4">
+          <div id="quiz-card">
+            <div class="flex flex-wrap justify-between gap-2 border-b border-slate-800 pb-3">
+              <span id="q-topic-badge" class="text-xs font-mono text-slate-400"></span>
+              <span id="q-number" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-cyan-300 font-bold border border-slate-700"></span>
+            </div>
+            <h3 id="q-question" class="text-lg font-bold text-white mt-3 leading-relaxed"></h3>
+            <div id="q-options" class="grid grid-cols-1 gap-2.5 mt-4 font-mono text-sm"></div>
+            <div id="q-explanation" class="hidden mt-4 p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-sm"></div>
+            <div class="flex justify-between items-center mt-4 pt-4 border-t border-slate-800">
+              <span id="q-feedback" class="text-xs text-slate-400"></span>
+              <div class="flex gap-2">
+                <button onclick="prevQ()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">← আগের</button>
+                <button onclick="nextQ()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-xs font-bold text-white">পরের →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: QUESTION BANK -->
+    <section id="sec-bank" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-cyan">
+        <div class="flex flex-col md:flex-row justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-cyan">Board + Admission Question Bank</span>
+            <h2 class="text-2xl font-bold text-white mt-1">প্রশ্নব্যাংক 📚</h2>
+            <p class="text-slate-300 mt-2">বিয়োগ ও প্রয়োগের বোর্ড-ভর্তি প্রশ্ন। MCQ-তে প্রতি প্রশ্নে <b>৩৭ সেকেন্ড</b> টাইমার।</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-sky-950/40 border border-sky-500/30 p-3 rounded-xl text-center min-w-[120px]">
+              <div class="text-xs text-sky-300">ব্যাংক স্কোর</div>
+              <div id="bank-score-text" class="font-bold text-white font-mono">০</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-col sm:flex-row gap-2">
+          <div class="flex gap-2 flex-wrap">
+            <button onclick="switchBankSub('onu')" id="bank-sub-onu" class="bank-sub active px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-200 transition">অনুধাবনমূলক</button>
+            <button onclick="switchBankSub('board')" id="bank-sub-board" class="bank-sub px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition">বোর্ড MCQ</button>
+            <button onclick="switchBankSub('adm')" id="bank-sub-adm" class="bank-sub px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition">ভর্তি MCQ</button>
+          </div>
+          <div class="relative flex-1 min-w-[200px]">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+            <input id="bank-search" oninput="filterBank()" placeholder="ব্যাংকে খুঁজো…" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+          </div>
+        </div>
+      </div>
+
+      <div id="bank-panel-onu" class="space-y-3"></div>
+
+      <div id="bank-panel-board" class="hidden space-y-5">
+        <div class="glass-panel p-4 rounded-2xl">
+          <div class="text-xs text-slate-400 mb-2 font-mono flex items-center justify-between">
+            <span><i class="fa-solid fa-list-ol mr-1 text-cyan-400"></i> প্রশ্ন প্যালেট (বোর্ড MCQ):</span>
+            <span id="bank-board-progress" class="text-cyan-300 font-bold"></span>
+          </div>
+          <div id="bank-board-palette" class="grid grid-cols-8 gap-1.5 font-mono text-xs"></div>
+        </div>
+        <div class="max-w-3xl mx-auto glass-panel p-6 rounded-3xl space-y-4">
+          <div class="flex flex-wrap justify-between gap-2 border-b border-slate-800 pb-3">
+            <span id="bank-board-topic" class="text-xs font-mono text-slate-400"></span>
+            <div class="flex items-center gap-2">
+              <span id="bank-board-timer" class="text-xs font-mono px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 font-bold">৩৭ সে.</span>
+              <span id="bank-board-num" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-cyan-300 font-bold border border-slate-700"></span>
+            </div>
+          </div>
+          <div class="w-full bg-slate-800/80 h-1.5 rounded-full overflow-hidden"><div id="bank-board-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-1000 ease-linear" style="width:100%"></div></div>
+          <h3 id="bank-board-q" class="text-lg font-bold text-white leading-relaxed"></h3>
+          <div id="bank-board-fig"></div>
+          <div id="bank-board-opts" class="grid grid-cols-1 gap-2.5 font-mono text-sm"></div>
+          <div id="bank-board-exp" class="hidden p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-sm"></div>
+          <div class="flex justify-between items-center pt-4 border-t border-slate-800">
+            <span id="bank-board-fb" class="text-xs text-slate-400"></span>
+            <div class="flex gap-2">
+              <button onclick="bankBoard.prev()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">← আগের</button>
+              <button onclick="bankBoard.next()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-xs font-bold text-white">পরের →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bank-panel-adm" class="hidden space-y-5">
+        <div class="glass-panel p-4 rounded-2xl">
+          <div class="text-xs text-slate-400 mb-2 font-mono flex items-center justify-between">
+            <span><i class="fa-solid fa-list-ol mr-1 text-purple-400"></i> প্রশ্ন প্যালেট (ভর্তি MCQ):</span>
+            <span id="bank-adm-progress" class="text-purple-300 font-bold"></span>
+          </div>
+          <div id="bank-adm-palette" class="grid grid-cols-8 gap-1.5 font-mono text-xs"></div>
+        </div>
+        <div class="max-w-3xl mx-auto glass-panel p-6 rounded-3xl space-y-4">
+          <div class="flex flex-wrap justify-between gap-2 border-b border-slate-800 pb-3">
+            <span id="bank-adm-topic" class="text-xs font-mono text-slate-400"></span>
+            <div class="flex items-center gap-2">
+              <span id="bank-adm-timer" class="text-xs font-mono px-3 py-1 rounded-full bg-purple-950/60 border border-purple-500/40 text-purple-300 font-bold">৩৭ সে.</span>
+              <span id="bank-adm-num" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-purple-300 font-bold border border-slate-700"></span>
+            </div>
+          </div>
+          <div class="w-full bg-slate-800/80 h-1.5 rounded-full overflow-hidden"><div id="bank-adm-bar" class="h-full bg-gradient-to-r from-purple-400 to-pink-400 transition-all duration-1000 ease-linear" style="width:100%"></div></div>
+          <h3 id="bank-adm-q" class="text-lg font-bold text-white leading-relaxed"></h3>
+          <div id="bank-adm-fig"></div>
+          <div id="bank-adm-opts" class="grid grid-cols-1 gap-2.5 font-mono text-sm"></div>
+          <div id="bank-adm-exp" class="hidden p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-sm"></div>
+          <div class="flex justify-between items-center pt-4 border-t border-slate-800">
+            <span id="bank-adm-fb" class="text-xs text-slate-400"></span>
+            <div class="flex gap-2">
+              <button onclick="bankAdm.prev()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">← আগের</button>
+              <button onclick="bankAdm.next()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-brand-purple to-brand-pink text-xs font-bold text-white">পরের →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: HOMEWORK -->
+    <section id="sec-homework" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-amber-500">
+        <h2 class="text-2xl font-bold text-white">সারসংক্ষেপ, চিটশিট ও বাড়ির কাজ 📜</h2>
+        <p class="text-slate-300 mt-2">পরীক্ষার আগের রাতে এক নজরে রিভিশন + অ্যাসাইনমেন্ট।</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="glass-panel p-5 rounded-2xl space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold">১</div>
+          <h3 class="font-bold text-white">বিয়োগের সূত্র</h3>
+          <div class="bg-slate-900 p-3 rounded-xl font-mono text-xs text-rose-300 font-bold math-render">$|\vec{A}-\vec{B}| = \sqrt{A^2+B^2-2AB\cos\alpha}$</div>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold">২</div>
+          <h3 class="font-bold text-white">যোগের বিধি</h3>
+          <p class="text-xs text-slate-400">বিনিময় ✓ • সংযোগ ✓ • বণ্টন ✓ — কিন্তু বিয়োগ বিনিময় মানে না!</p>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">৩</div>
+          <h3 class="font-bold text-white">max/min শর্টকাট</h3>
+          <div class="bg-slate-900 p-3 rounded-xl font-mono text-xs text-emerald-300 font-bold math-render">$A+B = R_{max}, \; |A-B| = R_{min}$</div>
+        </div>
+      </div>
+      <div class="glass-panel p-6 rounded-2xl border border-brand-border space-y-4">
+        <h3 class="font-bold text-white text-lg"><i class="fa-solid fa-house-chimney text-amber-400 mr-2"></i>বাড়ির কাজ (Assignment)</h3>
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 text-sm">
+          <p class="text-slate-300 text-[13px]">দুটি বলের বৃহত্তম লব্ধি $17\text{ N}$ এবং ক্ষুদ্রতম লব্ধি $7\text{ N}$। বল দুটি সমকোণে ক্রিয়া করলে লব্ধির মান কত হবে?</p>
+          <button onclick="toggleHw('hw1')" class="mt-2 text-xs text-cyan-300 hover:text-cyan-200 font-mono">সমাধান দেখো ▾</button>
+          <div id="hw1" class="hidden mt-2 font-mono text-xs space-y-1 border-t border-slate-800 pt-2">
+            <div class="text-slate-300">$A+B = 17$, $A-B = 7 \\Rightarrow A = 12$, $B = 5$</div>
+            <div class="text-slate-300">সমকোণে: $R = \\sqrt{144+25} = \\sqrt{169}$</div>
+            <div class="text-emerald-300 font-bold">উত্তর: $13\\text{ N}$ ✅</div>
+          </div>
+        </div>
+        <div class="text-xs text-slate-500 font-mono text-center pt-1">পরবর্তী ক্লাস: লেকচার ০৪ — ভেক্টর বিভাজন ও বাস্তব প্রয়োগ →</div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto border-t border-brand-border/60 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div>Lecture 03 • সামান্তরিকের প্রয়োগ ও ভেক্টর বিয়োগ • HSC Physics</div>
+      <div class="font-mono">HTML5 • TailwindCSS • KaTeX • Interactive Canvas</div>
+    </div>
+  </footer>
+
+<script>
+/* ============ KATEX ============ */
+function renderAllKaTeX(){
+  if(window.renderMathInElement){
+    renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});
+  }
+}
+function setMath(id,latex){
+  const el=document.getElementById(id); if(!el) return;
+  let clean=latex.trim();
+  if(clean.startsWith('$')&&clean.endsWith('$')) clean=clean.slice(1,-1).trim();
+  if(window.katex){ try{ katex.render(clean,el,{throwOnError:false}); return; }catch(e){} }
+  el.innerText=clean;
+}
+
+/* ============ AUDIO ============ */
+let audioEnabled=true, audioCtx=null;
+function initAudio(){ if(!audioCtx){ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } }
+function playTone(freq,type='sine',dur=0.15){
+  if(!audioEnabled) return;
+  try{ initAudio(); const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,audioCtx.currentTime);
+    g.gain.setValueAtTime(0.08,audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function toggleSound(){
+  audioEnabled=!audioEnabled;
+  document.getElementById('soundIcon').className=audioEnabled?'fa-solid fa-volume-high':'fa-solid fa-volume-xmark';
+  document.getElementById('soundText').innerText=audioEnabled?'সাউন্ড: অন':'সাউন্ড: অফ';
+  if(audioEnabled) playTone(587.33);
+}
+
+/* ============ TABS ============ */
+function switchTab(id){
+  playTone(440,'sine',0.08);
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(el=>{el.classList.remove('active');el.classList.add('bg-slate-800/60','text-slate-300');});
+  const sec=document.getElementById('sec-'+id); if(sec)sec.classList.remove('hidden');
+  const b=document.getElementById('tab-'+id);
+  if(b){b.classList.add('active');b.classList.remove('bg-slate-800/60','text-slate-300');}
+  renderAllKaTeX();
+  if(id==='sublab') initSubCanvas();
+  if(id==='laws') initLawCanvas();
+  else if(lawAnimId){ cancelAnimationFrame(lawAnimId); lawAnimId=null; }
+  if(id==='bank') initBank();
+  if(id!=='bank') stopBankTimers();
+}
+function drawArrow(ctx,fx,fy,tx,ty,color,w=2.5){
+  const h=17, ang=Math.atan2(ty-fy,tx-fx);
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=Math.max(w,3.5); ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(tx,ty); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx,ty);
+  ctx.lineTo(tx-h*Math.cos(ang-Math.PI/5),ty-h*Math.sin(ang-Math.PI/5));
+  ctx.lineTo(tx-h*Math.cos(ang+Math.PI/5),ty-h*Math.sin(ang+Math.PI/5));
+  ctx.closePath(); ctx.fill();
+}
+function banglaNum(n){ const d=['০','১','২','৩','৪','৫','৬','৭','৮','৯']; return n.toString().split('').map(c=>d[c]||c).join(''); }
+
+/* ============ TAB2: SUBTRACTION LAB (draggable) ============ */
+let subCanvas,subCtx,subDrag=-1;
+let subA={x:5,y:2.5}, subB={x:3,y:-2};
+const SUB_S=30;
+function resetSub(){ subA={x:5,y:2.5}; subB={x:3,y:-2}; drawSub(); playTone(440); }
+function initSubCanvas(){
+  subCanvas=document.getElementById('subCanvas'); if(!subCanvas) return;
+  const dpr=window.devicePixelRatio||1;
+  subCtx=subCanvas.getContext('2d');
+  const r=subCanvas.getBoundingClientRect();
+  const cssW=(r.width&&r.width>10)?r.width:(subCanvas.clientWidth||700);
+  const cssH=(r.height&&r.height>10)?r.height:400;
+  subCanvas.width=Math.round(cssW*dpr);
+  subCanvas.height=Math.round(cssH*dpr);
+  subCtx.setTransform(dpr,0,0,dpr,0,0);
+  subCanvas._cssW=cssW; subCanvas._cssH=cssH;
+  attachSubEvents(); drawSub();
+}
+function subGeom(){
+  const dpr=window.devicePixelRatio||1;
+  const W=subCanvas._cssW||(subCanvas.width/dpr)||700, H=subCanvas._cssH||(subCanvas.height/dpr)||400;
+  return {W,H,cx:W/2,cy:H/2,S:SUB_S};
+}
+function subPx(g,x,y){ return {x:g.cx+x*g.S, y:g.cy-y*g.S}; }
+function attachSubEvents(){
+  if(subCanvas._bound) return; subCanvas._bound=true;
+  const loc=e=>(e.touches&&e.touches[0])?{x:e.touches[0].clientX,y:e.touches[0].clientY}:{x:e.clientX,y:e.clientY};
+  const noScroll=e=>{ try{ if(e.cancelable) e.preventDefault(); }catch(_){} };
+  const start=e=>{
+    if(!subCanvas) return;
+    const g=subGeom(), p=loc(e), rect=subCanvas.getBoundingClientRect();
+    subDrag=-1;
+    [{...subA},{...subB}].forEach((pt,i)=>{
+      const s=subPx(g,pt.x,pt.y);
+      if(Math.hypot(p.x-rect.left-s.x,p.y-rect.top-s.y)<24) subDrag=i;
+    });
+    if(subDrag>=0){ noScroll(e); playTone(500,'sine',0.05); }
+  };
+  const move=e=>{
+    if(subDrag<0) return; noScroll(e);
+    const g=subGeom(), p=loc(e), rect=subCanvas.getBoundingClientRect();
+    const gx=Math.max(-9,Math.min(9,Math.round(((p.x-rect.left-g.cx)/g.S)*2)/2));
+    const gy=Math.max(-6,Math.min(6,Math.round(((g.cy-(p.y-rect.top))/g.S)*2)/2));
+    if(subDrag===0) subA={x:gx,y:gy}; else subB={x:gx,y:gy};
+    drawSub();
+  };
+  const end=()=>{ subDrag=-1; };
+  subCanvas.onmousedown=start; subCanvas.onmousemove=move; window.onmouseup=end;
+  subCanvas.ontouchstart=start; subCanvas.ontouchmove=move; window.ontouchend=end;
+}
+function drawSub(){
+  if(!subCtx||!subCanvas) return;
+  const g=subGeom(), W=g.W, H=g.H;
+  subCtx.clearRect(0,0,W,H);
+  subCtx.strokeStyle='#1a243a'; subCtx.lineWidth=1;
+  for(let x=g.cx%g.S;x<W;x+=g.S){subCtx.beginPath();subCtx.moveTo(x,0);subCtx.lineTo(x,H);subCtx.stroke();}
+  for(let y=g.cy%g.S;y<H;y+=g.S){subCtx.beginPath();subCtx.moveTo(0,y);subCtx.lineTo(W,y);subCtx.stroke();}
+  subCtx.strokeStyle='#334155'; subCtx.lineWidth=2;
+  subCtx.beginPath();subCtx.moveTo(0,g.cy);subCtx.lineTo(W,g.cy);subCtx.stroke();
+  subCtx.beginPath();subCtx.moveTo(g.cx,0);subCtx.lineTo(g.cx,H);subCtx.stroke();
+  subCtx.fillStyle='#64748b'; subCtx.font='12px Fira Code';
+  subCtx.fillText('X',W-20,g.cy-8); subCtx.fillText('Y',g.cx+8,20);
+  const O={x:g.cx,y:g.cy}, A=subPx(g,subA.x,subA.y), B=subPx(g,subB.x,subB.y);
+  const E={x:A.x-(B.x-O.x), y:A.y-(B.y-O.y)};
+  // reference +B dashed
+  subCtx.setLineDash([5,5]);
+  drawArrow(subCtx,O.x,O.y,B.x,B.y,'rgba(139,92,246,.5)',2);
+  subCtx.setLineDash([]);
+  subCtx.fillStyle='#a78bfa'; subCtx.font='bold 12px Fira Code';
+  subCtx.fillText('+B (আসল)',B.x+10,B.y+4);
+  // A cyan
+  drawArrow(subCtx,O.x,O.y,A.x,A.y,'#06b6d4',4);
+  subCtx.fillStyle='#67e8f9'; subCtx.font='bold 14px Fira Code';
+  subCtx.fillText('A',A.x+8,A.y-8);
+  // -B chained from A tip (pink)
+  drawArrow(subCtx,A.x,A.y,E.x,E.y,'#ec4899',4);
+  subCtx.fillStyle='#f472b6';
+  subCtx.fillText('-B',(A.x+E.x)/2+8,(A.y+E.y)/2);
+  // D resultant emerald
+  drawArrow(subCtx,O.x,O.y,E.x,E.y,'#10b981',4.5);
+  subCtx.fillStyle='#34d399'; subCtx.font='bold 15px Fira Code';
+  subCtx.fillText('D = A−B',(O.x+E.x)/2-30,(O.y+E.y)/2-12);
+  // draggable dots
+  [[A,'#06b6d4'],[B,'#a855f7']].forEach(([p,c],i)=>{
+    subCtx.beginPath();subCtx.arc(p.x,p.y,subDrag===i?9:7,0,Math.PI*2);
+    subCtx.fillStyle='#fff';subCtx.fill();
+    subCtx.strokeStyle=c;subCtx.lineWidth=2.5;subCtx.stroke();
+  });
+  subCtx.fillStyle='#fff'; subCtx.font='bold 11px Hind Siliguri';
+  subCtx.fillText('O',O.x-16,O.y+14);
+  // math
+  const dx=subA.x-subB.x, dy=subA.y-subB.y;
+  const mag=Math.sqrt(subA.x**2+subA.y**2), magB=Math.sqrt(subB.x**2+subB.y**2);
+  const cosA=mag>0&&magB>0?(subA.x*subB.x+subA.y*subB.y)/(mag*magB):1;
+  const alpha=Math.acos(Math.max(-1,Math.min(1,cosA)))*180/Math.PI;
+  const D=Math.sqrt(dx*dx+dy*dy);
+  setMath('sub-step1','-\\vec{B} = '+(-subB.x)+'\\hat{i} '+(subB.y>=0?'+':'-')+' '+Math.abs(subB.y)+'\\hat{j} \\quad (\\text{মান }'+magB.toFixed(2)+', \\text{ দিক উল্টো})');
+  setMath('sub-step2','|\\vec{D}|^2 = ('+dx.toFixed(1)+')^2 + ('+dy.toFixed(1)+')^2, \\quad \\alpha = '+alpha.toFixed(1)+'^\\circ');
+  const fin=document.getElementById('sub-final');
+  if(fin) fin.innerHTML=D.toFixed(2)+' <span class="text-sm text-slate-400 font-normal">একক</span>';
+  setMath('sub-angle','\\vec{D} = '+dx.toFixed(1)+'\\hat{i} '+(dy>=0?'+':'-')+' '+Math.abs(dy).toFixed(1)+'\\hat{j}');
+  const ro=document.getElementById('sub-readout');
+  if(ro) ro.innerHTML='<span class="text-cyan-300">A('+subA.x+','+subA.y+')</span> − <span class="text-purple-300">B('+subB.x+','+subB.y+')</span> = <b class="text-emerald-300">D('+dx.toFixed(1)+','+dy.toFixed(1)+')</b> • |D| = <b class="text-amber-300">'+D.toFixed(2)+'</b>';
+}
+
+/* ============ TAB3: LAWS LAB ============ */
+let lawCanvas,lawCtx,lawMode='comm',lawProg=0,lawAnimId=null;
+const LAW_A={x:4,y:1}, LAW_B={x:1.5,y:3}, LAW_C={x:3,y:-1.5};
+function setLawMode(m){
+  lawMode=m; playTone(550,'sine',0.08);
+  ['comm','assoc','dist'].forEach(k=>{
+    const b=document.getElementById('law-mode-'+k); if(!b) return;
+    const on=k===m;
+    b.className='law-mode px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 transition '+(on?'active':'bg-slate-800 text-slate-400');
+  });
+  replayLaw();
+}
+function replayLaw(){ lawProg=0; if(lawAnimId){cancelAnimationFrame(lawAnimId); lawAnimId=null;} updateLawCaption(); animateLaw(); playTone(600,'sine',0.1); }
+function initLawCanvas(){
+  lawCanvas=document.getElementById('lawCanvas'); if(!lawCanvas) return;
+  const dpr=window.devicePixelRatio||1;
+  lawCtx=lawCanvas.getContext('2d');
+  const r=lawCanvas.getBoundingClientRect();
+  const cssW=(r.width&&r.width>10)?r.width:(lawCanvas.clientWidth||700);
+  const cssH=(r.height&&r.height>10)?r.height:360;
+  lawCanvas.width=Math.round(cssW*dpr);
+  lawCanvas.height=Math.round(cssH*dpr);
+  lawCtx.setTransform(dpr,0,0,dpr,0,0);
+  lawCanvas._cssW=cssW; lawCanvas._cssH=cssH;
+  replayLaw();
+}
+function lawPt(g,x,y){ return {x:g.cx+x*g.S, y:g.cy-y*g.S}; }
+function lawCaptionText(){
+  if(lawMode==='comm') return 'বিনিময়: $\\vec{A}+\\vec{B}$ (উপরের পথ) ও $\\vec{B}+\\vec{A}$ (নিচের পথ) একই কর্ণে মেলে ✅';
+  if(lawMode==='assoc') return 'সংযোগ: $(\\vec{A}+\\vec{B})+\\vec{C} = \\vec{A}+(\\vec{B}+\\vec{C})$ — গ্রুপিং বদলালেও শেষবিন্দু একই ✅';
+  return 'বণ্টন: $k = 2$ গুণে পুরো ত্রিভুজটিই ২ গুণ — $k(\\vec{A}+\\vec{B}) = k\\vec{A}+k\\vec{B}$ ✅';
+}
+function updateLawCaption(){
+  const cap=document.getElementById('law-caption'); if(!cap) return;
+  const t=lawCaptionText();
+  if(cap._last!==t){ cap._last=t; cap.innerHTML=t; renderAllKaTeX(); }
+}
+function animateLaw(){
+  if(!lawCtx||!lawCanvas) return;
+  lawProg=Math.min(1,lawProg+0.012);
+  drawLaw(lawProg);
+  if(lawProg<1) lawAnimId=requestAnimationFrame(animateLaw);
+  else lawAnimId=null;
+}
+function drawLaw(p){
+  if(!lawCtx||!lawCanvas) return;
+  const dpr=window.devicePixelRatio||1;
+  const W=lawCanvas._cssW||(lawCanvas.width/dpr), H=lawCanvas._cssH||(lawCanvas.height/dpr);
+  const g={cx:W/2-40,cy:H/2,S:30};
+  lawCtx.clearRect(0,0,W,H);
+  lawCtx.strokeStyle='#1a243a'; lawCtx.lineWidth=1;
+  for(let x=0;x<W;x+=30){lawCtx.beginPath();lawCtx.moveTo(x,0);lawCtx.lineTo(x,H);lawCtx.stroke();}
+  for(let y=0;y<H;y+=30){lawCtx.beginPath();lawCtx.moveTo(0,y);lawCtx.lineTo(W,y);lawCtx.stroke();}
+  const O=lawPt(g,0,0);
+  const seg=(x1,y1,x2,y2,c,w)=>{
+    const a=lawPt(g,x1,y1), b=lawPt(g,x2,y2);
+    if(p>=0.999){ drawArrow(lawCtx,a.x,a.y,b.x,b.y,c,w); return; }
+    const qx=x1+(x2-x1)*p, qy=y1+(y2-y1)*p;
+    const q=lawPt(g,qx,qy);
+    if(p>0.02){ lawCtx.strokeStyle=c; lawCtx.lineWidth=w; lawCtx.lineCap='round'; lawCtx.beginPath();
+      lawCtx.moveTo(a.x,a.y); lawCtx.lineTo(q.x,q.y); lawCtx.stroke(); }
+  };
+  const cap=document.getElementById('law-caption');
+  if(lawMode==='comm'){
+    seg(0,0,LAW_A.x,LAW_A.y,'#06b6d4',3.5);
+    seg(LAW_A.x,LAW_A.y,LAW_A.x+LAW_B.x,LAW_A.y+LAW_B.y,'#8b5cf6',3.5);
+    seg(0,0,LAW_B.x,LAW_B.y,'rgba(139,92,246,.45)',2);
+    seg(LAW_B.x,LAW_B.y,LAW_B.x+LAW_A.x,LAW_B.y+LAW_A.y,'rgba(6,182,212,.45)',2);
+    if(p>0.85){ drawArrow(lawCtx,O.x,O.y,...Object.values(lawPt(g,LAW_A.x+LAW_B.x,LAW_A.y+LAW_B.y)),'#10b981',4);
+      lawCtx.fillStyle='#34d399'; lawCtx.font='bold 14px Fira Code';
+      lawCtx.fillText('R',(O.x+lawPt(g,LAW_A.x+LAW_B.x,LAW_A.y+LAW_B.y).x)/2-14,(O.y+lawPt(g,LAW_A.x+LAW_B.x,LAW_A.y+LAW_B.y).y)/2-8); }
+  } else if(lawMode==='assoc'){
+    seg(0,0,LAW_A.x,LAW_A.y,'#06b6d4',3.5);
+    seg(LAW_A.x,LAW_A.y,LAW_A.x+LAW_B.x,LAW_A.y+LAW_B.y,'#8b5cf6',3.5);
+    seg(LAW_A.x+LAW_B.x,LAW_A.y+LAW_B.y,LAW_A.x+LAW_B.x+LAW_C.x,LAW_A.y+LAW_B.y+LAW_C.y,'#ec4899',3.5);
+    if(p>0.85){ drawArrow(lawCtx,O.x,O.y,...Object.values(lawPt(g,LAW_A.x+LAW_B.x+LAW_C.x,LAW_A.y+LAW_B.y+LAW_C.y)),'#10b981',4); }
+  } else {
+    const k=2;
+    seg(0,0,LAW_A.x,LAW_A.y,'#06b6d4',3);
+    seg(LAW_A.x,LAW_A.y,LAW_A.x+LAW_B.x,LAW_A.y+LAW_B.y,'#8b5cf6',3);
+    seg(0,0,k*LAW_A.x,k*LAW_A.y,'rgba(6,182,212,.5)',2);
+    seg(k*LAW_A.x,k*LAW_A.y,k*(LAW_A.x+LAW_B.x),k*(LAW_A.y+LAW_B.y),'rgba(139,92,246,.5)',2);
+    if(p>0.8){ drawArrow(lawCtx,O.x,O.y,...Object.values(lawPt(g,k*(LAW_A.x+LAW_B.x),k*(LAW_A.y+LAW_B.y))),'#f59e0b',4); }
+  }
+  if(cap&&!cap._last){ updateLawCaption(); }
+}
+
+/* ============ PRACTICE / HOMEWORK ============ */
+function toggleSol(id){ const n=document.getElementById(id); if(!n) return; n.classList.toggle('hidden'); playTone(500,'sine',0.08); renderAllKaTeX(); }
+function toggleHw(id){ const n=document.getElementById(id); if(!n) return; n.classList.toggle('hidden'); playTone(500,'sine',0.08); renderAllKaTeX(); }
+
+/* ============ TAB5: QUIZ (untimed) ============ */
+const quizData=[
+ {topic:'বিয়োগের সংজ্ঞা',q:'$\\vec{A} - \\vec{B}$ বলতে কী বোঝায়?',o:['$\\vec{A}$ থেকে $\\vec{B}$-এর মান বিয়োগ','$\\vec{A} + (-\\vec{B})$ (বিপরীত ভেক্টরের যোগ)','$\\vec{B} - \\vec{A}$-এর সমান','শুধু মানের বিয়োগ'],a:1,e:'বিয়োগের সংজ্ঞাই বিপরীত ভেক্টরের যোগ: $\\vec{A}-\\vec{B} = \\vec{A}+(-\\vec{B})$।'},
+ {topic:'বিয়োগের মান',q:'$|\\vec{A}| = 10$, $|\\vec{B}| = 6$, $\\alpha = 60^\\circ$ হলে $|\\vec{A}-\\vec{B}|$ কত?',o:['$\\sqrt{76} \\approx 8.72$','$4$','$16$','$\\sqrt{136} \\approx 11.66$'],a:0,e:'$100+36-2\\cdot10\\cdot6\\cdot(1/2) = 76$।'},
+ {topic:'বিনিময় বিধি',q:'কোনটি সত্য?',o:['$\\vec{A}+\\vec{B} = \\vec{B}+\\vec{A}$','$\\vec{A}-\\vec{B} = \\vec{B}-\\vec{A}$','$\\vec{A}\\times\\vec{B} = \\vec{B}\\times\\vec{A}$','সবগুলো'],a:0,e:'যোগ বিনিময় মানে; বিয়োগ ও ক্রস গুণন মানে না।'},
+ {topic:'max/min',q:'বৃহত্তম লব্ধি 10, ক্ষুদ্রতম 4 — বলদ্বয় কত?',o:['$A=7, B=3$','$A=6, B=4$','$A=8, B=2$','$A=5, B=5$'],a:0,e:'$A+B=10$, $A-B=4$ সমাধানে $A=7$, $B=3$।'},
+ {topic:'সমকোণী লব্ধি',q:'লব্ধি $\\vec{R}$, $\\vec{P}$-এর লম্ব হলে কোন সম্পর্ক সত্য?',o:['$Q^2 = P^2+R^2$','$R^2 = P^2-Q^2$','$P^2 = Q^2+R^2$','$P = Q+R$'],a:0,e:'সমকোণী ত্রিভুজে $\\vec{Q}$ অতিভুজ: $Q^2 = P^2+R^2$।'},
+ {topic:'বিপরীত ভেক্টর',q:'$\\vec{A} = -\\vec{B} = P$ (মান) হলে $|\\vec{A}-\\vec{B}|$ কত?',o:['$0$','$P$','$2P$','$P\\sqrt{2}$'],a:2,e:'$\\vec{A}-\\vec{B} = \\vec{A}+\\vec{A} = 2\\vec{A}$; মান $2P$।'}
+];
+let qIndex=0, qScore=0, qStarted=false, qAnswers=new Array(quizData.length).fill(null);
+function startQuiz(){
+  qStarted=true;
+  document.getElementById('quiz-start-screen').classList.add('hidden');
+  document.getElementById('quiz-active-container').classList.remove('hidden');
+  qIndex=0; initPalette(); loadQ(); playTone(520,'sine',0.15);
+}
+function initPalette(){
+  const p=document.getElementById('quiz-palette'); p.innerHTML='';
+  quizData.forEach((_,i)=>{
+    const b=document.createElement('button');
+    b.id='qpal-'+i; b.className='q-palette-btn p-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 font-bold'+(i===qIndex?' active':'');
+    b.innerText=i+1; b.onclick=()=>{qIndex=i; loadQ();};
+    p.appendChild(b);
+  });
+}
+function loadQ(){
+  const q=quizData[qIndex];
+  document.getElementById('q-topic-badge').innerText='টপিক: '+q.topic;
+  document.getElementById('q-number').innerText='প্রশ্ন '+banglaNum(qIndex+1)+'/'+banglaNum(quizData.length);
+  document.getElementById('quiz-progress-text').innerText='প্রশ্ন '+banglaNum(qIndex+1)+'/'+banglaNum(quizData.length);
+  document.getElementById('q-question').innerHTML=q.q;
+  quizData.forEach((_,i)=>{const b=document.getElementById('qpal-'+i); if(b){b.classList.remove('active'); if(i===qIndex)b.classList.add('active');}});
+  const box=document.getElementById('q-options'); box.innerHTML='';
+  const done=qAnswers[qIndex]!==null;
+  q.o.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    let cls='w-full p-3.5 rounded-xl border transition text-left flex items-center justify-between ';
+    if(!done){ cls+='bg-slate-900 border-slate-800 hover:border-pink-500/50 text-slate-200 cursor-pointer'; b.onclick=()=>answerQ(i); }
+    else if(i===q.a) cls+='bg-emerald-950/80 border-emerald-500 text-emerald-300';
+    else if(i===qAnswers[qIndex]) cls+='bg-rose-950/80 border-rose-500 text-rose-300';
+    else cls+='bg-slate-900/60 border-slate-800/60 text-slate-500 opacity-60';
+    b.className=cls;
+    b.innerHTML='<span><b class="text-cyan-400 mr-2">'+String.fromCharCode(65+i)+'.</b> '+opt+'</span><i class="fa-regular '+(done&&i===q.a?'fa-circle-check text-emerald-400':'fa-circle text-slate-600')+'"></i>';
+    box.appendChild(b);
+  });
+  const ex=document.getElementById('q-explanation');
+  if(done){
+    ex.innerHTML='<b>💡 ব্যাখ্যা:</b> '+q.e; ex.classList.remove('hidden');
+    document.getElementById('q-feedback').innerHTML=qAnswers[qIndex]===q.a?'<span class="text-emerald-400 font-bold">🎉 সঠিক! (+১)</span>':'<span class="text-rose-400 font-bold">❌ ভুল — ব্যাখ্যা দেখো।</span>';
+  } else { ex.classList.add('hidden'); document.getElementById('q-feedback').innerText='সঠিক উত্তর বেছে নাও'; }
+  renderAllKaTeX();
+}
+function answerQ(i){
+  if(qAnswers[qIndex]!==null) return;
+  qAnswers[qIndex]=i;
+  const q=quizData[qIndex], pb=document.getElementById('qpal-'+qIndex);
+  if(i===q.a){ playTone(660,'sine',0.2); if(window.confetti) confetti({particleCount:60,spread:60,origin:{y:.6}}); if(pb)pb.classList.add('correct'); }
+  else { playTone(220,'sawtooth',0.3); if(pb)pb.classList.add('wrong'); }
+  qScore=qAnswers.filter((a,ix)=>a===quizData[ix].a).length;
+  document.getElementById('totalScore').innerText=banglaNum(qScore+bankScoreTotal());
+  document.getElementById('quiz-correct-count').innerText=banglaNum(qScore)+' টি';
+  loadQ();
+}
+function nextQ(){
+  if(qIndex<quizData.length-1){ qIndex++; loadQ(); }
+  else {
+    const c=qAnswers.filter((a,i)=>a===quizData[i].a).length, pct=Math.round(c/quizData.length*100);
+    document.getElementById('quiz-card').innerHTML='<div class="text-center py-8 space-y-4"><div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-pink-500 flex items-center justify-center text-3xl text-white"><i class="fa-solid fa-award"></i></div><h3 class="text-2xl font-bold text-white">কুইজ সম্পন্ন! 🎉</h3><div class="grid grid-cols-3 gap-3 max-w-md mx-auto font-mono"><div class="bg-slate-900 p-3 rounded-xl border border-brand-border"><div class="text-xs text-slate-400">স্কোর</div><div class="text-xl font-bold text-cyan-300">'+banglaNum(c)+'/'+banglaNum(quizData.length)+'</div></div><div class="bg-slate-900 p-3 rounded-xl border border-brand-border"><div class="text-xs text-slate-400">সঠিক</div><div class="text-xl font-bold text-emerald-400">'+banglaNum(c)+' টি</div></div><div class="bg-slate-900 p-3 rounded-xl border border-brand-border"><div class="text-xs text-slate-400">নির্ভুলতা</div><div class="text-xl font-bold text-amber-400">'+pct+'%</div></div></div><button onclick="location.reload()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-white font-bold"><i class="fa-solid fa-rotate-left mr-2"></i>আবার দাও</button></div>';
+    if(window.confetti) confetti({particleCount:120,spread:80,origin:{y:.6}});
+  }
+}
+function prevQ(){ if(qIndex>0){ qIndex--; loadQ(); } }
+
+/* ============ TAB6: QUESTION BANK DATA (L03) ============ */
+const bankOnuData=[
+ {t:'যোগ-বিয়োগ',b:'বি. বো. ’২৩; য. বো. ’২৩',q:'একই জাতীয় দুটি ভেক্টরের যোগফল ও বিয়োগফল সমান হতে পারে কি? ব্যাখ্যা করো।',a:'$|\\vec{A}+\\vec{B}| = |\\vec{A}-\\vec{B}|$ হলে $4AB\\cos\\theta = 0$, অর্থাৎ $\\theta = 90^\\circ$ হলে সম্ভব।'},
+ {t:'লব্ধি শূন্য',b:'বি. বো. ’১৯',q:'একই ক্রমে ক্রিয়াশীল তিনটি ভেক্টরের লব্ধি শূন্য হতে পারে— ব্যাখ্যা করো।',a:'তিনটিকে একই ক্রমে সাজিয়ে বদ্ধ ত্রিভুজ গঠিত হলে শেষবিন্দু শুরুতে ফেরে: $\\vec{R} = \\vec{0}$।'}
+];
+const bankBoardData=[
+ {t:'উপাংশে সমাধান',b:'ম. বো. ’২৩',q:'$\\vec{A} + \\vec{B} = 12\\hat{i} - 4\\hat{j} + 8\\hat{k}$; $\\vec{A} - \\vec{B} = -6\\hat{i} + 12\\hat{j} + 10\\hat{k}$ — $\\vec{B}$ কোনটি?',o:['$6\\hat{i} - 8\\hat{j} + 9\\hat{k}$','$9\\hat{i} + 8\\hat{j} - 2\\hat{k}$','$9\\hat{i} - 8\\hat{j} - \\hat{k}$','$6\\hat{i} + 8\\hat{j} + 18\\hat{k}$'],a:2,e:'$\\vec{B} = [(\\vec{A}+\\vec{B})-(\\vec{A}-\\vec{B})]/2 = (18\\hat{i}-16\\hat{j}-2\\hat{k})/2 = 9\\hat{i}-8\\hat{j}-\\hat{k}$।'},
+ {t:'ডটে যাচাই',b:'ম. বো. ’২৩',q:'একই উদ্দীপকে $\\vec{A}.\\vec{B}$ এর মান কত?',o:['16','14','–12','–14'],a:3,e:'$\\vec{A} = (6\\hat{i}+8\\hat{j}+18\\hat{k})/2 = 3\\hat{i}+4\\hat{j}+9\\hat{k}$; ডট $= 27-32-9 = -14$।'},
+ {t:'নাল লব্ধি 🔗',b:'দি. বো. ’২৩ (L02-linked)',q:'$\\vec{A} = 3\\hat{i} - 4\\hat{j}$, $\\vec{B} = -3\\hat{i} + 4\\hat{j}$ — লব্ধি কোনটি?',o:['একমাত্রিক','দ্বি-মাত্রিক','ত্রিমাত্রিক','নাল ভেক্টর'],a:3,e:'$\\vec{B} = -\\vec{A}$ বলে যোগফল $\\vec{0}$।'},
+ {t:'যোগ-বিয়োগ 🔗',b:'কু.কৃ.বি. ’১৮-১৯ (L02-linked)',q:'$|\\vec{P} + \\vec{Q}| = |\\vec{P} - \\vec{Q}|$ হলে সম্পর্ক কী?',o:['সমান্তরাল','$60^\\circ$','লম্ব','$120^\\circ$'],a:2,e:'$\\theta = 90^\\circ$ — বিয়োগ-অধ্যায়ের মূল শর্ত।'},
+ {t:'লম্ব লব্ধি 🔗',b:'ঢা.বি. ’১০-১১ (L02-linked)',q:'লব্ধি 40 N; ছোট বল 30 N লব্ধির লম্ব বরাবর — বড় বল কত?',o:['40 N','45 N','50 N','60 N'],a:2,e:'$B = \\sqrt{40^2+30^2} = 50$ N।'},
+ {t:'লব্ধির মান 🔗',b:'ঢ. বো. ’১৭ (L02-linked)',q:'$|A| = 15$N, $|B| = 10$N (মধ্যবর্তী $120^\\circ$) — $|A+B| = ?$',o:['15.81 N','14 N','13.23 N','11.23 N'],a:2,e:'$\\sqrt{225+100+300\\cos120^\\circ} = \\sqrt{175} \\approx 13.23$।'}
+];
+const bankAdmData=[
+ {t:'যোগ-বিয়োগ',b:'ঢা.বি. ’২৩-২৪',q:'$\\vec{A}$ ও $\\vec{B}$-এর যোগফল তাদের পার্থক্যের ওপর লম্ব — কোনটি সত্য?',o:['$|\\vec{A}| = |\\vec{B}|$','$\\vec{A}.\\vec{B} = 0$','$\\vec{A} \\times \\vec{B} = 0$','$\\vec{A} = -2\\vec{B}$'],a:0,e:'$(\\vec{A}+\\vec{B})\\cdot(\\vec{A}-\\vec{B}) = |A|^2-|B|^2 = 0 \\Rightarrow |A| = |B|$।'}
+];
+
+/* ============ TAB6: QUESTION BANK ENGINE ============ */
+const BANK_TIME=37;
+var bankBoard=null, bankAdm=null, bankSub='onu', bankInit=false;
+function bankScoreTotal(){ return (bankBoard?bankBoard.score():0)+(bankAdm?bankAdm.score():0); }
+function switchBankSub(cat){
+  bankSub=cat; playTone(500,'sine',0.06);
+  ['onu','board','adm'].forEach(c=>{
+    const p=document.getElementById('bank-panel-'+c); if(p)p.classList.toggle('hidden', c!==cat);
+    const b=document.getElementById('bank-sub-'+c); if(!b)return;
+    b.classList.toggle('active', c===cat);
+    b.classList.toggle('text-slate-200', c===cat);
+    b.classList.toggle('text-slate-400', c!==cat);
+  });
+  stopBankTimers();
+  const s=document.getElementById('bank-search'); if(s)s.value='';
+  if(cat==='onu') renderBankQA();
+  if(cat==='board'&&bankBoard) bankBoard.load();
+  if(cat==='adm'&&bankAdm) bankAdm.load();
+  renderAllKaTeX();
+}
+function stopBankTimers(){ if(bankBoard)bankBoard.stop(); if(bankAdm)bankAdm.stop(); }
+function initBank(){
+  if(!bankInit){ bankInit=true; renderBankQA();
+    bankBoard=makeBankQuiz('bank-board',bankBoardData);
+    bankAdm=makeBankQuiz('bank-adm',bankAdmData);
+  }
+  refreshBankScore();
+}
+function renderBankQA(){
+  const panel=document.getElementById('bank-panel-onu'); if(!panel) return;
+  panel.innerHTML='';
+  bankOnuData.forEach((it,x)=>{
+    const d=document.createElement('div');
+    d.className='bank-qa-card glass-panel p-4 rounded-2xl border border-brand-border';
+    d.setAttribute('data-search',(it.q+' '+it.t+' '+(it.b||'')).toLowerCase());
+    d.innerHTML='<div class="flex flex-wrap items-center gap-2 mb-1.5"><span class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">'+it.t+'</span>'
+      +'<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">'+it.b+'</span>'
+      +'<span class="text-[11px] font-mono text-slate-500 ml-auto">প্রশ্ন '+banglaNum(x+1)+'/'+banglaNum(bankOnuData.length)+'</span></div>'
+      +'<p class="text-sm font-bold text-white leading-relaxed">'+it.q+'</p>'
+      +'<button onclick="document.getElementById(\'bank-onu-ans-'+x+'\').classList.toggle(\'hidden\')" class="mt-2 text-xs text-cyan-300 font-mono hover:text-cyan-200">উত্তর দেখো ▾</button>'
+      +'<p id="bank-onu-ans-'+x+'" class="hidden mt-2 text-[13px] text-emerald-200 leading-relaxed border-t border-slate-800 pt-2">'+it.a+'</p>';
+    panel.appendChild(d);
+  });
+  renderAllKaTeX();
+}
+function filterBank(){
+  const inp=document.getElementById('bank-search'); if(!inp)return;
+  const q=inp.value.toLowerCase().trim();
+  if(bankSub==='onu'){
+    document.querySelectorAll('#bank-panel-onu .bank-qa-card').forEach(c=>{
+      c.classList.toggle('hidden', q!==''&&!(c.getAttribute('data-search')||'').includes(q)); });
+  } else {
+    const inst=bankSub==='board'?bankBoard:bankAdm; if(!inst||q==='')return;
+    const idx=inst.data.findIndex(d=>((d.q||'')+' '+(d.t||'')+' '+(d.b||'')).toLowerCase().includes(q));
+    if(idx>=0){ inst.i=idx; inst.load(); }
+  }
+}
+function makeBankQuiz(prefix,data){
+  const S={i:0,ans:new Array(data.length).fill(null),times:new Array(data.length).fill(BANK_TIME),t:null};
+  const el=id=>document.getElementById(prefix+'-'+id);
+  function score(){ return S.ans.filter((a,x)=>a===data[x].a).length; }
+  function paint(sec){
+    const t=el('timer'); if(t) t.innerText=banglaNum(sec)+' সে.';
+    const pct=Math.max(0,sec/BANK_TIME*100), bar=el('bar');
+    if(!bar) return;
+    bar.style.width=pct+'%';
+    bar.className='h-full transition-all duration-1000 ease-linear '+(sec<=10?'bg-gradient-to-r from-rose-600 to-red-500':sec<=20?'bg-gradient-to-r from-amber-500 to-yellow-400':'bg-gradient-to-r from-cyan-400 to-emerald-400');
+  }
+  function load(){
+    stop(); const q=data[S.i]; if(!q) return;
+    const top=el('topic'); if(top) top.innerText='টপিক: '+q.t+(q.b?' • '+q.b:'');
+    const num=el('num'); if(num) num.innerText='প্রশ্ন '+banglaNum(S.i+1)+'/'+banglaNum(data.length);
+    const prg=el('progress'); if(prg) prg.innerText='সঠিক '+banglaNum(score())+'/'+banglaNum(data.length);
+    const qq=el('q'); if(qq) qq.innerHTML=q.q;
+    const fg=el('fig'); if(fg) fg.innerHTML=q.fig||'';
+    data.forEach((_,x)=>{ const b=document.getElementById(prefix+'-pal-'+x);
+      if(b){ b.classList.remove('active'); if(x===S.i)b.classList.add('active'); } });
+    const box=el('opts'); if(!box) return; box.innerHTML=''; const done=S.ans[S.i]!==null;
+    q.o.forEach((opt,x)=>{
+      const b=document.createElement('button');
+      let cls='w-full p-3.5 rounded-xl border transition text-left flex items-center justify-between ';
+      if(!done){ cls+='bg-slate-900 border-slate-800 hover:border-cyan-500/50 text-slate-200 cursor-pointer'; b.onclick=()=>answer(x); }
+      else if(x===q.a) cls+='bg-emerald-950/80 border-emerald-500 text-emerald-300';
+      else if(x===S.ans[S.i]) cls+='bg-rose-950/80 border-rose-500 text-rose-300';
+      else cls+='bg-slate-900/60 border-slate-800/60 text-slate-500 opacity-60';
+      b.className=cls;
+      b.innerHTML='<span><b class="text-cyan-400 mr-2">'+String.fromCharCode(65+x)+'.</b> '+opt+'</span><i class="fa-regular '+(done&&x===q.a?'fa-circle-check text-emerald-400':'fa-circle text-slate-600')+'"></i>';
+      box.appendChild(b);
+    });
+    const ex=el('exp'); if(!ex) return;
+    const fb=el('fb');
+    if(done){
+      ex.innerHTML='<b>💡 ব্যাখ্যা:</b> '+q.e+(S.ans[S.i]===-1?' <span class="text-rose-400 font-bold">(⏰ সময় শেষ)</span>':'');
+      ex.classList.remove('hidden');
+      if(fb) fb.innerHTML=S.ans[S.i]===q.a?'<span class="text-emerald-400 font-bold">🎉 সঠিক!</span>':'<span class="text-rose-400 font-bold">❌ ভুল — ব্যাখ্যা দেখো।</span>';
+    } else { ex.classList.add('hidden'); if(fb) fb.innerText='সঠিক উত্তর বেছে নাও (৩৭ সে.)'; start(); }
+    renderAllKaTeX();
+  }
+  function start(){
+    let s=S.times[S.i]; paint(s);
+    S.t=setInterval(()=>{ s--; S.times[S.i]=s; paint(s);
+      if(s<=5&&s>0) playTone(880,'sine',0.04);
+      if(s<=0){ stop(); timeout(); } },1000);
+  }
+  function stop(){ if(S.t){ clearInterval(S.t); S.t=null; } }
+  function timeout(){
+    if(S.ans[S.i]!==null) return; S.ans[S.i]=-1;
+    const p=document.getElementById(prefix+'-pal-'+S.i); if(p)p.classList.add('wrong');
+    playTone(180,'sawtooth',0.35); refreshBankScore(); load();
+  }
+  function answer(x){
+    if(S.ans[S.i]!==null) return; stop(); S.ans[S.i]=x;
+    const p=document.getElementById(prefix+'-pal-'+S.i);
+    if(x===data[S.i].a){ playTone(660,'sine',0.2);
+      if(window.confetti) confetti({particleCount:50,spread:60,origin:{y:.6}});
+      if(p)p.classList.add('correct');
+    } else { playTone(220,'sawtooth',0.3); if(p)p.classList.add('wrong'); }
+    refreshBankScore(); load();
+  }
+  (function(){ const pal=document.getElementById(prefix+'-palette'); if(!pal)return; pal.innerHTML='';
+    data.forEach((_,x)=>{ const b=document.createElement('button'); b.id=prefix+'-pal-'+x;
+      b.className='q-palette-btn p-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 font-bold'+(x===0?' active':'');
+      b.innerText=x+1; b.onclick=()=>{ S.i=x; load(); }; pal.appendChild(b); }); })();
+  return {load,prev(){ if(S.i>0){S.i--; load();} },next(){ if(S.i<data.length-1){S.i++; load();} },stop,score,data,
+    get i(){return S.i;}, set i(v){S.i=v;}};
+}
+function refreshBankScore(){
+  const bs=document.getElementById('bank-score-text'); if(bs) bs.innerText=banglaNum(bankScoreTotal());
+  const ts=document.getElementById('totalScore'); if(ts) ts.innerText=banglaNum(qScore+bankScoreTotal());
+}
+
+/* ============ INIT ============ */
+function secVisible(id){ const s=document.getElementById('sec-'+id); return !!(s&&!s.classList.contains('hidden')); }
+window.addEventListener('DOMContentLoaded',()=>{
+  renderAllKaTeX(); initSubCanvas(); initLawCanvas(); setMath('hero-formula','|\\vec{A} - \\vec{B}| = \\sqrt{A^2 + B^2 - 2AB\\cos\\alpha}');
+});
+let _rzT=null;
+window.addEventListener('resize',()=>{ if(_rzT) clearTimeout(_rzT); _rzT=setTimeout(()=>{ if(secVisible('sublab')) initSubCanvas(); if(secVisible('laws')) initLawCanvas(); },150); });
+</script>
+</body>
+</html>

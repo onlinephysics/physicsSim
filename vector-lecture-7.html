@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>নদী ও নৌকা (নদী পারাপার) | Lecture 07 Interactive Lab</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="katex/katex.min.css">
+  <script src="katex/katex.min.js"></script>
+  <script src="katex/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            bangla: ['"Hind Siliguri"', 'sans-serif'],
+            mono: ['"Fira Code"', 'monospace'],
+            sans: ['"Outfit"', '"Hind Siliguri"', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              dark: '#080c16',
+              card: '#131b2e',
+              border: '#1f2d4d',
+              cyan: '#06b6d4',
+              purple: '#8b5cf6',
+              pink: '#ec4899',
+              green: '#10b981',
+              amber: '#f59e0b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #080c16; color: #e2e8f0; font-family: 'Hind Siliguri', sans-serif; overflow-x: hidden; }
+    .interactive-canvas { background: radial-gradient(circle at center, #0e2233 0%, #0a1420 100%); cursor: default; touch-action: none; }
+    .tab-btn.active { background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%); color: white; font-weight: 700; box-shadow: 0 4px 20px rgba(6,182,212,.35); }
+    .glass-panel { background: rgba(19,27,46,.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.08); }
+    .katex { font-size: 1.08em; }
+    .katex-display { margin: .4em 0 !important; }
+    .q-palette-btn.active { border-color:#06b6d4; background: rgba(6,182,212,.25); color:#38bdf8; }
+    .q-palette-btn.correct { border-color:#10b981; background: rgba(16,185,129,.2); color:#34d399; }
+    .q-palette-btn.wrong { border-color:#f43f5e; background: rgba(244,63,94,.2); color:#fb7185; }
+    .bank-sub.active { background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%); color: white; font-weight: 700; border-color: transparent !important; }
+    .mode-btn.active { background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%); color: white; font-weight: 700; border-color: transparent !important; }
+    ::-webkit-scrollbar { width:8px; height:8px; }
+    ::-webkit-scrollbar-track { background:#080c16; }
+    ::-webkit-scrollbar-thumb { background:#1f2d4d; border-radius:4px; }
+    ::-webkit-scrollbar-thumb:hover { background:#06b6d4; }
+    input[type=range] { cursor: pointer; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-cyan selection:text-black">
+
+  <!-- HEADER -->
+  <header class="glass-panel sticky top-0 z-50 border-b border-brand-border/60">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-cyan to-blue-600 flex items-center justify-center text-white text-xl shadow-lg shadow-cyan-500/30">
+          <i class="fa-solid fa-ship"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-white tracking-wide flex items-center gap-2">
+            নদী ও নৌকা <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-brand-cyan border border-cyan-500/30 font-mono">Lecture 07</span>
+          </h1>
+          <p class="text-xs text-slate-400">অধ্যায় ০২: ভেক্টর • একাদশ-দ্বাদশ / HSC • ৪০ মিনিট</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 border border-slate-700 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-house"></i> সব লেকচার
+        </a>
+        <button id="soundToggle" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-cyan-300 border border-slate-700 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+          <span id="soundText">সাউন্ড: অন</span>
+        </button>
+        <div class="px-3 py-1.5 rounded-lg bg-purple-950/60 border border-purple-800/50 text-xs text-purple-300 font-mono flex items-center gap-1.5">
+          <i class="fa-solid fa-trophy text-amber-400"></i>
+          <span>স্কোর: <b id="totalScore" class="text-white">০</b></span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="max-w-7xl mx-auto px-4 pb-2 pt-1 flex gap-2 overflow-x-auto text-sm font-medium">
+      <button onclick="switchTab('setup')" id="tab-setup" class="tab-btn active px-4 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-compass"></i> ১. দিক বিন্যাস
+      </button>
+      <button onclick="switchTab('riverlab')" id="tab-riverlab" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-water text-cyan-400"></i> ২. নদী পারাপার ল্যাব
+      </button>
+      <button onclick="switchTab('formulas')" id="tab-formulas" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-square-root-variable text-purple-400"></i> ৩. সূত্র কার্ড
+      </button>
+      <button onclick="switchTab('practice')" id="tab-practice" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-pen-to-square text-emerald-400"></i> ৪. প্র্যাকটিস
+      </button>
+      <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-gamepad text-pink-400"></i> ৫. কুইজ
+      </button>
+      <button onclick="switchTab('bank')" id="tab-bank" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-database text-sky-300"></i> ৬. প্রশ্নব্যাংক
+      </button>
+      <button onclick="switchTab('homework')" id="tab-homework" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-book-bookmark text-amber-400"></i> চিটশিট ও বাড়ির কাজ
+      </button>
+    </nav>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- INTRO + TIMELINE -->
+    <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-cyan mb-6">
+      <div class="flex flex-col lg:flex-row gap-5 justify-between">
+        <div class="flex-1">
+          <span class="text-xs font-mono uppercase tracking-widest text-brand-cyan">Physics 1st Paper • Chapter 02 • Lecture 07</span>
+          <h2 class="text-2xl md:text-3xl font-bold text-white mt-1">নদী ও নৌকা (নদী পারাপার)</h2>
+          <p class="text-slate-300 mt-2 text-base leading-relaxed">
+            স্রোতের সাথে যুদ্ধ করে ওপারে! <b>সোজা পার</b> হতে চাইলে উজানে কাত ($\cos\alpha = -u/v$), <b>দ্রুত পার</b> হতে চাইলে সোজা ($90^\circ$) — অ্যানিমেশনে দুটোই চালিয়ে দেখো।
+          </p>
+          <div class="mt-3 bg-slate-900/80 border border-brand-border p-3 rounded-xl font-mono text-center">
+            <span class="text-xs text-slate-400">মূল শর্ত: </span>
+            <span id="hero-formula" class="text-cyan-300 font-bold text-sm">$\cos\alpha = -u/v$ (সোজা পার)</span>
+          </div>
+        </div>
+        <div class="lg:w-[340px] bg-slate-900/80 border border-brand-border p-4 rounded-xl">
+          <div class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-2"><i class="fa-solid fa-list-check mr-1"></i> ৪০ মিনিটের লেসন প্ল্যান</div>
+          <div class="space-y-2 text-xs">
+            <div class="flex gap-2"><span class="font-mono text-cyan-300 font-bold min-w-[64px]">০০–০৫</span><span class="text-slate-300">বেগত্রয়ের দিক বিন্যাস</span></div>
+            <div class="flex gap-2"><span class="font-mono text-cyan-300 font-bold min-w-[64px]">০৫–২০</span><span class="text-slate-300">কেস ০১: সোজা/ন্যূনতম দূরত্বে পার</span></div>
+            <div class="flex gap-2"><span class="font-mono text-purple-300 font-bold min-w-[64px]">২০–৩২</span><span class="text-slate-300">কেস ০২: ন্যূনতম সময়ে পার + ড্রিফট</span></div>
+            <div class="flex gap-2"><span class="font-mono text-pink-300 font-bold min-w-[64px]">৩২–৪০</span><span class="text-slate-300">সৃজনশীল সমস্যা ও বাড়ির কাজ</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: SETUP -->
+    <section id="sec-setup" class="tab-content block space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-cyan">
+        <span class="text-xs font-mono uppercase tracking-widest text-brand-cyan">Part 01 • ০০–০৫ মিনিট</span>
+        <h2 class="text-2xl font-bold text-white mt-1">তিনটি বেগের দিক বিন্যাস</h2>
+        <p class="text-slate-300 mt-2">স্রোত $u$ সবসময় <b>তীর বরাবর (ডানে)</b>, নৌকা $v$ স্রোতের সাথে $\alpha$ কোণে, লব্ধি $w$ দুটোর যোগফল। $\alpha$ বদলালেই ভাগ্য বদলায়!</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border space-y-2">
+          <div class="w-9 h-9 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center"><i class="fa-solid fa-arrow-right"></i></div>
+          <h3 class="font-bold text-white text-sm">স্রোতের বেগ $u$</h3>
+          <p class="text-xs text-slate-400">তীরের সমান্তরালে ডানে। নদী যত স্রোতস্বিনী, ড্রিফট তত বেশি।</p>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border space-y-2">
+          <div class="w-9 h-9 rounded-lg bg-purple-500/20 text-purple-300 flex items-center justify-center"><i class="fa-solid fa-ship"></i></div>
+          <h3 class="font-bold text-white text-sm">নৌকার বেগ $v$</h3>
+          <p class="text-xs text-slate-400">মাঝির নিয়ন্ত্রণে — স্রোতের সাথে $\alpha$ কোণে চালানো যায়। শর্ত: $v &gt; u$ না হলে সোজা পার অসম্ভব!</p>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border space-y-2">
+          <div class="w-9 h-9 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center"><i class="fa-solid fa-route"></i></div>
+          <h3 class="font-bold text-white text-sm">লব্ধি $w = u + v$</h3>
+          <p class="text-xs text-slate-400">আসল গতিপথ। সোজা পার মানে $w$ তীরের লম্ব; দ্রুত পার মানে সময় সর্বনিম্ন।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: RIVER LAB -->
+    <section id="sec-riverlab" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-purple">
+        <div class="flex flex-col md:flex-row justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-purple">Part 02–03 • ০৫–৩২ মিনিট</span>
+            <h2 class="text-2xl font-bold text-white mt-1">নদী পারাপার ল্যাব 🌊</h2>
+            <p class="text-slate-300 mt-2">মোড বেছে <b>যাত্রা শুরু</b> চাপো — নৌকা অ্যানিমেশনে পার হবে, ঘড়ি ও ড্রিফট লাইভ!</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="mode-straight" onclick="setRiverMode('straight')" class="mode-btn active px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-200 transition">সোজা পার</button>
+            <button id="mode-fast" onclick="setRiverMode('fast')" class="mode-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition">দ্রুত পার</button>
+          </div>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 glass-panel p-4 rounded-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-mono font-bold text-cyan-300"><span class="w-2 h-2 inline-block rounded-full bg-cyan-400 animate-ping mr-1"></span> <span id="river-title">কেস ০১: সোজা পারাপার</span></h3>
+            <div class="flex gap-2">
+              <button onclick="startCrossing()" class="text-xs px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition"><i class="fa-solid fa-play mr-1"></i> যাত্রা শুরু</button>
+              <button onclick="resetRiver()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition"><i class="fa-solid fa-rotate-left mr-1"></i> রিসেট</button>
+            </div>
+          </div>
+          <div class="relative w-full overflow-hidden rounded-xl border border-brand-border">
+            <canvas id="riverCanvas" width="700" height="400" class="interactive-canvas w-full h-[340px] md:h-[400px]"></canvas>
+          </div>
+          <div class="mt-3 bg-slate-900/70 p-4 rounded-xl border border-slate-800 space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1"><span class="text-slate-300">নদীর প্রস্থ $d$ (km):</span><span id="river-d-val" class="text-white font-bold">1</span></div>
+              <input type="range" id="slider-river-d" min="0.5" max="2" step="0.5" value="1" class="w-full accent-slate-400" oninput="updateRiver()">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1"><span class="text-cyan-300 font-bold">স্রোত $u$ (km/h):</span><span id="river-u-val" class="text-white font-bold">3</span></div>
+              <input type="range" id="slider-river-u" min="0" max="8" step="0.5" value="3" class="w-full accent-cyan-400" oninput="updateRiver()">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-mono mb-1"><span class="text-purple-300 font-bold">নৌকা $v$ (km/h):</span><span id="river-v-val" class="text-white font-bold">5</span></div>
+              <input type="range" id="slider-river-v" min="1" max="12" step="0.5" value="5" class="w-full accent-purple-400" oninput="updateRiver()">
+            </div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 space-y-4">
+          <div class="glass-panel p-5 rounded-2xl border-t-2 border-brand-cyan text-center space-y-2">
+            <div class="grid grid-cols-2 gap-3">
+              <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                <div class="text-[11px] text-slate-400 font-mono">অতিক্রান্ত সময়</div>
+                <div id="river-time" class="text-2xl font-bold font-mono text-white">0.00 h</div>
+              </div>
+              <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+                <div class="text-[11px] text-slate-400 font-mono">ড্রিফট (ভাটিতে সরণ)</div>
+                <div id="river-drift" class="text-2xl font-bold font-mono text-amber-300">0.00 km</div>
+              </div>
+            </div>
+            <div id="river-verdict" class="text-sm font-bold text-emerald-300"></div>
+          </div>
+          <div class="glass-panel p-5 rounded-2xl border border-brand-border font-mono text-xs space-y-2">
+            <div id="river-math1" class="text-cyan-200"></div>
+            <div id="river-math2" class="text-purple-200"></div>
+            <div id="river-math3" class="text-emerald-300 font-bold pt-1 border-t border-slate-800"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: FORMULAS -->
+    <section id="sec-formulas" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-amber">
+        <span class="text-xs font-mono uppercase tracking-widest text-brand-amber">সূত্র কার্ড</span>
+        <h2 class="text-2xl font-bold text-white mt-1">দুই কেসের সূত্র এক নজরে</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="glass-panel p-5 rounded-2xl border-t-2 border-emerald-500 space-y-2">
+          <h3 class="font-bold text-emerald-300">কেস ০১: সোজা / ন্যূনতম দূরত্ব</h3>
+          <div class="bg-slate-900 p-3 rounded-xl font-mono text-xs text-slate-200 space-y-1">
+            <div>$\cos\alpha = -u/v$ (উজানে কাত)</div>
+            <div>$w = \sqrt{v^2-u^2}$</div>
+            <div>$t = d/\sqrt{v^2-u^2}$</div>
+          </div>
+          <p class="text-xs text-slate-400">শর্ত: $v &gt; u$। ড্রিফট শূন্য।</p>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl border-t-2 border-cyan-500 space-y-2">
+          <h3 class="font-bold text-cyan-300">কেস ০২: ন্যূনতম সময়</h3>
+          <div class="bg-slate-900 p-3 rounded-xl font-mono text-xs text-slate-200 space-y-1">
+            <div>$\alpha = 90^\circ$ (সোজা নৌকা)</div>
+            <div>$t_{min} = d/v$</div>
+            <div>ড্রিফট $= u \cdot t_{min}$</div>
+          </div>
+          <p class="text-xs text-slate-400">ভাটিতে ভেসে নামবে — দূরত্ব বেশি, সময় কম।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PRACTICE -->
+    <section id="sec-practice" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-green">
+        <span class="text-xs font-mono uppercase tracking-widest text-brand-green">Part 04 • ৩২–৪০ মিনিট</span>
+        <h2 class="text-2xl font-bold text-white mt-1">সৃজনশীল প্র্যাকটিস</h2>
+        <p class="text-slate-300 mt-2">আগে নিজে চেষ্টা করো, তারপর সমাধান খোলো।</p>
+      </div>
+      <div class="space-y-4">
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border">
+          <div class="text-xs font-mono text-cyan-300 font-bold mb-1">উদাহরণ ০১ • সোজা পারের সময়</div>
+          <h3 class="font-bold text-white">$d = 1\text{ km}$, $u = 3$, $v = 5$ (km/h) — সোজাসুজি পার হতে সময় কত?</h3>
+          <button onclick="toggleSol('sol1')" class="mt-2 text-xs text-cyan-300 font-mono hover:text-cyan-200">সমাধান দেখো ▾</button>
+          <div id="sol1" class="hidden mt-3 font-mono text-[13px] space-y-1.5 border-t border-slate-800 pt-3">
+            <div class="text-slate-300">$w = \sqrt{25-9} = 4\text{ km/h}$; $t = 1/4\text{ h}$</div>
+            <div class="text-emerald-300 font-bold">✅ $15$ মিনিট</div>
+          </div>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border">
+          <div class="text-xs font-mono text-purple-300 font-bold mb-1">উদাহরণ ০২ • দ্রুত পার + ড্রিফট</div>
+          <h3 class="font-bold text-white">একই নদী দ্রুততম সময়ে পার হলে সময় ও ড্রিফট কত?</h3>
+          <button onclick="toggleSol('sol2')" class="mt-2 text-xs text-cyan-300 font-mono hover:text-cyan-200">সমাধান দেখো ▾</button>
+          <div id="sol2" class="hidden mt-3 font-mono text-[13px] space-y-1.5 border-t border-slate-800 pt-3">
+            <div class="text-slate-300">$t_{min} = 1/5\text{ h} = 12$ মিনিট; ড্রিফট $= 3 \times 0.2 = 0.6\text{ km}$</div>
+            <div class="text-emerald-300 font-bold">✅ $12$ মিনিট, $0.6\text{ km}$ ভাটিতে</div>
+          </div>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl border border-brand-border">
+          <div class="text-xs font-mono text-amber-300 font-bold mb-1">উদাহরণ ০৩ • কোণ নির্ণয়</div>
+          <h3 class="font-bold text-white">সোজা পার হতে নৌকা স্রোতের সাথে কত কোণে চালাতে হবে?</h3>
+          <button onclick="toggleSol('sol3')" class="mt-2 text-xs text-cyan-300 font-mono hover:text-cyan-200">সমাধান দেখো ▾</button>
+          <div id="sol3" class="hidden mt-3 font-mono text-[13px] space-y-1.5 border-t border-slate-800 pt-3">
+            <div class="text-slate-300">$\cos\alpha = -3/5 \Rightarrow \alpha \approx 126.87^\circ$ (উজানে $53.13^\circ$ কাত)</div>
+            <div class="text-emerald-300 font-bold">✅ $\approx 127^\circ$</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: QUIZ -->
+    <section id="sec-quiz" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-pink">
+        <div class="flex flex-col md:flex-row justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-pink">Part 05</span>
+            <h2 class="text-2xl font-bold text-white mt-1">ক্লাসরুম কুইজ 🏆</h2>
+            <p class="text-slate-300 mt-2">৬টি প্রশ্ন • ব্যাখ্যাসহ।</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-pink-950/40 border border-pink-500/30 p-3 rounded-xl text-center min-w-[120px]">
+              <div class="text-xs text-pink-300">অগ্রগতি</div>
+              <div id="quiz-progress-text" class="font-bold text-white font-mono">প্রশ্ন ১/৬</div>
+            </div>
+            <div class="bg-emerald-950/40 border border-emerald-500/30 p-3 rounded-xl text-center min-w-[120px]">
+              <div class="text-xs text-emerald-300">সঠিক</div>
+              <div id="quiz-correct-count" class="font-bold text-emerald-400 font-mono">০ টি</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="quiz-start-screen" class="max-w-3xl mx-auto glass-panel p-8 rounded-3xl text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-brand-pink via-purple-600 to-cyan-400 flex items-center justify-center text-white text-2xl"><i class="fa-solid fa-ship"></i></div>
+        <h3 class="text-xl font-bold text-white">Lecture 07 — নদী-নৌকা কুইজ</h3>
+        <p class="text-slate-400 text-sm">পারাপারের ৬টি বাছাই প্রশ্ন।</p>
+        <button onclick="startQuiz()" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-brand-pink via-purple-600 to-brand-cyan text-white font-bold shadow-xl hover:scale-105 transition"><i class="fa-solid fa-play mr-2"></i> কুইজ শুরু করো 🚀</button>
+      </div>
+      <div id="quiz-active-container" class="hidden space-y-5">
+        <div class="glass-panel p-4 rounded-2xl">
+          <div class="text-xs text-slate-400 mb-2 font-mono">প্রশ্ন প্যালেট:</div>
+          <div id="quiz-palette" class="grid grid-cols-6 gap-1.5 font-mono text-xs"></div>
+        </div>
+        <div class="max-w-3xl mx-auto glass-panel p-6 rounded-3xl space-y-4">
+          <div id="quiz-card">
+            <div class="flex flex-wrap justify-between gap-2 border-b border-slate-800 pb-3">
+              <span id="q-topic-badge" class="text-xs font-mono text-slate-400"></span>
+              <span id="q-number" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-cyan-300 font-bold border border-slate-700"></span>
+            </div>
+            <h3 id="q-question" class="text-lg font-bold text-white mt-3 leading-relaxed"></h3>
+            <div id="q-options" class="grid grid-cols-1 gap-2.5 mt-4 font-mono text-sm"></div>
+            <div id="q-explanation" class="hidden mt-4 p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-sm"></div>
+            <div class="flex justify-between items-center mt-4 pt-4 border-t border-slate-800">
+              <span id="q-feedback" class="text-xs text-slate-400"></span>
+              <div class="flex gap-2">
+                <button onclick="prevQ()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">← আগের</button>
+                <button onclick="nextQ()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-xs font-bold text-white">পরের →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: QUESTION BANK -->
+    <section id="sec-bank" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-cyan">
+        <div class="flex flex-col md:flex-row justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-cyan">Board + Admission Question Bank</span>
+            <h2 class="text-2xl font-bold text-white mt-1">প্রশ্নব্যাংক 📚</h2>
+            <p class="text-slate-300 mt-2">নদী-নৌকা অধ্যায়ের বোর্ড ও ভর্তি প্রশ্ন। MCQ-তে প্রতি প্রশ্নে <b>৩৭ সেকেন্ড</b> টাইমার।</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-sky-950/40 border border-sky-500/30 p-3 rounded-xl text-center min-w-[120px]">
+              <div class="text-xs text-sky-300">ব্যাংক স্কোর</div>
+              <div id="bank-score-text" class="font-bold text-white font-mono">০</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-col sm:flex-row gap-2">
+          <div class="flex gap-2 flex-wrap">
+            <button onclick="switchBankSub('onu')" id="bank-sub-onu" class="bank-sub active px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-200 transition">অনুধাবনমূলক</button>
+            <button onclick="switchBankSub('board')" id="bank-sub-board" class="bank-sub px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition">বোর্ড MCQ</button>
+            <button onclick="switchBankSub('adm')" id="bank-sub-adm" class="bank-sub px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition">ভর্তি MCQ</button>
+          </div>
+          <div class="relative flex-1 min-w-[200px]">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+            <input id="bank-search" oninput="filterBank()" placeholder="ব্যাংকে খুঁজো…" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+          </div>
+        </div>
+      </div>
+
+      <div id="bank-panel-onu" class="space-y-3"></div>
+
+      <div id="bank-panel-board" class="hidden space-y-5">
+        <div class="glass-panel p-4 rounded-2xl">
+          <div class="text-xs text-slate-400 mb-2 font-mono flex items-center justify-between">
+            <span><i class="fa-solid fa-list-ol mr-1 text-cyan-400"></i> প্রশ্ন প্যালেট (বোর্ড MCQ):</span>
+            <span id="bank-board-progress" class="text-cyan-300 font-bold"></span>
+          </div>
+          <div id="bank-board-palette" class="grid grid-cols-8 gap-1.5 font-mono text-xs"></div>
+        </div>
+        <div class="max-w-3xl mx-auto glass-panel p-6 rounded-3xl space-y-4">
+          <div class="flex flex-wrap justify-between gap-2 border-b border-slate-800 pb-3">
+            <span id="bank-board-topic" class="text-xs font-mono text-slate-400"></span>
+            <div class="flex items-center gap-2">
+              <span id="bank-board-timer" class="text-xs font-mono px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 font-bold">৩৭ সে.</span>
+              <span id="bank-board-num" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-cyan-300 font-bold border border-slate-700"></span>
+            </div>
+          </div>
+          <div class="w-full bg-slate-800/80 h-1.5 rounded-full overflow-hidden"><div id="bank-board-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-1000 ease-linear" style="width:100%"></div></div>
+          <h3 id="bank-board-q" class="text-lg font-bold text-white leading-relaxed"></h3>
+          <div id="bank-board-fig"></div>
+          <div id="bank-board-opts" class="grid grid-cols-1 gap-2.5 font-mono text-sm"></div>
+          <div id="bank-board-exp" class="hidden p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-sm"></div>
+          <div class="flex justify-between items-center pt-4 border-t border-slate-800">
+            <span id="bank-board-fb" class="text-xs text-slate-400"></span>
+            <div class="flex gap-2">
+              <button onclick="bankBoard.prev()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">← আগের</button>
+              <button onclick="bankBoard.next()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-xs font-bold text-white">পরের →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bank-panel-adm" class="hidden space-y-5">
+        <div class="glass-panel p-4 rounded-2xl">
+          <div class="text-xs text-slate-400 mb-2 font-mono flex items-center justify-between">
+            <span><i class="fa-solid fa-list-ol mr-1 text-purple-400"></i> প্রশ্ন প্যালেট (ভর্তি MCQ):</span>
+            <span id="bank-adm-progress" class="text-purple-300 font-bold"></span>
+          </div>
+          <div id="bank-adm-palette" class="grid grid-cols-8 gap-1.5 font-mono text-xs"></div>
+        </div>
+        <div class="max-w-3xl mx-auto glass-panel p-6 rounded-3xl space-y-4">
+          <div class="flex flex-wrap justify-between gap-2 border-b border-slate-800 pb-3">
+            <span id="bank-adm-topic" class="text-xs font-mono text-slate-400"></span>
+            <div class="flex items-center gap-2">
+              <span id="bank-adm-timer" class="text-xs font-mono px-3 py-1 rounded-full bg-purple-950/60 border border-purple-500/40 text-purple-300 font-bold">৩৭ সে.</span>
+              <span id="bank-adm-num" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-purple-300 font-bold border border-slate-700"></span>
+            </div>
+          </div>
+          <div class="w-full bg-slate-800/80 h-1.5 rounded-full overflow-hidden"><div id="bank-adm-bar" class="h-full bg-gradient-to-r from-purple-400 to-pink-400 transition-all duration-1000 ease-linear" style="width:100%"></div></div>
+          <h3 id="bank-adm-q" class="text-lg font-bold text-white leading-relaxed"></h3>
+          <div id="bank-adm-fig"></div>
+          <div id="bank-adm-opts" class="grid grid-cols-1 gap-2.5 font-mono text-sm"></div>
+          <div id="bank-adm-exp" class="hidden p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-sm"></div>
+          <div class="flex justify-between items-center pt-4 border-t border-slate-800">
+            <span id="bank-adm-fb" class="text-xs text-slate-400"></span>
+            <div class="flex gap-2">
+              <button onclick="bankAdm.prev()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">← আগের</button>
+              <button onclick="bankAdm.next()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-brand-purple to-brand-pink text-xs font-bold text-white">পরের →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 7: HOMEWORK -->
+    <section id="sec-homework" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-amber-500">
+        <h2 class="text-2xl font-bold text-white">সারসংক্ষেপ, চিটশিট ও বাড়ির কাজ 📜</h2>
+        <p class="text-slate-300 mt-2">পরীক্ষার আগের রাতে এক নজরে রিভিশন + বাড়ির কাজ।</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="glass-panel p-5 rounded-2xl space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">১</div>
+          <h3 class="font-bold text-white">সোজা পার</h3>
+          <div class="bg-slate-900 p-3 rounded-xl font-mono text-xs text-emerald-300 font-bold math-render">$\cos\alpha = -u/v, \; t = d/\sqrt{v^2-u^2}$</div>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold">২</div>
+          <h3 class="font-bold text-white">দ্রুত পার</h3>
+          <div class="bg-slate-900 p-3 rounded-xl font-mono text-xs text-cyan-300 font-bold math-render">$t_{min} = d/v, \; \text{ড্রিফট} = u \cdot t_{min}$</div>
+        </div>
+      </div>
+      <div class="glass-panel p-6 rounded-2xl border border-brand-border space-y-4">
+        <h3 class="font-bold text-white text-lg"><i class="fa-solid fa-house-chimney text-amber-400 mr-2"></i>বাড়ির কাজ (Homework)</h3>
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 text-sm">
+          <p class="text-slate-300 text-[13px]">$1\text{ km}$ প্রস্থের নদীতে স্রোত $3\text{ km/h}$, নৌকা $5\text{ km/h}$ — সর্বনিম্ন সময়ে ও সোজাসুজি পার হতে সময়ের পার্থক্য কত?</p>
+          <button onclick="toggleHw('hw1')" class="mt-2 text-xs text-cyan-300 hover:text-cyan-200 font-mono">সমাধান দেখো ▾</button>
+          <div id="hw1" class="hidden mt-2 font-mono text-xs space-y-1 border-t border-slate-800 pt-2">
+            <div class="text-slate-300">দ্রুত: $1/5\text{ h} = 12$ মিনিট; সোজা: $1/4\text{ h} = 15$ মিনিট</div>
+            <div class="text-emerald-300 font-bold">পার্থক্য: $3$ মিনিট ✅</div>
+          </div>
+        </div>
+        <div class="text-xs text-slate-500 font-mono text-center pt-1">পরবর্তী ক্লাস: লেকচার ০৮ — স্কেলার (ডট) গুণন →</div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto border-t border-brand-border/60 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div>Lecture 07 • নদী ও নৌকা • HSC Physics</div>
+      <div class="font-mono">HTML5 • TailwindCSS • KaTeX • Interactive Canvas</div>
+    </div>
+  </footer>
+
+<script>
+/* ============ KATEX ============ */
+function renderAllKaTeX(){
+  if(window.renderMathInElement){
+    renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});
+  }
+}
+function setMath(id,latex){
+  const el=document.getElementById(id); if(!el) return;
+  let clean=latex.trim();
+  if(clean.startsWith('$')&&clean.endsWith('$')) clean=clean.slice(1,-1).trim();
+  if(window.katex){ try{ katex.render(clean,el,{throwOnError:false}); return; }catch(e){} }
+  el.innerText=clean;
+}
+
+/* ============ AUDIO ============ */
+let audioEnabled=true, audioCtx=null;
+function initAudio(){ if(!audioCtx){ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } }
+function playTone(freq,type='sine',dur=0.15){
+  if(!audioEnabled) return;
+  try{ initAudio(); const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,audioCtx.currentTime);
+    g.gain.setValueAtTime(0.08,audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function toggleSound(){
+  audioEnabled=!audioEnabled;
+  const ic=document.getElementById('soundIcon'); if(ic) ic.className=audioEnabled?'fa-solid fa-volume-high':'fa-solid fa-volume-xmark';
+  const st=document.getElementById('soundText'); if(st) st.innerText=audioEnabled?'সাউন্ড: অন':'সাউন্ড: অফ';
+  if(audioEnabled) playTone(587.33);
+}
+
+/* ============ TABS ============ */
+function switchTab(id){
+  playTone(440,'sine',0.08);
+  const sec=document.getElementById('sec-'+id); if(!sec) return;
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(el=>{el.classList.remove('active');el.classList.add('bg-slate-800/60','text-slate-300');});
+  sec.classList.remove('hidden');
+  const b=document.getElementById('tab-'+id);
+  if(b){b.classList.add('active');b.classList.remove('bg-slate-800/60','text-slate-300');}
+  renderAllKaTeX();
+  if(id==='riverlab') initRiverCanvas();
+  if(id==='bank') initBank();
+  if(id!=='bank') stopBankTimers();
+  if(id!=='riverlab') stopCrossing();
+}
+function drawArrow(ctx,fx,fy,tx,ty,color,w=2.5){
+  const h=17, ang=Math.atan2(ty-fy,tx-fx);
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=Math.max(w,3.5); ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(tx,ty); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx,ty);
+  ctx.lineTo(tx-h*Math.cos(ang-Math.PI/5),ty-h*Math.sin(ang-Math.PI/5));
+  ctx.lineTo(tx-h*Math.cos(ang+Math.PI/5),ty-h*Math.sin(ang+Math.PI/5));
+  ctx.closePath(); ctx.fill();
+}
+function banglaNum(n){ const d=['০','১','২','৩','৪','৫','৬','৭','৮','৯']; return n.toString().split('').map(c=>d[c]||c).join(''); }
+
+/* ============ TAB2: RIVER LAB (animated crossing) ============ */
+let riverCanvas,riverCtx,riverDPR=1,riverMode='straight';
+let riverD=1, riverU=3, riverV=5;
+let crossAnim=null, crossT=0, crossDur=0, crossPath=null;
+function setRiverMode(m){
+  riverMode=m; playTone(m==='straight'?620:440,'sine',0.1);
+  const s=document.getElementById('mode-straight'), f=document.getElementById('mode-fast');
+  const rt=document.getElementById('river-title');
+  if(!s||!f) return;
+  if(m==='straight'){ s.className='mode-btn active px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 transition';
+    f.className='mode-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition';
+    if(rt) rt.innerText='কেস ০১: সোজা পারাপার'; }
+  else { f.className='mode-btn active px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 transition';
+    s.className='mode-btn px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition';
+    if(rt) rt.innerText='কেস ০২: ন্যূনতম সময়ে পারাপার'; }
+  stopCrossing(); updateRiver();
+}
+function updateRiver(){
+  const sd=document.getElementById('slider-river-d'), su=document.getElementById('slider-river-u'), sv=document.getElementById('slider-river-v');
+  if(sd) riverD=parseFloat(sd.value)||riverD;
+  if(su) riverU=parseFloat(su.value)||0;
+  if(sv) riverV=parseFloat(sv.value)||riverV;
+  const dv=document.getElementById('river-d-val'), uv=document.getElementById('river-u-val'), vv=document.getElementById('river-v-val');
+  if(dv) dv.innerText=riverD;
+  if(uv) uv.innerText=riverU;
+  if(vv) vv.innerText=riverV;
+  stopCrossing(); drawRiverStatic(); updateRiverMath();
+}
+function resetRiver(){ stopCrossing(); drawRiverStatic(); updateRiverMath(); playTone(440); }
+function stopCrossing(){ if(crossAnim){ cancelAnimationFrame(crossAnim); crossAnim=null; } }
+function riverCase(){
+  if(riverMode==='straight'){
+    if(riverV<=riverU) return {ok:false,msg:'v > u না হলে সোজা পার অসম্ভব!'};
+    const w=Math.sqrt(riverV*riverV-riverU*riverU);
+    const t=riverD/w;
+    const alpha=Math.acos(-riverU/riverV)*180/Math.PI;
+    return {ok:true,w,t,alpha,drift:0};
+  }
+  const t=riverD/riverV;
+  return {ok:true,w:Math.hypot(riverU,riverV),t,alpha:90,drift:riverU*t};
+}
+function updateRiverMath(){
+  const c=riverCase(), vd=document.getElementById('river-verdict');
+  const timeEl=document.getElementById('river-time'), driftEl=document.getElementById('river-drift');
+  if(!c.ok){
+    if(vd){ vd.className='text-sm font-bold text-rose-300'; vd.innerText='✗ '+c.msg; }
+    setMath('river-math1',''); setMath('river-math2',''); setMath('river-math3','');
+    if(timeEl) timeEl.innerText='—';
+    if(driftEl) driftEl.innerText='—';
+    return;
+  }
+  if(riverMode==='straight'){
+    if(vd){ vd.className='text-sm font-bold text-emerald-300'; vd.innerText='✓ সোজা ওপারে — ড্রিফট শূন্য'; }
+    setMath('river-math1','\\cos\\alpha = -u/v = '+(-riverU/riverV).toFixed(3)+' \\Rightarrow \\alpha = '+c.alpha.toFixed(1)+'^\\circ');
+    setMath('river-math2','w = \\sqrt{v^2-u^2} = '+c.w.toFixed(2)+'\\text{ km/h}');
+    setMath('river-math3','t = d/w = '+riverD+'/'+c.w.toFixed(2)+' = '+c.t.toFixed(3)+'\\text{ h } ('+(c.t*60).toFixed(1)+'\\text{ মিনিট)}');
+  } else {
+    if(vd){ vd.className='text-sm font-bold text-cyan-300'; vd.innerText='✓ দ্রুততম — তবে ভাটিতে ভাসবে'; }
+    setMath('river-math1','\\alpha = 90^\\circ \\text{ (নৌকা সোজা)}');
+    setMath('river-math2','t_{min} = d/v = '+c.t.toFixed(3)+'\\text{ h } ('+(c.t*60).toFixed(1)+'\\text{ মিনিট)}');
+    setMath('river-math3','\\text{ড্রিফট} = u \\cdot t = '+c.drift.toFixed(3)+'\\text{ km}');
+  }
+  renderAllKaTeX();
+}
+function initRiverCanvas(){
+  stopCrossing();
+  riverCanvas=document.getElementById('riverCanvas'); if(!riverCanvas) return;
+  riverDPR=window.devicePixelRatio||1;
+  const r=riverCanvas.getBoundingClientRect();
+  const cssW=(r&&r.width>0)?r.width:(riverCanvas.clientWidth||700);
+  const cssH=(r&&r.height>0)?r.height:400;
+  riverCanvas.width=Math.max(1,Math.round(cssW*riverDPR));
+  riverCanvas.height=Math.max(1,Math.round(cssH*riverDPR));
+  riverCtx=riverCanvas.getContext('2d'); if(!riverCtx) return;
+  riverCtx.setTransform(riverDPR,0,0,riverDPR,0,0);
+  drawRiverStatic(); updateRiverMath();
+}
+function riverGeom(){
+  const W=riverCanvas.width/riverDPR, H=riverCanvas.height/riverDPR;
+  return {W,H,bankT:50,bankB:H-50};
+}
+function drawRiverStatic(prog){
+  if(!riverCtx) return;
+  const g=riverGeom(), W=g.W, H=g.H;
+  riverCtx.clearRect(0,0,W,H);
+  // water
+  riverCtx.fillStyle='rgba(6,182,212,.07)';
+  riverCtx.fillRect(0,g.bankT,W,g.bankB-g.bankT);
+  // banks
+  riverCtx.fillStyle='#14532d';
+  riverCtx.fillRect(0,0,W,g.bankT); riverCtx.fillRect(0,g.bankB,W,H-g.bankB);
+  riverCtx.fillStyle='#86efac'; riverCtx.font='bold 12px Hind Siliguri';
+  riverCtx.fillText('এপার (শুরু)',14,30); riverCtx.fillText('ওপার (গন্তব্য)',W-110,30);
+  // current arrow
+  riverCtx.fillStyle='rgba(6,182,212,.7)'; riverCtx.font='bold 11px Fira Code';
+  for(let x=30;x<W;x+=120){
+    drawArrow(riverCtx,x,(g.bankT+g.bankB)/2,x+44,(g.bankT+g.bankB)/2,'rgba(6,182,212,.5)',2);
+  }
+  riverCtx.fillStyle='#67e8f9'; riverCtx.fillText('স্রোত u →',W-90,(g.bankT+g.bankB)/2-10);
+  const c=riverCase();
+  const sx=90, sy=g.bankB;
+  const pxPerKm=(g.bankB-g.bankT)/riverD;
+  if(!c.ok){
+    riverCtx.fillStyle='#fb7185'; riverCtx.font='bold 13px Hind Siliguri';
+    riverCtx.fillText('✗ '+c.msg,120,(g.bankT+g.bankB)/2);
+    return;
+  }
+  // path: straight = vertical; fast = drifted diagonal
+  const ex=c.drift>0?sx+c.drift*pxPerKm:sx, ey=g.bankT;
+  if(prog===undefined){
+    // static preview: dashed path + heading
+    riverCtx.setLineDash([7,6]);
+    riverCtx.strokeStyle='#10b981'; riverCtx.lineWidth=2.5;
+    riverCtx.beginPath(); riverCtx.moveTo(sx,sy); riverCtx.lineTo(ex,ey); riverCtx.stroke();
+    riverCtx.setLineDash([]);
+    // heading arrow = boat velocity v at angle α upstream from downstream direction
+    const vdx=riverMode==='straight'?-(riverU/riverV):0;
+    const vlen=70, vvx=vdx*vlen, vvy=-Math.sqrt(Math.max(0.05,1-vdx*vdx))*vlen;
+    drawArrow(riverCtx,sx,sy,sx+vvx,sy+vvy,'#a855f7',3.5);
+    riverCtx.fillStyle='#c4b5fd'; riverCtx.font='bold 12px Fira Code';
+    riverCtx.fillText('v',sx+vvx+(riverMode==='straight'?-24:8),sy+vvy+4);
+    riverCtx.fillStyle='#34d399'; riverCtx.font='bold 12px Fira Code';
+    riverCtx.fillText('w (লব্ধি পথ)',(sx+ex)/2+10,(sy+ey)/2);
+  } else {
+    // animated boat
+    const bx=sx+(ex-sx)*prog, by=sy+(ey-sy)*prog;
+    riverCtx.setLineDash([5,5]);
+    riverCtx.strokeStyle='rgba(16,185,129,.5)'; riverCtx.lineWidth=2;
+    riverCtx.beginPath(); riverCtx.moveTo(sx,sy); riverCtx.lineTo(ex,ey); riverCtx.stroke();
+    riverCtx.setLineDash([]);
+    // boat triangle
+    riverCtx.fillStyle='#f59e0b';
+    riverCtx.beginPath();
+    const ang=Math.atan2(ey-sy,ex-sx);
+    riverCtx.moveTo(bx+14*Math.cos(ang),by+14*Math.sin(ang));
+    riverCtx.lineTo(bx+9*Math.cos(ang+2.5),by+9*Math.sin(ang+2.5));
+    riverCtx.lineTo(bx+9*Math.cos(ang-2.5),by+9*Math.sin(ang-2.5));
+    riverCtx.closePath(); riverCtx.fill();
+    riverCtx.strokeStyle='#fff'; riverCtx.lineWidth=1.5; riverCtx.stroke();
+    const tShow=c.t*prog, dShow=(c.drift||0)*prog;
+    const timeEl=document.getElementById('river-time'), driftEl=document.getElementById('river-drift');
+    if(timeEl) timeEl.innerText=tShow.toFixed(3)+' h';
+    if(driftEl) driftEl.innerText=dShow.toFixed(3)+' km';
+    if(prog>=1){
+      if(timeEl) timeEl.innerText=c.t.toFixed(3)+' h ('+(c.t*60).toFixed(1)+' মি.)';
+      playTone(660,'sine',0.25);
+      if(window.confetti) confetti({particleCount:50,spread:60,origin:{y:.6}});
+    }
+  }
+}
+function startCrossing(){
+  const c=riverCase();
+  if(!c.ok){ playTone(200,'sawtooth',0.3); updateRiverMath(); drawRiverStatic(); return; }
+  stopCrossing(); playTone(520,'sine',0.15);
+  const durMs=Math.max(1500,Math.min(6000,c.t*4000));
+  const t0=performance.now();
+  const step=(now)=>{
+    const p=Math.min(1,(now-t0)/durMs);
+    drawRiverStatic(p);
+    if(p<1) crossAnim=requestAnimationFrame(step);
+    else crossAnim=null;
+  };
+  crossAnim=requestAnimationFrame(step);
+}
+
+/* ============ PRACTICE / HOMEWORK ============ */
+function toggleSol(id){ const s=document.getElementById(id); if(s) s.classList.toggle('hidden'); playTone(500,'sine',0.08); renderAllKaTeX(); }
+function toggleHw(id){ const h=document.getElementById(id); if(h) h.classList.toggle('hidden'); playTone(500,'sine',0.08); renderAllKaTeX(); }
+
+/* ============ TAB5: QUIZ (untimed) ============ */
+const quizData=[
+ {topic:'সোজা শর্ত',q:'সোজাসুজি ওপারে পৌঁছাতে নৌকার কোণের শর্ত কী?',o:['$\\cos\\alpha = u/v$','$\\cos\\alpha = -u/v$','$\\alpha = 90^\\circ$','$\\sin\\alpha = u/v$'],a:1,e:'উজানে কাত: $v\\cos\\alpha + u = 0 \\Rightarrow \\cos\\alpha = -u/v$।'},
+ {topic:'দ্রুত শর্ত',q:'ন্যূনতম সময়ে পার হতে নৌকা কীভাবে চালাবে?',o:['উজানে তির্যক','স্রোতের সাথে $90^\\circ$ (সোজা নৌকা)','ভাটিতে তির্যক','যেকোনোভাবে'],a:1,e:'$t = d/(v\\sin\\alpha)$ সর্বনিম্ন যখন $\\sin\\alpha = 1$, অর্থাৎ $\\alpha = 90^\\circ$।'},
+ {topic:'দ্রুত সময়',q:'$d = 1$ km, $v = 5$ km/h হলে $t_{min}$ কত?',o:['15 মিনিট','12 মিনিট','20 মিনিট','10 মিনিট'],a:1,e:'$1/5$ h $= 12$ মিনিট।'},
+ {topic:'ড্রিফট',q:'দ্রুত পারে ড্রিফট (ভাটিতে সরণ) কত?',o:['$0$','$u \\cdot t_{min}$','$v \\cdot t_{min}$','$d$'],a:1,e:'পার হওয়ার সময় স্রোত ভাসিয়ে নেয়: $u \\times t$।'},
+ {topic:'অসম্ভব কেস',q:'$u = 6$, $v = 4$ হলে সোজা পার সম্ভব?',o:['হ্যাঁ','না — $v > u$ শর্ত ভঙ্গ','শুধু দ্রুত পার','শুধু ভাটিতে'],a:1,e:'$\\cos\\alpha = -6/4 < -1$ অসম্ভব; সোজা পার হবে না।'},
+ {topic:'সোজা বেগ',q:'সোজা পারে লব্ধি বেগ $w$ কত?',o:['$v + u$','$\\sqrt{v^2-u^2}$','$\\sqrt{v^2+u^2}$','$v - u$ সর্বদা'],a:1,e:'লম্ব ত্রিভুজে $w = \\sqrt{v^2-u^2}$।'}
+];
+let qIndex=0, qScore=0, qStarted=false, qAnswers=new Array(quizData.length).fill(null);
+function startQuiz(){
+  qStarted=true;
+  document.getElementById('quiz-start-screen').classList.add('hidden');
+  document.getElementById('quiz-active-container').classList.remove('hidden');
+  qIndex=0; initPalette(); loadQ(); playTone(520,'sine',0.15);
+}
+function initPalette(){
+  const p=document.getElementById('quiz-palette'); p.innerHTML='';
+  quizData.forEach((_,i)=>{
+    const b=document.createElement('button');
+    b.id='qpal-'+i; b.className='q-palette-btn p-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 font-bold'+(i===qIndex?' active':'');
+    b.innerText=i+1; b.onclick=()=>{qIndex=i; loadQ();};
+    p.appendChild(b);
+  });
+}
+function loadQ(){
+  if(!document.getElementById('q-question')||!document.getElementById('q-options')) return;
+  const q=quizData[qIndex]; if(!q) return;
+  document.getElementById('q-topic-badge').innerText='টপিক: '+q.topic;
+  document.getElementById('q-number').innerText='প্রশ্ন '+banglaNum(qIndex+1)+'/'+banglaNum(quizData.length);
+  document.getElementById('quiz-progress-text').innerText='প্রশ্ন '+banglaNum(qIndex+1)+'/'+banglaNum(quizData.length);
+  document.getElementById('q-question').innerHTML=q.q;
+  quizData.forEach((_,i)=>{const b=document.getElementById('qpal-'+i); if(b){b.classList.remove('active'); if(i===qIndex)b.classList.add('active');}});
+  const box=document.getElementById('q-options'); box.innerHTML='';
+  const done=qAnswers[qIndex]!==null;
+  q.o.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    let cls='w-full p-3.5 rounded-xl border transition text-left flex items-center justify-between ';
+    if(!done){ cls+='bg-slate-900 border-slate-800 hover:border-pink-500/50 text-slate-200 cursor-pointer'; b.onclick=()=>answerQ(i); }
+    else if(i===q.a) cls+='bg-emerald-950/80 border-emerald-500 text-emerald-300';
+    else if(i===qAnswers[qIndex]) cls+='bg-rose-950/80 border-rose-500 text-rose-300';
+    else cls+='bg-slate-900/60 border-slate-800/60 text-slate-500 opacity-60';
+    b.className=cls;
+    b.innerHTML='<span><b class="text-cyan-400 mr-2">'+String.fromCharCode(65+i)+'.</b> '+opt+'</span><i class="fa-regular '+(done&&i===q.a?'fa-circle-check text-emerald-400':'fa-circle text-slate-600')+'"></i>';
+    box.appendChild(b);
+  });
+  const ex=document.getElementById('q-explanation');
+  if(done){
+    ex.innerHTML='<b>💡 ব্যাখ্যা:</b> '+q.e; ex.classList.remove('hidden');
+    document.getElementById('q-feedback').innerHTML=qAnswers[qIndex]===q.a?'<span class="text-emerald-400 font-bold">🎉 সঠিক! (+১)</span>':'<span class="text-rose-400 font-bold">❌ ভুল — ব্যাখ্যা দেখো।</span>';
+  } else { ex.classList.add('hidden'); document.getElementById('q-feedback').innerText='সঠিক উত্তর বেছে নাও'; }
+  renderAllKaTeX();
+}
+function answerQ(i){
+  if(qAnswers[qIndex]!==null) return;
+  qAnswers[qIndex]=i;
+  const q=quizData[qIndex], pb=document.getElementById('qpal-'+qIndex);
+  if(i===q.a){ playTone(660,'sine',0.2); if(window.confetti) confetti({particleCount:60,spread:60,origin:{y:.6}}); if(pb)pb.classList.add('correct'); }
+  else { playTone(220,'sawtooth',0.3); if(pb)pb.classList.add('wrong'); }
+  qScore=qAnswers.filter((a,ix)=>a===quizData[ix].a).length;
+  document.getElementById('totalScore').innerText=banglaNum(qScore+bankScoreTotal());
+  document.getElementById('quiz-correct-count').innerText=banglaNum(qScore)+' টি';
+  loadQ();
+}
+function nextQ(){
+  if(qIndex<quizData.length-1){ qIndex++; loadQ(); }
+  else {
+    const c=qAnswers.filter((a,i)=>a===quizData[i].a).length, pct=Math.round(c/quizData.length*100);
+    document.getElementById('quiz-card').innerHTML='<div class="text-center py-8 space-y-4"><div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-pink-500 flex items-center justify-center text-3xl text-white"><i class="fa-solid fa-award"></i></div><h3 class="text-2xl font-bold text-white">কুইজ সম্পন্ন! 🎉</h3><div class="grid grid-cols-3 gap-3 max-w-md mx-auto font-mono"><div class="bg-slate-900 p-3 rounded-xl border border-brand-border"><div class="text-xs text-slate-400">স্কোর</div><div class="text-xl font-bold text-cyan-300">'+banglaNum(c)+'/'+banglaNum(quizData.length)+'</div></div><div class="bg-slate-900 p-3 rounded-xl border border-brand-border"><div class="text-xs text-slate-400">সঠিক</div><div class="text-xl font-bold text-emerald-400">'+banglaNum(c)+' টি</div></div><div class="bg-slate-900 p-3 rounded-xl border border-brand-border"><div class="text-xs text-slate-400">নির্ভুলতা</div><div class="text-xl font-bold text-amber-400">'+pct+'%</div></div></div><button onclick="location.reload()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-white font-bold"><i class="fa-solid fa-rotate-left mr-2"></i>আবার দাও</button></div>';
+    if(window.confetti) confetti({particleCount:120,spread:80,origin:{y:.6}});
+  }
+}
+function prevQ(){ if(qIndex>0){ qIndex--; loadQ(); } }
+
+/* ============ TAB6: QUESTION BANK DATA (L07) ============ */
+const bankOnuData=[
+ {t:'নদী পারাপার',b:'রা. বো. ’২৩; দি. বো. ’২৩',q:'স্রোতের সাথে আড়াআড়িভাবে নদী পাড়ি দিতে নৌকা কীভাবে চালাতে হবে— ব্যাখ্যা করো।',a:'স্রোতের প্রতিকূলে (উজানে) $\\cos\\alpha = -u/v$ কোণে চালালে লব্ধি সোজা ওপারে পৌঁছায়।'}
+];
+const bankBoardData=[
+ {t:'দ্রুত পার',b:'রা. বো. ’২৪',q:'স্রোতযুক্ত নদীতে সর্বনিম্ন সময়ে ওপারে যেতে স্রোতের সাথে কত কোণে যাত্রা শুরু করতে হবে?',o:['$45^\\circ$','$60^\\circ$','$90^\\circ$','$120^\\circ$'],a:2,e:'$t = d/(v\\sin\\alpha)$ সর্বনিম্ন যখন $\\alpha = 90^\\circ$।'},
+ {t:'প্রাস + নৌকা',b:'ম. বো. ’২৪',q:'$19.6\\text{ m}$ উঁচু ব্রিজ থেকে বস্তু ফেলায় নৌকা তখন $6\\text{ m}$ দূরে — নৌকার দ্রুতি কত?',o:['0.33 m/s','2 m/s','3 m/s','12 m/s'],a:2,e:'পতনকাল $t = \\sqrt{2h/g} = 2$ s; দ্রুতি $= 6/2 = 3$ m/s।'},
+ {t:'লব্ধি-কোণ',b:'সি. বো. ’২৩',q:'স্রোত $P = 9$, লব্ধি $R$ ও নৌকা $Q$-এর কোণ $\\beta = 30^\\circ$, আড়াআড়ি পার — $Q$ কত?',o:['$9\\, km\\, h^{-1}$','$18\\, km\\, h^{-1}$','$36\\, km\\, h^{-1}$','$27\\, km\\, h^{-1}$'],a:1,e:'সমকোণী ত্রিভুজে $\\sin30^\\circ = P/Q \\Rightarrow Q = 9/0.5 = 18$।'},
+ {t:'দ্রুত পার',b:'সি. বো. ’২৪',q:'$6\\, m\\, s^{-1}$ স্রোতে $12\\, m\\, s^{-1}$ সাঁতারু, $1.2\\text{ km}$ নদী — সর্বনিম্ন সময় কত?',o:['89.44 s','100 s','115.47 s','200 s'],a:1,e:'$t_{min} = 1200/12 = 100$ s।'},
+ {t:'সোজা পার',b:'সি. বো. ’২৪',q:'সর্বনিম্ন পথে পার হতে স্রোতের সাথে কত কোণে সাঁতার কাটতে হবে? ($u = 6, v = 12$)',o:['$60^\\circ$','$90^\\circ$','$120^\\circ$','$150^\\circ$'],a:2,e:'$\\cos\\alpha = -6/12 = -1/2 \\Rightarrow \\alpha = 120^\\circ$।'}
+];
+const bankAdmData=[
+ {t:'সোজা পার',b:'বুয়েট ’২৪-২৫',q:'$400\\text{ m}$ নদী, স্রোত $3$, নৌকা $5$ (m/s) — আড়াআড়ি পার হতে সময় কত?',o:['80 s','100 s','120 s','150 s'],a:1,e:'$w = \\sqrt{25-9} = 4$; $t = 400/4 = 100$ s।'},
+ {t:'সোজা কোণ',b:'বুয়েট ’২২-২৩',q:'$4\\, km\\, h^{-1}$ স্রোতে $5\\, km\\, h^{-1}$ নৌকা ঠিক ওপারে — কত কোণে?',o:['$120^\\circ$','$90^\\circ$','$136.37^\\circ$','$143.1301^\\circ$'],a:3,e:'$\\cos\\alpha = -4/5 \\Rightarrow \\alpha \\approx 143.13^\\circ$।'},
+ {t:'প্রস্থ নির্ণয়',b:'বুয়েট ’২২-২৩',q:'$5$ স্রোত, $10$ নৌকা, $1$ ঘণ্টায় সোজা ওপারে — নদীর প্রস্থ কত?',o:['30 km','31 km','32 km','29 km'],a:1,e:'$w = \\sqrt{100-25} = 5\\sqrt{3}$; প্রস্থ $= 5\\sqrt{3} \\times 1 \\approx 31$ km (প্রায়)।'}
+];
+
+/* ============ TAB6: QUESTION BANK ENGINE (onu/board/adm) ============ */
+const BANK_TIME=37;
+var bankBoard=null, bankAdm=null, bankSub='onu', bankInit=false;
+function bankScoreTotal(){ return (bankBoard?bankBoard.score():0)+(bankAdm?bankAdm.score():0); }
+function switchBankSub(cat){
+  bankSub=cat; playTone(500,'sine',0.06);
+  ['onu','board','adm'].forEach(c=>{
+    const p=document.getElementById('bank-panel-'+c); if(p)p.classList.toggle('hidden', c!==cat);
+    const b=document.getElementById('bank-sub-'+c); if(!b)return;
+    b.classList.toggle('active', c===cat);
+    b.classList.toggle('text-slate-200', c===cat);
+    b.classList.toggle('text-slate-400', c!==cat);
+  });
+  stopBankTimers();
+  const s=document.getElementById('bank-search'); if(s)s.value='';
+  if(cat==='onu') renderBankQA();
+  if(cat==='board'&&bankBoard) bankBoard.load();
+  if(cat==='adm'&&bankAdm) bankAdm.load();
+  renderAllKaTeX();
+}
+function stopBankTimers(){ if(bankBoard)bankBoard.stop(); if(bankAdm)bankAdm.stop(); }
+function initBank(){
+  if(!bankInit){ bankInit=true; renderBankQA();
+    bankBoard=makeBankQuiz('bank-board',bankBoardData);
+    bankAdm=makeBankQuiz('bank-adm',bankAdmData);
+  }
+  refreshBankScore();
+}
+function renderBankQA(){
+  const panel=document.getElementById('bank-panel-onu'); if(!panel) return;
+  panel.innerHTML='';
+  bankOnuData.forEach((it,x)=>{
+    const d=document.createElement('div');
+    d.className='bank-qa-card glass-panel p-4 rounded-2xl border border-brand-border';
+    d.setAttribute('data-search',(it.q+' '+it.t+' '+(it.b||'')).toLowerCase());
+    d.innerHTML='<div class="flex flex-wrap items-center gap-2 mb-1.5"><span class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">'+it.t+'</span>'
+      +'<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">'+it.b+'</span>'
+      +'<span class="text-[11px] font-mono text-slate-500 ml-auto">প্রশ্ন '+banglaNum(x+1)+'/'+banglaNum(bankOnuData.length)+'</span></div>'
+      +'<p class="text-sm font-bold text-white leading-relaxed">'+it.q+'</p>'
+      +'<button onclick="document.getElementById(\'bank-onu-ans-'+x+'\').classList.toggle(\'hidden\')" class="mt-2 text-xs text-cyan-300 font-mono hover:text-cyan-200">উত্তর দেখো ▾</button>'
+      +'<p id="bank-onu-ans-'+x+'" class="hidden mt-2 text-[13px] text-emerald-200 leading-relaxed border-t border-slate-800 pt-2">'+it.a+'</p>';
+    panel.appendChild(d);
+  });
+  renderAllKaTeX();
+}
+function filterBank(){
+  const inp=document.getElementById('bank-search'); if(!inp)return;
+  const q=inp.value.toLowerCase().trim();
+  if(bankSub==='onu'){
+    document.querySelectorAll('#bank-panel-onu .bank-qa-card').forEach(c=>{
+      c.classList.toggle('hidden', q!==''&&!(c.getAttribute('data-search')||'').includes(q)); });
+  } else {
+    const inst=bankSub==='board'?bankBoard:bankAdm; if(!inst||q==='')return;
+    const idx=inst.data.findIndex(d=>((d.q||'')+' '+(d.t||'')+' '+(d.b||'')).toLowerCase().includes(q));
+    if(idx>=0){ inst.i=idx; inst.load(); }
+  }
+}
+function makeBankQuiz(prefix,data){
+  const S={i:0,ans:new Array(data.length).fill(null),times:new Array(data.length).fill(BANK_TIME),t:null};
+  const el=id=>document.getElementById(prefix+'-'+id);
+  function score(){ return S.ans.filter((a,x)=>a===data[x].a).length; }
+  function paint(sec){
+    const tEl=el('timer'), bar=el('bar'); if(!tEl||!bar) return;
+    tEl.innerText=banglaNum(sec)+' সে.';
+    const pct=Math.max(0,sec/BANK_TIME*100);
+    bar.style.width=pct+'%';
+    bar.className='h-full transition-all duration-1000 ease-linear '+(sec<=10?'bg-gradient-to-r from-rose-600 to-red-500':sec<=20?'bg-gradient-to-r from-amber-500 to-yellow-400':'bg-gradient-to-r from-cyan-400 to-emerald-400');
+  }
+  function load(){
+    stop(); const q=data[S.i]; if(!q) return;
+    const topicEl=el('topic'), numEl=el('num'), progEl=el('progress'), qEl=el('q'), figEl=el('fig'), box=el('opts'), ex=el('exp'), fb=el('fb');
+    if(!qEl||!box) return;
+    if(topicEl) topicEl.innerText='টপিক: '+q.t+(q.b?' • '+q.b:'');
+    if(numEl) numEl.innerText='প্রশ্ন '+banglaNum(S.i+1)+'/'+banglaNum(data.length);
+    if(progEl) progEl.innerText='সঠিক '+banglaNum(score())+'/'+banglaNum(data.length);
+    qEl.innerHTML=q.q; if(figEl) figEl.innerHTML=q.fig||'';
+    data.forEach((_,x)=>{ const b=document.getElementById(prefix+'-pal-'+x);
+      if(b){ b.classList.remove('active'); if(x===S.i)b.classList.add('active'); } });
+    box.innerHTML=''; const done=S.ans[S.i]!==null;
+    q.o.forEach((opt,x)=>{
+      const b=document.createElement('button');
+      let cls='w-full p-3.5 rounded-xl border transition text-left flex items-center justify-between ';
+      if(!done){ cls+='bg-slate-900 border-slate-800 hover:border-cyan-500/50 text-slate-200 cursor-pointer'; b.onclick=()=>answer(x); }
+      else if(x===q.a) cls+='bg-emerald-950/80 border-emerald-500 text-emerald-300';
+      else if(x===S.ans[S.i]) cls+='bg-rose-950/80 border-rose-500 text-rose-300';
+      else cls+='bg-slate-900/60 border-slate-800/60 text-slate-500 opacity-60';
+      b.className=cls;
+      b.innerHTML='<span><b class="text-cyan-400 mr-2">'+String.fromCharCode(65+x)+'.</b> '+opt+'</span><i class="fa-regular '+(done&&x===q.a?'fa-circle-check text-emerald-400':'fa-circle text-slate-600')+'"></i>';
+      box.appendChild(b);
+    });
+    if(done){
+      if(ex){ ex.innerHTML='<b>💡 ব্যাখ্যা:</b> '+q.e+(S.ans[S.i]===-1?' <span class="text-rose-400 font-bold">(⏰ সময় শেষ)</span>':''); ex.classList.remove('hidden'); }
+      if(fb) fb.innerHTML=S.ans[S.i]===q.a?'<span class="text-emerald-400 font-bold">🎉 সঠিক!</span>':'<span class="text-rose-400 font-bold">❌ ভুল — ব্যাখ্যা দেখো।</span>';
+    } else { if(ex) ex.classList.add('hidden'); if(fb) fb.innerText='সঠিক উত্তর বেছে নাও (৩৭ সে.)'; start(); }
+    renderAllKaTeX();
+  }
+  function start(){
+    let s=S.times[S.i]; paint(s);
+    S.t=setInterval(()=>{ s--; S.times[S.i]=s; paint(s);
+      if(s<=5&&s>0) playTone(880,'sine',0.04);
+      if(s<=0){ stop(); timeout(); } },1000);
+  }
+  function stop(){ if(S.t){ clearInterval(S.t); S.t=null; } }
+  function timeout(){
+    if(S.ans[S.i]!==null) return; S.ans[S.i]=-1;
+    const p=document.getElementById(prefix+'-pal-'+S.i); if(p)p.classList.add('wrong');
+    playTone(180,'sawtooth',0.35); refreshBankScore(); load();
+  }
+  function answer(x){
+    if(S.ans[S.i]!==null) return; stop(); S.ans[S.i]=x;
+    const p=document.getElementById(prefix+'-pal-'+S.i);
+    if(x===data[S.i].a){ playTone(660,'sine',0.2);
+      if(window.confetti) confetti({particleCount:50,spread:60,origin:{y:.6}});
+      if(p)p.classList.add('correct');
+    } else { playTone(220,'sawtooth',0.3); if(p)p.classList.add('wrong'); }
+    refreshBankScore(); load();
+  }
+  (function(){ const pal=document.getElementById(prefix+'-palette'); if(!pal)return; pal.innerHTML='';
+    data.forEach((_,x)=>{ const b=document.createElement('button'); b.id=prefix+'-pal-'+x;
+      b.className='q-palette-btn p-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 font-bold'+(x===0?' active':'');
+      b.innerText=x+1; b.onclick=()=>{ S.i=x; load(); }; pal.appendChild(b); }); })();
+  return {load,prev(){ if(S.i>0){S.i--; load();} },next(){ if(S.i<data.length-1){S.i++; load();} },stop,score,data,
+    get i(){return S.i;}, set i(v){S.i=v;}};
+}
+function refreshBankScore(){
+  const bs=document.getElementById('bank-score-text'); if(bs) bs.innerText=banglaNum(bankScoreTotal());
+  const ts=document.getElementById('totalScore'); if(ts) ts.innerText=banglaNum(qScore+bankScoreTotal());
+}
+
+/* ============ INIT ============ */
+window.addEventListener('DOMContentLoaded',()=>{
+  renderAllKaTeX(); initRiverCanvas();
+  setMath('hero-formula','\\cos\\alpha = -u/v \\quad \\text{(সোজা পার)}');
+});
+window.addEventListener('resize',()=>{ const s=document.getElementById('sec-riverlab'); if(s&&!s.classList.contains('hidden')) initRiverCanvas(); });
+</script>
+</body>
+</html>
