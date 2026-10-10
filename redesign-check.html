@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ভেক্টরের মৌলিক ধারণা ও প্রকারভেদ | Lecture 01 Interactive Lab</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="stylesheet" href="katex/katex.min.css">
+  <script src="katex/katex.min.js"></script>
+  <script src="katex/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            bangla: ['"Hind Siliguri"', 'sans-serif'],
+            mono: ['"Fira Code"', 'monospace'],
+            sans: ['"Outfit"', '"Hind Siliguri"', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              dark: '#080c16',
+              card: '#131b2e',
+              border: '#1f2d4d',
+              cyan: '#06b6d4',
+              purple: '#8b5cf6',
+              pink: '#ec4899',
+              green: '#10b981',
+              amber: '#f59e0b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body { background-color: #080c16; color: #e2e8f0; font-family: 'Hind Siliguri', sans-serif; overflow-x: hidden; }
+    .interactive-canvas { background: radial-gradient(circle at center, #131d33 0%, #0c1220 100%); cursor: grab; touch-action: none; }
+    .interactive-canvas:active { cursor: grabbing; }
+    .tab-btn.active { background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%); color: white; font-weight: 700; box-shadow: 0 4px 20px rgba(6,182,212,.35); }
+    .glass-panel { background: rgba(19,27,46,.85); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.08); }
+    .katex { font-size: 1.08em; }
+    .katex-display { margin: .4em 0 !important; }
+    .type-card.active { border-color: #06b6d4 !important; background: rgba(6,182,212,.08) !important; }
+    .q-palette-btn.active { border-color:#06b6d4; background: rgba(6,182,212,.25); color:#38bdf8; }
+    .q-palette-btn.correct { border-color:#10b981; background: rgba(16,185,129,.2); color:#34d399; }
+    .q-palette-btn.wrong { border-color:#f43f5e; background: rgba(244,63,94,.2); color:#fb7185; }
+    ::-webkit-scrollbar { width:8px; height:8px; }
+    ::-webkit-scrollbar-track { background: #0C0D10; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #1f2d4d, #164e63); border-radius: 8px; border: 2px solid #05070e; }
+    ::-webkit-scrollbar-thumb:hover { background:#06b6d4; }
+    .sort-chip { transition: all .15s ease; }
+    .sort-chip.done-scalar { border-color:#10b981 !important; background: rgba(16,185,129,.15) !important; color:#6ee7b7 !important; }
+    .sort-chip.done-vector { border-color:#8b5cf6 !important; background: rgba(139,92,246,.15) !important; color:#c4b5fd !important; }
+    .bank-sub.active { background: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%); color: white; font-weight: 700; border-color: transparent !important; }
+  </style>
+
+  <!-- ===== LUXE REDESIGN LAYER (visual only — all functional selectors preserved) ===== -->
+  <style>
+    :root { --ease-luxe: cubic-bezier(0.32,0.72,0,1); --hair: rgba(255,255,255,.09); }
+    html { scroll-behavior: smooth; }
+    body { background-color: #0C0D10; }
+    .ambient { display: none; }
+    .ambient i { position: absolute; border-radius: 9999px; filter: blur(90px); opacity: .5; will-change: transform, opacity; animation: drift 22s var(--ease-luxe) infinite alternate; }
+    .ambient i:nth-child(1) { width: 44rem; height: 44rem; left: -12rem; top: -14rem; background: radial-gradient(circle, rgba(139,92,246,.20), transparent 65%); }
+    .ambient i:nth-child(2) { width: 38rem; height: 38rem; right: -10rem; top: 22%; background: radial-gradient(circle, rgba(6,182,212,.16), transparent 65%); animation-delay: -7s; }
+    .ambient i:nth-child(3) { width: 30rem; height: 30rem; left: 30%; bottom: -12rem; background: radial-gradient(circle, rgba(236,72,153,.12), transparent 65%); animation-delay: -14s; }
+    @keyframes drift { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(4rem,-3rem,0) scale(1.12); } }
+    .grain { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .035; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E"); }
+    main, header, footer { position: relative; z-index: 2; }
+    .interactive-canvas { background: radial-gradient(circle at 50% 38%, #16233f 0%, #0b1224 58%, #070b16 100%); transition: box-shadow .6s var(--ease-luxe); }
+    .canvas-frame { position: relative; border-radius: .9rem; padding: 1px; background: rgba(255,255,255,.1); box-shadow: 0 30px 60px -35px rgba(0,0,0,.9); }
+    .canvas-frame > .interactive-canvas { border-radius: calc(.9rem - 1px); }
+    .tab-btn { transition: all .5s var(--ease-luxe); }
+    .tab-btn.active { background-color: #C2410C; background-image: none; color: #FFF7ED; box-shadow: 0 8px 22px -10px rgba(194,65,12,.7), inset 0 1px 0 rgba(255,255,255,.22); transform: translateY(-1px); }
+    header nav { position: relative; }
+    #tab-glider { position: absolute; top: 0; left: 0; height: 0; width: 0; border-radius: .8rem; background-color: #C2410C; box-shadow: 0 10px 24px -10px rgba(194,65,12,.8), inset 0 1px 0 rgba(255,255,255,.22); transition: transform .55s var(--ease-luxe), width .55s var(--ease-luxe), height .55s var(--ease-luxe), opacity .4s; z-index: 0; pointer-events: none; opacity: 0; }
+    header nav .tab-btn { position: relative; z-index: 1; }
+    .tab-btn.active { background-color: transparent !important; background-image: none !important; color: #FFF7ED !important; box-shadow: none !important; transform: none; }
+    .tab-btn:not(.active):hover { transform: translateY(-1px); border-color: rgba(234,88,12,.5); }
+    .glass-panel { background: rgba(19,21,27,.94); border: 1px solid var(--hair); border-radius: 1rem; box-shadow: 0 30px 60px -40px rgba(0,0,0,.85); }
+    header.glass-panel { border-radius: 0 0 1rem 1rem; margin: 0 auto; max-width: 80rem; border-top: none; box-shadow: 0 24px 50px -30px rgba(0,0,0,.85); }
+    /* ---- single-accent buttons: no gradients on any CTA ---- */
+    button.bg-gradient-to-r, button.bg-gradient-to-tr, a.bg-gradient-to-r { background-image: none !important; background-color: #C2410C !important; color: #FFF7ED !important; box-shadow: 0 10px 24px -12px rgba(194,65,12,.8), inset 0 1px 0 rgba(255,255,255,.22) !important; border-radius: .8rem; }
+    button.bg-gradient-to-r:hover, button.bg-gradient-to-tr:hover, a.bg-gradient-to-r:hover { background-color: #EA580C !important; }
+    header .w-10.rounded-xl { background-image: none !important; background-color: #1A1E26 !important; color: #F5B544 !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.1) !important; }
+    #quiz-start-screen .w-16 { background-image: none !important; background-color: #C2410C !important; box-shadow: 0 14px 30px -14px rgba(194,65,12,.8) !important; }
+    .eyebrow { display: inline-flex; align-items: center; gap: .45rem; border-radius: 9999px; padding: .3rem .8rem; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; color: #D6D0C4; background: rgba(255,255,255,.04); border: 1px solid var(--hair); }
+    .hero-title { background: none; color: #F5F1E8; }
+    .type-card { transition: all .5s var(--ease-luxe); }
+    .type-card:hover { transform: translateY(-3px); }
+    .type-card.active { box-shadow: 0 14px 34px -16px rgba(6,182,212,.5), inset 0 1px 1px rgba(255,255,255,.12); }
+    .q-palette-btn { transition: all .45s var(--ease-luxe); }
+    .q-palette-btn:hover { transform: translateY(-2px); }
+    .q-palette-btn.active { box-shadow: 0 10px 24px -12px rgba(6,182,212,.6); }
+    .sort-chip { transition: all .45s var(--ease-luxe); }
+    .sort-chip:hover { transform: translateY(-2px); }
+    .bank-sub { transition: all .45s var(--ease-luxe); }
+    .bank-sub.active { box-shadow: 0 10px 26px -12px rgba(139,92,246,.6); }
+    button { transition-timing-function: var(--ease-luxe); }
+    button:active { transform: scale(.98); }
+    a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid rgba(234,88,12,.75); outline-offset: 2px; }
+    body { caret-color: #EA580C; }
+    ::selection { background: #EA580C; color: #0C0D10; }
+    input[type=range] { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 9999px; background: #26282F; outline: none; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 9999px; background: #F5F1E8; border: 3px solid #C2410C; box-shadow: 0 4px 12px rgba(0,0,0,.6); cursor: pointer; transition: transform .35s var(--ease-luxe); }
+    input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+    input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 9999px; background: #F5F1E8; border: 3px solid #C2410C; box-shadow: 0 4px 12px rgba(0,0,0,.6); cursor: pointer; }
+    input[type=range]::-moz-range-track { height: 6px; border-radius: 9999px; background: #26282F; }
+    ::-webkit-scrollbar-thumb { background: #2A2D34; border: 2px solid #0C0D10; }
+    ::-webkit-scrollbar-thumb:hover { background: #C2410C; }
+    .sort-chip:hover { transform: translateY(-2px); border-color: rgba(234,88,12,.55) !important; }
+    .reveal { opacity: 0; transform: translateY(2.5rem); filter: blur(6px); transition: opacity .9s var(--ease-luxe), transform .9s var(--ease-luxe), filter .9s var(--ease-luxe); will-change: transform, opacity; }
+    .reveal.in { opacity: 1; transform: translateY(0); filter: blur(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .ambient i { animation: none; }
+      .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+      html { scroll-behavior: auto; }
+    }
+    /* ---- entrance keyframes (replay on every re-render) ---- */
+    @keyframes rise-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pop-in { 0% { opacity: 0; transform: scale(.96); } 60% { opacity: 1; transform: scale(1.015); } 100% { opacity: 1; transform: scale(1); } }
+    @keyframes tick-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+    @keyframes bar-stripes { from { filter: brightness(1); } to { filter: brightness(1.35); } }
+    /* staggered option buttons (grids rebuild each question → replay) */
+    #q-options > button, #bank-board-opts > button, #bank-adm-opts > button { animation: rise-in .45s var(--ease-luxe) backwards; }
+    #q-options > button:nth-child(2), #bank-board-opts > button:nth-child(2), #bank-adm-opts > button:nth-child(2) { animation-delay: .06s; }
+    #q-options > button:nth-child(3), #bank-board-opts > button:nth-child(3), #bank-adm-opts > button:nth-child(3) { animation-delay: .12s; }
+    #q-options > button:nth-child(4), #bank-board-opts > button:nth-child(4), #bank-adm-opts > button:nth-child(4) { animation-delay: .18s; }
+    #type-grid > button { animation: rise-in .5s var(--ease-luxe) backwards; }
+    #type-grid > button:nth-child(2n) { animation-delay: .05s; }
+    #type-grid > button:nth-child(3n) { animation-delay: .1s; }
+    #sort-chips > button { animation: rise-in .4s var(--ease-luxe) backwards; }
+    #quiz-palette > button, #bank-board-palette > button, #bank-adm-palette > button { animation: pop-in .35s var(--ease-luxe) backwards; }
+    #totalScore.tick { display: inline-block; animation: tick-pop .45s var(--ease-luxe); }
+    /* low-time urgency pulse on timer badges */
+    #bank-board-timer.urgent, #bank-adm-timer.urgent { border-color: rgba(244,63,94,.7) !important; color: #FDA4AF !important; animation: bar-stripes .8s ease-in-out infinite alternate; }
+    /* primary CTA shine sweep (transform-only pseudo layer) */
+    #quiz-start-screen button, #quiz-active-container .bg-gradient-to-r { position: relative; overflow: hidden; }
+    #quiz-start-screen button::after, #quiz-active-container .bg-gradient-to-r::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.25), transparent); transform: skewX(-18deg); transition: left .8s var(--ease-luxe); pointer-events: none; }
+    #quiz-start-screen button:hover::after, #quiz-active-container .bg-gradient-to-r:hover::after { left: 130%; }
+    .canvas-frame:focus-within { box-shadow: 0 0 0 2px rgba(234,88,12,.5), 0 30px 60px -35px rgba(0,0,0,.9); }
+    .canvas-frame { transition: box-shadow .5s var(--ease-luxe); }
+    @media (prefers-reduced-motion: reduce) {
+      #q-options > button, #bank-board-opts > button, #bank-adm-opts > button, #type-grid > button, #sort-chips > button, #quiz-palette > button, #bank-board-palette > button, #bank-adm-palette > button { animation: none; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-cyan selection:text-black">
+  <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- HEADER -->
+  <header class="glass-panel sticky top-0 z-50 border-b border-brand-border/60">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-4">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-purple to-brand-cyan flex items-center justify-center text-white text-xl shadow-lg shadow-cyan-500/30">
+          <i class="fa-solid fa-arrow-right-long"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold text-white tracking-wide flex items-center gap-2">
+            ভেক্টরের মৌলিক ধারণা <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-500/20 text-brand-cyan border border-cyan-500/30 font-mono">Lecture 01</span>
+          </h1>
+          <p class="text-xs text-slate-400">অধ্যায় ০২: ভেক্টর • একাদশ-দ্বাদশ / HSC • ৪০ মিনিট</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 border border-slate-700 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-house"></i> সব লেকচার
+        </a>
+        <button id="soundToggle" onclick="toggleSound()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-cyan-300 border border-slate-700 flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+          <span id="soundText">সাউন্ড: অন</span>
+        </button>
+        <div class="px-3 py-1.5 rounded-lg bg-purple-950/60 border border-purple-800/50 text-xs text-purple-300 font-mono flex items-center gap-1.5">
+          <i class="fa-solid fa-trophy text-amber-400"></i>
+          <span>স্কোর: <b id="totalScore" class="text-white">০</b></span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="max-w-7xl mx-auto px-4 pb-2 pt-1 flex gap-2 overflow-x-auto text-sm font-medium">
+      <button onclick="switchTab('scalar')" id="tab-scalar" class="tab-btn active px-4 py-2 rounded-xl transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-scale-balanced"></i> ১. রাশির প্রকারভেদ
+      </button>
+      <button onclick="switchTab('represent')" id="tab-represent" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-vector-square"></i> ২. প্রকাশ পদ্ধতি
+      </button>
+      <button onclick="switchTab('types')" id="tab-types" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-shapes"></i> ৩. ১৫টি প্রকারভেদ
+      </button>
+      <button onclick="switchTab('quiz')" id="tab-quiz" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-gamepad text-pink-400"></i> ৪. কুইজ
+      </button>
+      <button onclick="switchTab('bank')" id="tab-bank" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-database text-sky-300"></i> ৫. প্রশ্নব্যাংক
+      </button>
+      <button onclick="switchTab('homework')" id="tab-homework" class="tab-btn px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 text-slate-300 transition flex items-center gap-2 whitespace-nowrap">
+        <i class="fa-solid fa-book-bookmark text-amber-400"></i> চিটশিট ও বাড়ির কাজ
+      </button>
+    </nav>
+  </header>
+
+  <main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- LECTURE INTRO + TIMELINE -->
+    <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-cyan mb-6">
+      <div class="flex flex-col lg:flex-row gap-5 justify-between">
+        <div class="flex-1">
+          <span class="text-xs font-mono uppercase tracking-widest text-brand-cyan">Physics 1st Paper • Chapter 02 • Lecture 01</span>
+          <span class="eyebrow"><i class="fa-solid fa-sparkles"></i> Interactive Physics Lab</span>
+          <h2 class="hero-title text-2xl md:text-3xl font-bold mt-2">ভেক্টরের মৌলিক ধারণা ও প্রকারভেদ</h2>
+          <p class="text-slate-300 mt-2 text-base leading-relaxed">
+            এই লেকচারের মূল লক্ষ্য: <b>স্কেলার ও ভেক্টরের পার্থক্য</b> স্পষ্ট করা, ভেক্টরের <b>জ্যামিতিক ও প্রতীকী প্রকাশ</b> শেখা এবং <b>১৫টি মৌলিক সংজ্ঞার</b> বাস্তব ও গাণিতিক ধারণা দেওয়া।
+          </p>
+          <div class="mt-3 flex flex-wrap gap-2 text-xs font-mono">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300"><i class="fa-regular fa-clock text-cyan-400 mr-1"></i> ৪০ মিনিট</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300"><i class="fa-solid fa-graduation-cap text-purple-400 mr-1"></i> HSC একাদশ-দ্বাদশ</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300"><i class="fa-solid fa-arrow-right-long text-emerald-400 mr-1"></i> পরবর্তী: সামান্তরিক সূত্র</span>
+          </div>
+          <div class="mt-3 flex items-center gap-3 p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+            <div class="w-11 h-11 rounded-full bg-gradient-to-tr from-brand-amber via-brand-pink to-brand-purple flex items-center justify-center text-white font-bold text-sm shadow-lg shrink-0">AH</div>
+            <div>
+              <div class="text-[11px] uppercase tracking-widest text-slate-400 font-mono">Instructor</div>
+              <div class="font-bold text-white leading-tight">Abu Hasan</div>
+              <div class="text-xs text-slate-400">Assistant Professor in Physics • Rangpur Government College</div>
+              <div class="text-xs font-mono text-cyan-300 mt-0.5"><i class="fa-solid fa-phone mr-1"></i>01341116111</div>
+            </div>
+          </div>
+        </div>
+        <div class="lg:w-[340px] bg-slate-900/80 border border-brand-border p-4 rounded-xl">
+          <div class="text-xs font-bold text-amber-300 uppercase tracking-wider mb-2"><i class="fa-solid fa-list-check mr-1"></i> ৪০ মিনিটের লেসন প্ল্যান</div>
+          <div class="space-y-2 text-xs">
+            <div class="flex gap-2"><span class="font-mono text-cyan-300 font-bold min-w-[64px]">০০–০৫</span><span class="text-slate-300">ভূমিকা: বাস্তব উদাহরণে স্কেলার vs ভেক্টর</span></div>
+            <div class="flex gap-2"><span class="font-mono text-cyan-300 font-bold min-w-[64px]">০৫–১০</span><span class="text-slate-300">বোর্ডে তিরচিহ্ন: পাদবিন্দু, শীর্ষবিন্দু, প্রতীক</span></div>
+            <div class="flex gap-2"><span class="font-mono text-purple-300 font-bold min-w-[64px]">১০–৩২</span><span class="text-slate-300">১৫টি সংজ্ঞা: সংজ্ঞা + সমীকরণ + চিত্র</span></div>
+            <div class="flex gap-2"><span class="font-mono text-pink-300 font-bold min-w-[64px]">৩২–৩৭</span><span class="text-slate-300">ক্লাসরুম কুইজ ও মূল্যায়ন</span></div>
+            <div class="flex gap-2"><span class="font-mono text-amber-300 font-bold min-w-[64px]">৩৭–৪০</span><span class="text-slate-300">সারসংক্ষেপ ও বাড়ির কাজ</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 1: SCALAR VS VECTOR -->
+    <section id="sec-scalar" class="tab-content block space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-green">
+        <span class="text-xs font-mono uppercase tracking-widest text-brand-green">Part 01 • ০০–০৫ মিনিট</span>
+        <h2 class="text-2xl font-bold text-white mt-1">রাশি ও রাশির প্রকারভেদ</h2>
+        <p class="text-slate-300 mt-2">যা কিছু সরাসরি বা পরোক্ষভাবে পরিমাপ করা যায়, তাকে <b>রাশি (Physical Quantity)</b> বলে। দিক বিবেচনায় রাশি দুই প্রকার: <span class="text-emerald-300 font-bold">স্কেলার (অদিক)</span> ও <span class="text-purple-300 font-bold">ভেক্টর (সদিক)</span>।</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 glass-panel p-5 rounded-2xl overflow-x-auto">
+          <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider mb-3"><i class="fa-solid fa-table text-brand-cyan mr-1"></i> তুলনামূলক পার্থক্য</h3>
+          <table class="w-full text-sm min-w-[520px]">
+            <thead>
+              <tr class="text-left text-xs text-slate-400 border-b border-slate-800">
+                <th class="pb-2 pr-3">বৈশিষ্ট্য</th>
+                <th class="pb-2 pr-3 text-emerald-300">স্কেলার (অদিক)</th>
+                <th class="pb-2 text-purple-300">ভেক্টর (সদিক)</th>
+              </tr>
+            </thead>
+            <tbody class="text-slate-300 text-[13px] leading-relaxed">
+              <tr class="border-b border-slate-800/60"><td class="py-2.5 pr-3 font-bold text-slate-200">সংজ্ঞা</td><td class="py-2.5 pr-3">কেবল <b>মান</b> দরকার, দিক নয়</td><td class="py-2.5"><b>মান ও দিক</b> উভয়ই দরকার</td></tr>
+              <tr class="border-b border-slate-800/60"><td class="py-2.5 pr-3 font-bold text-slate-200">যোগ-বিয়োগ</td><td class="py-2.5 pr-3">সাধারণ বীজগণিত / পাটিগণিত</td><td class="py-2.5">ভেক্টর বীজগণিত (জ্যামিতিক নিয়ম)</td></tr>
+              <tr class="border-b border-slate-800/60"><td class="py-2.5 pr-3 font-bold text-slate-200">পরিবর্তনের শর্ত</td><td class="py-2.5 pr-3">শুধু মান বদলালেই বদলায়</td><td class="py-2.5">মান, দিক বা উভয় বদলালেই বদলায়</td></tr>
+              <tr class="border-b border-slate-800/60"><td class="py-2.5 pr-3 font-bold text-slate-200">গুণফল</td><td class="py-2.5 pr-3">স্কেলার × স্কেলার = স্কেলার</td><td class="py-2.5">ভেক্টর × ভেক্টর = স্কেলার বা ভেক্টর</td></tr>
+              <tr><td class="py-2.5 pr-3 font-bold text-slate-200">উদাহরণ</td><td class="py-2.5 pr-3">ভর, দৈর্ঘ্য, সময়, তাপমাত্রা, দ্রুতি, কাজ, ক্ষমতা, বিভব</td><td class="py-2.5">সরণ, বেগ, ত্বরণ, বল, ভরবেগ, প্রাবল্য, টর্ক</td></tr>
+            </tbody>
+          </table>
+          <div class="mt-4 p-3.5 rounded-xl bg-amber-950/40 border border-amber-500/30 text-xs text-amber-200 leading-relaxed">
+            <b><i class="fa-solid fa-triangle-exclamation mr-1"></i> বিশেষ নোট:</b> তড়িৎ প্রবাহের মান ও দিক থাকা সত্ত্বেও এটি <b>স্কেলার</b> — কারণ এটি ভেক্টর যোগের সামান্তরিক / ত্রিভুজ সূত্র মানে না।
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 glass-panel p-5 rounded-2xl border-t-2 border-brand-green">
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-sm font-bold text-emerald-300 uppercase tracking-wider"><i class="fa-solid fa-arrow-pointer mr-1"></i> ইন্টারেক্টিভ গেম: বাছাই করো</h3>
+            <span id="sort-score" class="text-xs font-mono px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">০ / ৩২</span>
+          </div>
+          <p class="text-xs text-slate-400 mb-3">একটি চিপে ক্লিক করে ধরন সিলেক্ট করো, তারপর <b>Scalar</b> বা <b>Vector</b> বোতাম চাপো।</p>
+          <div id="sort-chips" class="flex flex-wrap gap-2 mb-4"></div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="classifySelected('scalar')" class="py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition"><i class="fa-solid fa-hashtag mr-1"></i> স্কেলার</button>
+            <button onclick="classifySelected('vector')" class="py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm transition"><i class="fa-solid fa-arrow-right-long mr-1"></i> ভেক্টর</button>
+          </div>
+          <div id="sort-feedback" class="mt-3 text-xs font-mono text-slate-400 min-h-[20px]">একটি রাশি সিলেক্ট করো…</div>
+          <div class="mt-2 flex gap-2">
+            <button onclick="shuffleSortGame()" class="text-xs bg-cyan-900/60 hover:bg-cyan-800 text-cyan-200 px-3 py-1.5 rounded-lg border border-cyan-700/60 transition"><i class="fa-solid fa-shuffle mr-1"></i> এলোমেলো করো</button>
+            <button onclick="resetSortGame()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition"><i class="fa-solid fa-rotate-left mr-1"></i> রিসেট</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REPRESENTATION -->
+    <section id="sec-represent" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-cyan">
+        <span class="text-xs font-mono uppercase tracking-widest text-brand-cyan">Part 02 • ০৫–১০ মিনিট</span>
+        <h2 class="text-2xl font-bold text-white mt-1">ভেক্টরের প্রকাশ পদ্ধতি</h2>
+        <p class="text-slate-300 mt-2">ভেক্টরকে দুইভাবে প্রকাশ করা হয়: <b>জ্যামিতিক</b> (তিরচিহ্ন) ও <b>প্রতীকী/বীজগণিতীয়</b> ($\vec{A}$, $\mathbf{A}$, $|\vec{A}|$)। নিচের ক্যানভাসে A ও B প্রান্ত ড্র্যাগ করো।</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-7 glass-panel p-4 rounded-2xl">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-mono font-bold text-cyan-300"><span class="w-2 h-2 inline-block rounded-full bg-cyan-400 animate-ping mr-1"></span> ড্র্যাগ ল্যাব: $\vec{AB}$</h3>
+            <button onclick="resetRepCanvas()" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-1.5 rounded-lg border border-slate-700 transition"><i class="fa-solid fa-rotate-left mr-1"></i> রিসেট</button>
+          </div>
+          <div class="relative w-full overflow-hidden rounded-xl border border-brand-border">
+            <canvas id="repCanvas" width="700" height="400" class="interactive-canvas w-full h-[360px] md:h-[400px]"></canvas>
+            <div class="absolute bottom-3 left-3 bg-black/70 px-3 py-1.5 rounded-lg border border-white/10 text-xs font-mono text-slate-300 pointer-events-none">💡 লাল / সবুজ ডট ড্র্যাগ করে পাদবিন্দু A ও শীর্ষবিন্দু B বদলাও</div>
+          </div>
+        </div>
+        <div class="lg:col-span-5 space-y-4">
+          <div class="glass-panel p-5 rounded-2xl border-t-2 border-brand-cyan space-y-3 text-sm">
+            <h4 class="text-xs font-bold text-cyan-300 uppercase tracking-wider"><i class="fa-solid fa-ruler mr-1"></i> জ্যামিতিক উপাদান (লাইভ)</h4>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-brand-border font-mono text-xs space-y-1.5">
+              <div class="text-slate-400">পাদবিন্দু A (Initial): <span id="rep-a-coord" class="text-emerald-300 font-bold"></span></div>
+              <div class="text-slate-400">শীর্ষবিন্দু B (Terminal): <span id="rep-b-coord" class="text-rose-300 font-bold"></span></div>
+              <div class="text-slate-400">মান $|AB|$: <span id="rep-mag" class="text-amber-300 font-bold"></span></div>
+              <div class="text-slate-400">দিক θ (X-অক্ষ থেকে): <span id="rep-angle" class="text-purple-300 font-bold"></span></div>
+            </div>
+            <div class="bg-slate-900/90 p-3 rounded-xl border border-brand-border">
+              <div class="text-xs text-slate-400 mb-1">প্রতীকী রূপ:</div>
+              <div id="rep-symbolic" class="font-mono text-cyan-200 text-sm font-bold"></div>
+              <div class="text-[11px] text-slate-500 mt-1">অক্ষরের ওপর তীর ($\vec{A}$), বার ($\bar{A}$), নিচে দাগ ($\underline{A}$) বা বোল্ড ($\mathbf{A}$)। মান: $|\vec{A}|$ বা $A$।</div>
+            </div>
+          </div>
+          <div class="glass-panel p-5 rounded-2xl border border-brand-border text-xs text-slate-300 leading-relaxed space-y-2">
+            <p>📍 <b class="text-white">পাদবিন্দু:</b> তীরের শুরুর বিন্দু $A$ — যেখান থেকে ভেক্টর শুরু হয়।</p>
+            <p>➹ <b class="text-white">শীর্ষবিন্দু:</b> তীরের মুখ $B$ — ক্রিয়ার দিক নির্দেশ করে।</p>
+            <p>📏 <b class="text-white">মান:</b> রেখাংশ $AB$-এর দৈর্ঘ্য। <span class="font-mono text-amber-300">$|\vec{AB}|$</span></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 15 TYPES -->
+    <section id="sec-types" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-purple">
+        <div class="flex flex-col md:flex-row justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-purple">Part 03 • ১০–৩২ মিনিট</span>
+            <h2 class="text-2xl font-bold text-white mt-1">ভেক্টর সংক্রান্ত ১৫টি মৌলিক সংজ্ঞা</h2>
+            <p class="text-slate-300 mt-2">কার্ডে ক্লিক করলে ডান পাশে সংজ্ঞা, সমীকরণ ও চিত্রসহ লাইভ ব্যাখ্যা দেখা যাবে।</p>
+          </div>
+          <div class="relative min-w-[220px]">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+            <input id="type-search" oninput="filterTypes()" placeholder="খুঁজো… (যেমন: একক, নাল)" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-sm placeholder-slate-500 focus:outline-none focus:border-purple-500" />
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5">
+          <div id="type-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-2.5 max-h-[640px] overflow-y-auto pr-1"></div>
+        </div>
+        <div class="lg:col-span-7 glass-panel p-5 rounded-2xl border-t-2 border-brand-purple lg:sticky lg:top-32 self-start">
+          <div class="flex items-center justify-between mb-2">
+            <h3 id="type-detail-title" class="text-lg font-bold text-white"></h3>
+            <span id="type-detail-num" class="text-xs font-mono px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30"></span>
+          </div>
+          <p id="type-detail-def" class="text-sm text-slate-300 leading-relaxed"></p>
+          <div class="mt-3 bg-slate-900/90 border border-brand-border rounded-xl p-3">
+            <div class="text-[11px] text-slate-400 mb-1">গাণিতিক রূপ / শর্ত:</div>
+            <div id="type-detail-math" class="font-mono text-sm text-cyan-300 font-bold"></div>
+            <div id="type-detail-ex" class="text-xs text-amber-200/90 mt-1.5"></div>
+          </div>
+          <div class="mt-3 rounded-xl overflow-hidden border border-brand-border">
+            <canvas id="typeCanvas" width="640" height="300" class="interactive-canvas w-full h-[260px]"></canvas>
+          </div>
+          <div class="mt-2 flex justify-between">
+            <button onclick="stepType(-1)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 transition"><i class="fa-solid fa-arrow-left mr-1"></i> আগেরটি</button>
+            <button onclick="stepType(1)" class="px-4 py-2 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-xs font-bold text-white transition"><i class="fa-solid fa-arrow-right mr-1"></i> পরেরটি</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: QUIZ -->
+    <section id="sec-quiz" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-pink">
+        <div class="flex flex-col md:flex-row justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-pink">Part 04 • ৩২–৩৭ মিনিট</span>
+            <h2 class="text-2xl font-bold text-white mt-1">ক্লাসরুম কুইজ ও মূল্যায়ন 🏆</h2>
+            <p class="text-slate-300 mt-2">লেকচারের ৪টি প্রশ্ন + ৪টি বোর্ড-স্ট্যান্ডার্ড MCQ। প্যালেট থেকে যেকোনো প্রশ্নে লাফ দাও।</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-pink-950/40 border border-pink-500/30 p-3 rounded-xl text-center min-w-[120px]">
+              <div class="text-xs text-pink-300">অগ্রগতি</div>
+              <div id="quiz-progress-text" class="font-bold text-white font-mono">প্রশ্ন ১/৮</div>
+            </div>
+            <div class="bg-emerald-950/40 border border-emerald-500/30 p-3 rounded-xl text-center min-w-[120px]">
+              <div class="text-xs text-emerald-300">সঠিক</div>
+              <div id="quiz-correct-count" class="font-bold text-emerald-400 font-mono">০ টি</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="quiz-start-screen" class="max-w-3xl mx-auto glass-panel p-8 rounded-3xl text-center space-y-4">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-brand-pink via-purple-600 to-cyan-400 flex items-center justify-center text-white text-2xl"><i class="fa-solid fa-graduation-cap"></i></div>
+        <h3 class="text-xl font-bold text-white">Lecture 01 — ফাউন্ডেশন কুইজ</h3>
+        <p class="text-slate-400 text-sm">৮টি প্রশ্ন • প্রতিটি ১ নম্বর • নেগেটিভ মার্কিং নেই • ব্যাখ্যাসহ সমাধান</p>
+        <button onclick="startBasicsQuiz()" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-brand-pink via-purple-600 to-brand-cyan text-white font-bold shadow-xl hover:scale-105 transition"><i class="fa-solid fa-play mr-2"></i> কুইজ শুরু করো 🚀</button>
+      </div>
+
+      <div id="quiz-active-container" class="hidden space-y-5">
+        <div class="glass-panel p-4 rounded-2xl">
+          <div class="text-xs text-slate-400 mb-2 font-mono">প্রশ্ন প্যালেট:</div>
+          <div id="quiz-palette" class="grid grid-cols-8 gap-1.5 font-mono text-xs"></div>
+        </div>
+        <div class="max-w-3xl mx-auto glass-panel p-6 rounded-3xl space-y-4">
+          <div id="quiz-card">
+            <div class="flex flex-wrap justify-between gap-2 border-b border-slate-800 pb-3">
+              <span id="q-topic-badge" class="text-xs font-mono text-slate-400"></span>
+              <span id="q-number" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-cyan-300 font-bold border border-slate-700"></span>
+            </div>
+            <h3 id="q-question" class="text-lg font-bold text-white mt-3 leading-relaxed"></h3>
+            <div id="q-options" class="grid grid-cols-1 gap-2.5 mt-4 font-mono text-sm"></div>
+            <div id="q-explanation" class="hidden mt-4 p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-sm"></div>
+            <div class="flex justify-between items-center mt-4 pt-4 border-t border-slate-800">
+              <span id="q-feedback" class="text-xs text-slate-400"></span>
+              <div class="flex gap-2">
+                <button onclick="prevBasicsQ()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">← আগের</button>
+                <button onclick="nextBasicsQ()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-xs font-bold text-white">পরের →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: QUESTION BANK -->
+    <section id="sec-bank" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-brand-cyan">
+        <div class="flex flex-col md:flex-row justify-between gap-4">
+          <div>
+            <span class="text-xs font-mono uppercase tracking-widest text-brand-cyan">Board + Admission Question Bank</span>
+            <h2 class="text-2xl font-bold text-white mt-1">প্রশ্নব্যাংক 📚</h2>
+            <p class="text-slate-300 mt-2">বোর্ড ও ভর্তি পরীক্ষার প্রশ্ন — টাইপ অনুযায়ী সাজানো। MCQ-তে প্রতি প্রশ্নে <b>৩৭ সেকেন্ড</b> টাইমার।</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="bg-sky-950/40 border border-sky-500/30 p-3 rounded-xl text-center min-w-[120px]">
+              <div class="text-xs text-sky-300">ব্যাংক স্কোর</div>
+              <div id="bank-score-text" class="font-bold text-white font-mono">০</div>
+            </div>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-col sm:flex-row gap-2">
+          <div class="flex gap-2 flex-wrap">
+            <button onclick="switchBankSub('gyan')" id="bank-sub-gyan" class="bank-sub active px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-200 transition">জ্ঞানমূলক</button>
+            <button onclick="switchBankSub('onu')" id="bank-sub-onu" class="bank-sub px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition">অনুধাবনমূলক</button>
+            <button onclick="switchBankSub('board')" id="bank-sub-board" class="bank-sub px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition">বোর্ড MCQ</button>
+            <button onclick="switchBankSub('adm')" id="bank-sub-adm" class="bank-sub px-4 py-2 rounded-xl text-xs font-bold border border-slate-700 bg-slate-800 text-slate-400 transition">ভর্তি MCQ</button>
+          </div>
+          <div class="relative flex-1 min-w-[200px]">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+            <input id="bank-search" oninput="filterBank()" placeholder="ব্যাংকে খুঁজো…" class="w-full bg-slate-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-sm placeholder-slate-500 focus:outline-none focus:border-cyan-500" />
+          </div>
+        </div>
+      </div>
+
+      <!-- জ্ঞান / অনুধাবন browse panels -->
+      <div id="bank-panel-gyan" class="space-y-3"></div>
+      <div id="bank-panel-onu" class="space-y-3 hidden"></div>
+
+      <!-- MCQ exam panels -->
+      <div id="bank-panel-board" class="hidden space-y-5">
+        <div class="glass-panel p-4 rounded-2xl">
+          <div class="text-xs text-slate-400 mb-2 font-mono flex items-center justify-between">
+            <span><i class="fa-solid fa-list-ol mr-1 text-cyan-400"></i> প্রশ্ন প্যালেট (বোর্ড MCQ):</span>
+            <span id="bank-board-progress" class="text-cyan-300 font-bold"></span>
+          </div>
+          <div id="bank-board-palette" class="grid grid-cols-8 sm:grid-cols-10 gap-1.5 font-mono text-xs"></div>
+        </div>
+        <div class="max-w-3xl mx-auto glass-panel p-6 rounded-3xl space-y-4">
+          <div class="flex flex-wrap justify-between gap-2 border-b border-slate-800 pb-3">
+            <span id="bank-board-topic" class="text-xs font-mono text-slate-400"></span>
+            <div class="flex items-center gap-2">
+              <span id="bank-board-timer" class="text-xs font-mono px-3 py-1 rounded-full bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 font-bold">৩৭ সে.</span>
+              <span id="bank-board-num" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-cyan-300 font-bold border border-slate-700"></span>
+            </div>
+          </div>
+          <div class="w-full bg-slate-800/80 h-1.5 rounded-full overflow-hidden"><div id="bank-board-bar" class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-1000 ease-linear" style="width:100%"></div></div>
+          <h3 id="bank-board-q" class="text-lg font-bold text-white leading-relaxed"></h3>
+          <div id="bank-board-fig"></div>
+          <div id="bank-board-opts" class="grid grid-cols-1 gap-2.5 font-mono text-sm"></div>
+          <div id="bank-board-exp" class="hidden p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-sm"></div>
+          <div class="flex justify-between items-center pt-4 border-t border-slate-800">
+            <span id="bank-board-fb" class="text-xs text-slate-400"></span>
+            <div class="flex gap-2">
+              <button onclick="bankBoard.prev()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">← আগের</button>
+              <button onclick="bankBoard.next()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-xs font-bold text-white">পরের →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bank-panel-adm" class="hidden space-y-5">
+        <div class="glass-panel p-4 rounded-2xl">
+          <div class="text-xs text-slate-400 mb-2 font-mono flex items-center justify-between">
+            <span><i class="fa-solid fa-list-ol mr-1 text-purple-400"></i> প্রশ্ন প্যালেট (ভর্তি MCQ):</span>
+            <span id="bank-adm-progress" class="text-purple-300 font-bold"></span>
+          </div>
+          <div id="bank-adm-palette" class="grid grid-cols-8 gap-1.5 font-mono text-xs"></div>
+        </div>
+        <div class="max-w-3xl mx-auto glass-panel p-6 rounded-3xl space-y-4">
+          <div class="flex flex-wrap justify-between gap-2 border-b border-slate-800 pb-3">
+            <span id="bank-adm-topic" class="text-xs font-mono text-slate-400"></span>
+            <div class="flex items-center gap-2">
+              <span id="bank-adm-timer" class="text-xs font-mono px-3 py-1 rounded-full bg-purple-950/60 border border-purple-500/40 text-purple-300 font-bold">৩৭ সে.</span>
+              <span id="bank-adm-num" class="text-xs font-mono px-3 py-1 rounded-full bg-slate-800 text-purple-300 font-bold border border-slate-700"></span>
+            </div>
+          </div>
+          <div class="w-full bg-slate-800/80 h-1.5 rounded-full overflow-hidden"><div id="bank-adm-bar" class="h-full bg-gradient-to-r from-purple-400 to-pink-400 transition-all duration-1000 ease-linear" style="width:100%"></div></div>
+          <h3 id="bank-adm-q" class="text-lg font-bold text-white leading-relaxed"></h3>
+          <div id="bank-adm-fig"></div>
+          <div id="bank-adm-opts" class="grid grid-cols-1 gap-2.5 font-mono text-sm"></div>
+          <div id="bank-adm-exp" class="hidden p-4 rounded-xl bg-slate-900/90 border border-slate-800 text-sm"></div>
+          <div class="flex justify-between items-center pt-4 border-t border-slate-800">
+            <span id="bank-adm-fb" class="text-xs text-slate-400"></span>
+            <div class="flex gap-2">
+              <button onclick="bankAdm.prev()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">← আগের</button>
+              <button onclick="bankAdm.next()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-brand-purple to-brand-pink text-xs font-bold text-white">পরের →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: HOMEWORK -->
+    <section id="sec-homework" class="tab-content hidden space-y-6">
+      <div class="glass-panel p-6 rounded-2xl border-l-4 border-l-amber-500">
+        <h2 class="text-2xl font-bold text-white">সারসংক্ষেপ, চিটশিট ও বাড়ির কাজ 📜</h2>
+        <p class="text-slate-300 mt-2">পরীক্ষার আগের রাতে এক নজরে রিভিশন + বাড়ির কাজের নমুনা সমাধান।</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div class="glass-panel p-5 rounded-2xl space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">১</div>
+          <h3 class="font-bold text-white">স্কেলার vs ভেক্টর</h3>
+          <p class="text-xs text-slate-400">মান-only বনাম মান+দিক। তড়িৎ প্রবাহ স্কেলার (ত্রিভুজ সূত্র মানে না)।</p>
+          <div class="bg-slate-900 p-3 rounded-xl font-mono text-xs text-emerald-300 font-bold math-render">$\text{Scalar: } m, t, T \quad | \quad \text{Vector: } \vec{s}, \vec{v}, \vec{F}$</div>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold">২</div>
+          <h3 class="font-bold text-white">ভেক্টরের প্রকাশ</h3>
+          <p class="text-xs text-slate-400">তিরচিহ্ন $AB$: A = পাদবিন্দু, B = শীর্ষবিন্দু।</p>
+          <div class="bg-slate-900 p-3 rounded-xl font-mono text-xs text-cyan-300 font-bold math-render">$\vec{A}, \bar{A}, \mathbf{A} \quad ; \quad |\vec{A}| = A$</div>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center font-bold">৩</div>
+          <h3 class="font-bold text-white">একক ভেক্টর</h3>
+          <p class="text-xs text-slate-400">যেকোনো ভেক্টরকে তার মান দিয়ে ভাগ। একক-মাত্রাহীন।</p>
+          <div class="bg-slate-900 p-3 rounded-xl font-mono text-xs text-purple-300 font-bold math-render">$\hat{a} = \dfrac{\vec{A}}{|\vec{A}|}, \; |\hat{a}|=1$</div>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">৪</div>
+          <h3 class="font-bold text-white">আয়ত একক ভেক্টর</h3>
+          <p class="text-xs text-slate-400">$X, Y, Z$ অক্ষ বরাবর আদর্শ একক ভেক্টর।</p>
+          <div class="bg-slate-900 p-3 rounded-xl font-mono text-xs text-amber-300 font-bold math-render">$\hat{i}, \hat{j}, \hat{k}$</div>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center font-bold">৫</div>
+          <h3 class="font-bold text-white">শূন্য ভেক্টর</h3>
+          <p class="text-xs text-slate-400">মান শূন্য, পাদবিন্দু = শীর্ষবিন্দু, দিক অনির্ণেয়।</p>
+          <div class="bg-slate-900 p-3 rounded-xl font-mono text-xs text-rose-300 font-bold math-render">$\vec{0}, \quad |\vec{0}| = 0$</div>
+        </div>
+        <div class="glass-panel p-5 rounded-2xl space-y-2">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold">৬</div>
+          <h3 class="font-bold text-white">সমান / বিপরীত / সদৃশ</h3>
+          <p class="text-xs text-slate-400">সমান: মান+দিক একই। বিপরীত: $\vec{B}=-\vec{A}$।</p>
+          <div class="bg-slate-900 p-3 rounded-xl font-mono text-xs text-cyan-300 font-bold math-render">$\vec{A}=\vec{B} \iff |A|=|B|, \; \theta=0^\circ$</div>
+        </div>
+      </div>
+
+      <div class="glass-panel p-6 rounded-2xl border border-brand-border space-y-4">
+        <h3 class="font-bold text-white text-lg"><i class="fa-solid fa-house-chimney text-amber-400 mr-2"></i>বাড়ির কাজ (Homework)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+            <div class="text-xs font-bold text-purple-300 mb-1">১. অনুধাবন: সমান vs সদৃশ</div>
+            <p class="text-slate-300 text-[13px]">"সকল সমান ভেক্টরই সদৃশ, কিন্তু সকল সদৃশ ভেক্টর সমান নয়" — ব্যাখ্যা কর।</p>
+            <button onclick="toggleHw('hw1')" class="mt-2 text-xs text-cyan-300 hover:text-cyan-200 font-mono">নমুনা উত্তর দেখো ▾</button>
+            <p id="hw1" class="hidden mt-2 text-xs text-slate-400 leading-relaxed border-t border-slate-800 pt-2">সমান ভেক্টরের সংজ্ঞায় মান সমান + দিক একই — তাই এরা অবশ্যই সদৃশ (দিক একই)। কিন্তু সদৃশ ভেক্টরের শুধু দিক একই হলেই চলে, মান ভিন্ন হতে পারে — তাই সদৃশ হলেই সমান হবে এমন নয়। যেমন $3\hat{i}$ ও $5\hat{i}$ সদৃশ কিন্তু সমান নয়।</p>
+          </div>
+          <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800">
+            <div class="text-xs font-bold text-purple-300 mb-1">২. অনুধাবন: অবস্থান ভেক্টর</div>
+            <p class="text-slate-300 text-[13px]">কেন অবস্থান ভেক্টরকে সীমাবদ্ধ ভেক্টর বলা হয়?</p>
+            <button onclick="toggleHw('hw2')" class="mt-2 text-xs text-cyan-300 hover:text-cyan-200 font-mono">নমুনা উত্তর দেখো ▾</button>
+            <p id="hw2" class="hidden mt-2 text-xs text-slate-400 leading-relaxed border-t border-slate-800 pt-2">অবস্থান ভেক্টর সর্বদা প্রসঙ্গ কাঠামোর মূলবিন্দু $O$ থেকে আঁকতে হয় — পাদবিন্দু $O$-তে স্থির। ইচ্ছেমতো সরানো যায় না। তাই এটি সীমাবদ্ধ (localized) ভেক্টর।</p>
+          </div>
+        </div>
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 text-sm">
+          <div class="text-xs font-bold text-emerald-300 mb-1">৩. গাণিতিক: $\vec{A} = 3\hat{i} + 4\hat{j}$ এর একক ভেক্টর</div>
+          <button onclick="toggleHw('hw3')" class="mt-1 text-xs text-cyan-300 hover:text-cyan-200 font-mono">ধাপে ধাপে সমাধান দেখো ▾</button>
+          <div id="hw3" class="hidden mt-2 font-mono text-xs space-y-1 border-t border-slate-800 pt-2">
+            <div class="text-slate-300">ধাপ ১: $|\vec{A}| = \sqrt{3^2+4^2} = \sqrt{25} = 5$</div>
+            <div class="text-slate-300">ধাপ ২: $\hat{a} = \dfrac{\vec{A}}{|\vec{A}|} = \dfrac{3\hat{i}+4\hat{j}}{5} = 0.6\hat{i} + 0.8\hat{j}$</div>
+            <div class="text-emerald-300 font-bold">উত্তর: $\hat{a} = \frac{3}{5}\hat{i} + \frac{4}{5}\hat{j}$ ✅</div>
+          </div>
+        </div>
+        <div class="text-xs text-slate-500 font-mono text-center pt-1">পরবর্তী ক্লাস: লেকচার ০২ — ভেক্টর যোগের নিয়ম ও সামান্তরিক সূত্র →</div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="mt-auto border-t border-brand-border/60 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-3">
+      <div>Lecture 01 • ভেক্টরের মৌলিক ধারণা ও প্রকারভেদ • HSC Physics</div>
+      <div class="font-mono">HTML5 • TailwindCSS • KaTeX • Interactive Canvas</div>
+    </div>
+  </footer>
+
+<script>
+/* ============ KATEX ============ */
+function renderAllKaTeX(){
+  if(window.renderMathInElement){
+    renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false},{left:'\\(',right:'\\)',display:false},{left:'\\[',right:'\\]',display:true}],throwOnError:false});
+  }
+}
+function setMath(id,latex){
+  const el=document.getElementById(id); if(!el) return;
+  let clean=latex.trim();
+  if(clean.startsWith('$')&&clean.endsWith('$')) clean=clean.slice(1,-1).trim();
+  if(window.katex){ try{ katex.render(clean,el,{throwOnError:false}); return; }catch(e){} }
+  el.innerText=clean;
+}
+
+/* ============ AUDIO ============ */
+let audioEnabled=true, audioCtx=null;
+function initAudio(){ if(!audioCtx){ audioCtx=new (window.AudioContext||window.webkitAudioContext)(); } }
+function playTone(freq,type='sine',dur=0.15){
+  if(!audioEnabled) return;
+  try{ initAudio(); const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.setValueAtTime(freq,audioCtx.currentTime);
+    g.gain.setValueAtTime(0.08,audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime+dur);
+  }catch(e){}
+}
+function toggleSound(){
+  audioEnabled=!audioEnabled;
+  document.getElementById('soundIcon').className=audioEnabled?'fa-solid fa-volume-high':'fa-solid fa-volume-xmark';
+  document.getElementById('soundText').innerText=audioEnabled?'সাউন্ড: অন':'সাউন্ড: অফ';
+  if(audioEnabled) playTone(587.33);
+}
+
+/* ============ TABS ============ */
+function switchTab(id){
+  playTone(440,'sine',0.08);
+  document.querySelectorAll('.tab-content').forEach(el=>el.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(el=>{el.classList.remove('active');el.classList.add('bg-slate-800/60','text-slate-300');});
+  const sec=document.getElementById('sec-'+id); if(sec) sec.classList.remove('hidden');
+  const b=document.getElementById('tab-'+id);
+  if(b){b.classList.add('active');b.classList.remove('bg-slate-800/60','text-slate-300');}
+  renderAllKaTeX();
+  if(id==='represent') initRepCanvas();
+  if(id==='types') initTypeCanvas();
+  if(id==='bank') initBank();
+  if(id!=='bank') stopBankTimers();
+}
+
+/* ============ SHARED ARROW ============ */
+function drawArrow(ctx,fx,fy,tx,ty,color,w=2.5){
+  const h=11, ang=Math.atan2(ty-fy,tx-fx);
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=w;
+  ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(tx,ty); ctx.stroke();
+  drawArrowHead(ctx,tx,ty,ang,color,h,false);
+}
+function drawArrowHead(ctx,tx,ty,ang,color,h=12,outline=false){
+  ctx.save();
+  ctx.fillStyle=color;
+  ctx.beginPath(); ctx.moveTo(tx,ty);
+  ctx.lineTo(tx-h*Math.cos(ang-Math.PI/6),ty-h*Math.sin(ang-Math.PI/6));
+  ctx.lineTo(tx-h*Math.cos(ang+Math.PI/6),ty-h*Math.sin(ang+Math.PI/6));
+  ctx.closePath(); ctx.fill();
+  if(outline){ ctx.strokeStyle='#ffffff'; ctx.lineWidth=2; ctx.stroke(); }
+  ctx.restore();
+}
+
+/* ============ TAB1: SORT GAME ============ */
+const sortItems=[
+  // Scalars — only magnitude, no direction
+  {n:'ভর (৫ কেজি)',t:'scalar'},{n:'দৈর্ঘ্য (১০ মি)',t:'scalar'},
+  {n:'দূরত্ব (১০০ মি)',t:'scalar'},{n:'সময় (৩০ সে)',t:'scalar'},
+  {n:'তাপমাত্রা (৩০°C)',t:'scalar'},{n:'দ্রুতি (২০ m/s)',t:'scalar'},
+  {n:'কাজ (৫০ J)',t:'scalar'},{n:'শক্তি (১০০ J)',t:'scalar'},
+  {n:'ক্ষমতা (৬০ W)',t:'scalar'},{n:'আধান (৫ C)',t:'scalar'},
+  {n:'তড়িৎ প্রবাহ (২ A)',t:'scalar'},{n:'বিভব (১২ V)',t:'scalar'},
+  {n:'রোধ (১০ Ω)',t:'scalar'},{n:'ঘনত্ব (১০০০ kg/m³)',t:'scalar'},
+  {n:'আয়তন (২ m³)',t:'scalar'},{n:'চাপ (১০⁵ Pa)',t:'scalar'},
+  {n:'কম্পাঙ্ক (৫০ Hz)',t:'scalar'},{n:'তাপ (২০০ J)',t:'scalar'},
+  // Vectors — magnitude + direction
+  {n:'সরণ (৫ মি পূর্বে)',t:'vector'},{n:'বেগ (২০ m/s উত্তরে)',t:'vector'},
+  {n:'ত্বরণ (৯.৮ m/s²)',t:'vector'},{n:'বল (১০ N)',t:'vector'},
+  {n:'ভরবেগ',t:'vector'},{n:'টর্ক',t:'vector'},
+  {n:'ওজন (৫০০ N নিচে)',t:'vector'},{n:'ঘর্ষণ বল',t:'vector'},
+  {n:'টান (তারের)',t:'vector'},{n:'তড়িৎ প্রাবল্য',t:'vector'},
+  {n:'চৌম্বক প্রাবল্য',t:'vector'},{n:'কৌণিক বেগ',t:'vector'},
+  {n:'কৌণিক ভরবেগ',t:'vector'},{n:'সান্দ্র বল / পৃষ্ঠটান বল',t:'vector'},
+];
+let selectedChip=null, sortScore=0, sortDone=new Set();
+let displayItems=[...sortItems];
+function initSortGame(){
+  const box=document.getElementById('sort-chips'); box.innerHTML='';
+  displayItems.forEach((it,i)=>{
+    const b=document.createElement('button');
+    b.id='chip-'+i; b.className='sort-chip px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-slate-200 hover:border-cyan-500';
+    b.innerText=(i+1)+'. '+it.n;
+    b.onclick=()=>{ selectedChip=i; playTone(500,'sine',0.06);
+      document.querySelectorAll('.sort-chip').forEach(c=>c.classList.remove('ring-2','ring-cyan-400'));
+      b.classList.add('ring-2','ring-cyan-400');
+      document.getElementById('sort-feedback').innerText='সিলেক্টেড: '+it.n+' → Scalar নাকি Vector?';
+    };
+    box.appendChild(b);
+  });
+}
+function classifySelected(choice){
+  if(selectedChip===null){ document.getElementById('sort-feedback').innerText='⚠️ আগে একটি চিপ সিলেক্ট করো।'; return; }
+  if(sortDone.has(selectedChip)){ document.getElementById('sort-feedback').innerText='এটি ইতিমধ্যে সম্পন্ন। অন্য চিপ নাও।'; return; }
+  const it=displayItems[selectedChip], chip=document.getElementById('chip-'+selectedChip);
+  if(it.t===choice){
+    sortDone.add(selectedChip); sortScore++;
+    chip.classList.add(choice==='scalar'?'done-scalar':'done-vector');
+    chip.classList.remove('ring-2','ring-cyan-400');
+    playTone(660,'sine',0.15); if(window.confetti && sortScore%6===0) confetti({particleCount:50,spread:60,origin:{y:.6}});
+    document.getElementById('sort-feedback').innerHTML='<span class="text-emerald-400 font-bold">✅ সঠিক!</span> '+it.n+' → '+(choice==='scalar'?'স্কেলার':'ভেক্টর');
+  } else {
+    playTone(200,'sawtooth',0.25);
+    document.getElementById('sort-feedback').innerHTML='<span class="text-rose-400 font-bold">❌ ভুল।</span> '+it.n+' আবার ভাবো: দিক জরুরি কি?';
+  }
+  document.getElementById('sort-score').innerText=banglaNum(sortScore)+' / '+banglaNum(sortItems.length);
+  refreshBankScore();
+  selectedChip=null;
+  if(sortScore===sortItems.length) document.getElementById('sort-feedback').innerHTML+=' <span class="text-amber-300">🎉 সবগুলো সঠিক!</span>';
+}
+function shuffleSortGame(){
+  const arr=[...sortItems];
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]]; }
+  displayItems=arr; selectedChip=null; sortScore=0; sortDone=new Set(); initSortGame();
+  document.getElementById('sort-score').innerText=banglaNum(0)+' / '+banglaNum(displayItems.length);
+  document.getElementById('sort-feedback').innerText='🔀 এলোমেলো করা হয়েছে! আবার বাছাই শুরু করো…';
+  refreshBankScore();
+  playTone(620,'sine',0.12);
+}
+function resetSortGame(){ selectedChip=null; sortScore=0; sortDone=new Set(); displayItems=[...sortItems]; initSortGame();
+  document.getElementById('sort-score').innerText=banglaNum(0)+' / '+banglaNum(sortItems.length);
+  document.getElementById('sort-feedback').innerText='রিসেট সম্পন্ন। আবার শুরু করো…';
+  refreshBankScore();
+}
+
+/* ============ TAB2: REPRESENTATION CANVAS ============ */
+let repCanvas,repCtx, repA={x:-4,y:2}, repB={x:4,y:-1}, repDrag=null;
+const REP_SCALE=30;
+function initRepCanvas(){
+  repCanvas=document.getElementById('repCanvas'); if(!repCanvas) return;
+  repCtx=repCanvas.getContext('2d'); if(!repCtx) return;
+  const dpr=window.devicePixelRatio||1;
+  const r=repCanvas.getBoundingClientRect();
+  repCanvas.width=(r.width*dpr)||700;
+  repCanvas.height=400*dpr||400;
+  repCtx.scale(dpr,dpr);
+  attachRepEvents(); drawRep();
+}
+function repToPx(gx,gy,cx,cy){ return {x:cx+gx*REP_SCALE, y:cy-gy*REP_SCALE}; }
+function repToGrid(px,py,rect,cx,cy){
+  const gx=Math.round((px-rect.left-cx)/REP_SCALE), gy=Math.round((cy-(py-rect.top))/REP_SCALE);
+  return {x:Math.max(-10,Math.min(10,gx)), y:Math.max(-6,Math.min(6,gy))};
+}
+function attachRepEvents(){
+  const pos=e=>{ const r=repCanvas.getBoundingClientRect();
+    const cx2=(repCanvas.width/(window.devicePixelRatio||1))/2, cy2=(repCanvas.height/(window.devicePixelRatio||1))/2;
+    const cx=(e.touches?e.touches[0].clientX:e.clientX), cy=(e.touches?e.touches[0].clientY:e.clientY);
+    const pa=repToPx(repA.x,repA.y,cx2,cy2), pb=repToPx(repB.x,repB.y,cx2,cy2);
+    const dA=Math.hypot(cx-r.left-pa.x,cy-r.top-pa.y), dB=Math.hypot(cx-r.left-pb.x,cy-r.top-pb.y);
+    return {cx,cy,r,cx2,cy2,dA,dB};
+  };
+  const start=e=>{ const p=pos(e); repDrag=p.dA<24?'A':(p.dB<24?'B':null); if(repDrag) e.preventDefault(); };
+  const move=e=>{ if(!repDrag) return; e.preventDefault();
+    const p=pos(e); const g=repToGrid(p.cx,p.cy,p.r,p.cx2,p.cy2);
+    if(repDrag==='A') repA=g; else repB=g; drawRep();
+  };
+  const end=()=>{repDrag=null;};
+  repCanvas.onmousedown=start; repCanvas.onmousemove=move; window.onmouseup=end;
+  repCanvas.ontouchstart=start; repCanvas.ontouchmove=move; window.ontouchend=end;
+}
+function drawRep(){
+  if(!repCtx) return;
+  const W=repCanvas.width/(window.devicePixelRatio||1), H=repCanvas.height/(window.devicePixelRatio||1);
+  const cx=W/2, cy=H/2;
+  repCtx.clearRect(0,0,W,H);
+  repCtx.strokeStyle='#1a243a'; repCtx.lineWidth=1;
+  for(let x=cx%REP_SCALE;x<W;x+=REP_SCALE){repCtx.beginPath();repCtx.moveTo(x,0);repCtx.lineTo(x,H);repCtx.stroke();}
+  for(let y=cy%REP_SCALE;y<H;y+=REP_SCALE){repCtx.beginPath();repCtx.moveTo(0,y);repCtx.lineTo(W,y);repCtx.stroke();}
+  repCtx.strokeStyle='#334155'; repCtx.lineWidth=2;
+  repCtx.beginPath();repCtx.moveTo(0,cy);repCtx.lineTo(W,cy);repCtx.stroke();
+  repCtx.beginPath();repCtx.moveTo(cx,0);repCtx.lineTo(cx,H);repCtx.stroke();
+  repCtx.fillStyle='#64748b'; repCtx.font='12px Fira Code';
+  repCtx.fillText('X',W-20,cy-8); repCtx.fillText('Y',cx+8,20); repCtx.fillText('O',cx+6,cy+16);
+  const pa=repToPx(repA.x,repA.y,cx,cy), pb=repToPx(repB.x,repB.y,cx,cy);
+  // Shaft (stop short so endpoint dots don't cover the tip)
+  const ang=Math.atan2(pb.y-pa.y,pb.x-pa.x);
+  const ux=Math.cos(ang), uy=Math.sin(ang);
+  const sx1=pa.x+ux*10, sy1=pa.y+uy*10, sx2=pb.x-ux*11, sy2=pb.y-uy*11;
+  repCtx.strokeStyle='#f59e0b'; repCtx.lineWidth=4; repCtx.lineCap='round';
+  repCtx.beginPath(); repCtx.moveTo(sx1,sy1); repCtx.lineTo(sx2,sy2); repCtx.stroke();
+  // Tip arrowhead just outside B dot
+  drawArrowHead(repCtx,sx2,sy2,ang,'#f59e0b',13);
+  // Mid direction arrow (always visible, white outline)
+  const mx=(pa.x+pb.x)/2, my=(pa.y+pb.y)/2;
+  drawArrowHead(repCtx,mx,my,ang,'#10b981',15,true);
+  repCtx.fillStyle='#fbbf24'; repCtx.font='bold 14px Fira Code';
+  repCtx.fillText('AB', (pa.x+pb.x)/2-8,(pa.y+pb.y)/2-16);
+  [['A',pa,'#10b981'],['B',pb,'#f43f5e']].forEach(([L,p,c])=>{
+    repCtx.beginPath(); repCtx.arc(p.x,p.y,9,0,Math.PI*2); repCtx.fillStyle=c; repCtx.fill();
+    repCtx.strokeStyle='#fff'; repCtx.lineWidth=2; repCtx.stroke();
+    repCtx.fillStyle='#fff'; repCtx.font='bold 12px Hind Siliguri';
+    repCtx.fillText(L+'('+(L==='A'?repA.x:repB.x)+','+(L==='A'?repA.y:repB.y)+')',p.x+13,p.y-8);
+  });
+  const dx=repB.x-repA.x, dy=repB.y-repA.y;
+  const mag=Math.sqrt(dx*dx+dy*dy);
+  let deg=Math.atan2(dy,dx)*180/Math.PI; if(deg<0)deg+=360;
+  document.getElementById('rep-a-coord').innerText='A('+repA.x+', '+repA.y+')';
+  document.getElementById('rep-b-coord').innerText='B('+repB.x+', '+repB.y+')';
+  document.getElementById('rep-mag').innerText='|AB| = √('+dx+'² + '+dy+'²) = '+mag.toFixed(2)+' একক';
+  document.getElementById('rep-angle').innerText='θ = '+deg.toFixed(1)+'°';
+  setMath('rep-symbolic','\\vec{AB} = '+dx+'\\hat{i} '+(dy>=0?'+':'-')+' '+Math.abs(dy)+'\\hat{j}, \\quad |\\vec{AB}| = '+mag.toFixed(2));
+}
+function resetRepCanvas(){ repA={x:-4,y:2}; repB={x:4,y:-1}; drawRep(); playTone(440); }
+
+/* ============ TAB3: 15 TYPES ============ */
+const typeData=[
+ {t:'স্বাধীন ভেক্টর',e:'Free Vector',d:'যে ভেক্টরের পাদবিন্দু ইচ্ছেমতো যেকোনো বিন্দুতে নেওয়া যায়। স্থান বদলালেও মান-দিক একই থাকলে একই ভেক্টর।',m:'\\text{মান-দিক একই} \\Rightarrow \\vec{A}_1 = \\vec{A}_2',x:'বইয়ে আঁকা একই বেগ-তীর দুই জায়গায় — একই ভেক্টর।'},
+ {t:'সীমাবদ্ধ ভেক্টর',e:'Localized Vector',d:'যে ভেক্টরের পাদবিন্দু নির্দিষ্ট বিন্দুতে স্থির থাকে, সরানো যায় না।',m:'\\text{পাদবিন্দু } O \\text{ স্থির}',x:'মূলবিন্দু O থেকে আঁকা অবস্থান ভেক্টর \\vec{r} সীমাবদ্ধ।'},
+ {t:'সমপ্রারম্ভিক ভেক্টর',e:'Co-initial Vector',d:'দুই বা ততোধিক ভেক্টরের পাদবিন্দু একই বিন্দু হলে তাদের সমপ্রারম্ভিক বলে।',m:'\\text{একই } O \\text{ থেকে } \\vec{A}, \\vec{B}, \\vec{C}',x:'এক বিন্দু থেকে বল, বেগ, সরণ — তিনটিই সমপ্রারম্ভিক হতে পারে।'},
+ {t:'সমান ভেক্টর',e:'Equal Vector',d:'একই জাতীয় দুটি ভেক্টরের মান সমান ও দিক একই হলে সমান ভেক্টর।',m:'|\\vec{A}|=|\\vec{B}|, \\; \\theta=0^\\circ \\Rightarrow \\vec{A}=\\vec{B}',x:'দুটি ৫ N পূর্বমুখী বল পরস্পর সমান।'},
+ {t:'বিপরীত ভেক্টর',e:'Negative Vector',d:'মান সমান কিন্তু দিক পরস্পর বিপরীত (১৮০°) হলে একে অন্যের বিপরীত ভেক্টর।',m:'\\vec{B} = -\\vec{A}',x:'পূর্বে ৫ N ও পশ্চিমে ৫ N — একে অন্যের বিপরীত।'},
+ {t:'সদৃশ ভেক্টর',e:'Like Vector',d:'একই জাতীয়, দিক একই কিন্তু মান অসমান হলে সদৃশ ভেক্টর।',m:'\\text{দিক একই, } |\\vec{A}| \\neq |\\vec{B}|',x:'$3\\hat{i}$ ও $5\\hat{i}$ সদৃশ কিন্তু সমান নয়।'},
+ {t:'বিসদৃশ ভেক্টর',e:'Unlike Vector',d:'একই জাতীয়, মান অসমান এবং দিক বিপরীতমুখী হলে বিসদৃশ ভেক্টর।',m:'\\text{দিক বিপরীত, } |\\vec{A}| \\neq |\\vec{B}|',x:'$4\\hat{i}$ ও $-7\\hat{i}$ বিসদৃশ।'},
+ {t:'সমরেখ ভেক্টর',e:'Collinear Vector',d:'দুই বা ততোধিক ভেক্টর একই সরলরেখা বরাবর বা পরস্পর সমান্তরালে ক্রিয়া করলে সমরেখ।',m:'\\vec{A} \\parallel \\vec{B}',x:'একই রাস্তায় চলা সব গাড়ির বেগ সমরেখ।'},
+ {t:'সঠিক ভেক্টর',e:'Proper Vector',d:'যেসব ভেক্টরের মান অশূন্য (শূন্য নয়), তারাই সঠিক ভেক্টর।',m:'|\\vec{A}| \\neq 0',x:'প্রায় সব বাস্তব বল, বেগ, সরণই সঠিক ভেক্টর।'},
+ {t:'শূন্য ভেক্টর',e:'Null Vector',d:'যে ভেক্টরের মান শূন্য। পাদবিন্দু ও শীর্ষবিন্দু একই বিন্দুতে মিলে যায়, দিক অনির্ণেয়।',m:'\\vec{0}, \\quad |\\vec{0}| = 0',x:'স্থির বস্তুর সরণ ও বেগ শূন্য ভেক্টর।'},
+ {t:'একক ভেক্টর',e:'Unit Vector',d:'যে ভেক্টরের মান ১ একক। যেকোনো ভেক্টরকে তার মান দিয়ে ভাগ করলে দিক বরাবর একক ভেক্টর পাওয়া যায়। একক-মাত্রাহীন।',m:'\\hat{a} = \\dfrac{\\vec{A}}{|\\vec{A}|}, \\; |\\hat{a}|=1',x:'$\\vec{A}=3\\hat{i}+4\\hat{j} \\Rightarrow \\hat{a}=0.6\\hat{i}+0.8\\hat{j}$'},
+ {t:'আয়ত একক ভেক্টর',e:'Rectangular Unit Vector',d:'ত্রিমাত্রিক কার্তেসীয় ব্যবস্থায় X, Y, Z অক্ষ বরাবর আদর্শ একক ভেক্টর।',m:'\\hat{i}, \\hat{j}, \\hat{k}',x:'$\\vec{r}=x\\hat{i}+y\\hat{j}+z\\hat{k}$'},
+ {t:'বিপ্রতীপ ভেক্টর',e:'Reciprocal Vector',d:'একই দিকের দুটি সমান্তরাল ভেক্টরের একটির মান অপরটির গুণাত্মক বিপরীত (1/মান) হলে বিপ্রতীপ।',m:'|\\vec{B}| = \\dfrac{1}{|\\vec{A}|}, \\; \\text{দিক একই}',x:'$\\vec{A}=7\\hat{i} \\Rightarrow \\vec{B}=\\frac{1}{7}\\hat{i}$'},
+ {t:'পোলার ভেক্টর',e:'Polar Vector',d:'যাদের নির্দিষ্ট প্রয়োগবিন্দু বা সরলরৈখিক অভিমুখ থাকে — সরাসরি রৈখিক ক্রিয়া।',m:'\\text{রৈখিক ক্রিয়া: } \\vec{F}, \\vec{s}, \\vec{v}',x:'বল, সরণ, বেগ, ভরবেগ পোলার ভেক্টর।'},
+ {t:'অক্ষীয় ভেক্টর',e:'Axial Vector',d:'ঘূর্ণন-সংশ্লিষ্ট ভেক্টর যা ঘূর্ণন অক্ষ বরাবর ক্রিয়া করে; দিক ডানহাতি স্ক্রু নিয়মে নির্ধারিত।',m:'\\vec{\\omega}, \\vec{\\alpha}, \\vec{\\tau} \\; (\\text{ডানহাতি স্ক্রু})',x:'কৌণিক বেগ, টর্ক অক্ষীয় ভেক্টর।'},
+];
+let curType=0;
+function initTypeGrid(){
+  const g=document.getElementById('type-grid'); g.innerHTML='';
+  typeData.forEach((t,i)=>{
+    const b=document.createElement('button');
+    b.id='type-card-'+i; b.className='type-card text-left p-3 rounded-xl bg-slate-900/70 border border-slate-800 hover:border-purple-500/50 transition';
+    b.innerHTML='<div class="flex items-center gap-2"><span class="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-300 text-xs font-bold flex items-center justify-center font-mono">'+banglaNum(i+1)+'</span><span class="font-bold text-white text-[13px]">'+t.t+'</span></div><div class="text-[11px] font-mono text-slate-500 mt-0.5 ml-8">'+t.e+'</div>';
+    b.onclick=()=>selectType(i);
+    g.appendChild(b);
+  });
+  selectType(0);
+}
+function filterTypes(){
+  const q=document.getElementById('type-search').value.trim();
+  typeData.forEach((t,i)=>{
+    const el=document.getElementById('type-card-'+i);
+    if(!el) return;
+    const hay=(t.t+' '+t.e+' '+t.d).toLowerCase();
+    el.classList.toggle('hidden', q!=='' && !hay.includes(q.toLowerCase()));
+  });
+}
+function selectType(i){ curType=i; playTone(520,'sine',0.07);
+  document.querySelectorAll('.type-card').forEach(c=>c.classList.remove('active'));
+  const el=document.getElementById('type-card-'+i); if(el) el.classList.add('active');
+  const t=typeData[i];
+  document.getElementById('type-detail-title').innerText=t.t;
+  document.getElementById('type-detail-num').innerText=(i+1)+' / ১৫ • '+t.e;
+  document.getElementById('type-detail-def').innerText=t.d;
+  setMath('type-detail-math',t.m);
+  document.getElementById('type-detail-ex').innerHTML='<b class="text-slate-300">উদাহরণ:</b> '+t.x;
+  renderAllKaTeX(); drawTypeCanvas();
+}
+function stepType(d){ selectType((curType+d+typeData.length)%typeData.length); }
+let typeCanvas,typeCtx;
+function initTypeCanvas(){
+  typeCanvas=document.getElementById('typeCanvas'); if(!typeCanvas) return;
+  typeCtx=typeCanvas.getContext('2d'); if(!typeCtx) return;
+  const dpr=window.devicePixelRatio||1;
+  const r=typeCanvas.getBoundingClientRect();
+  typeCanvas.width=(r.width*dpr)||640;
+  typeCanvas.height=300*dpr||300;
+  typeCtx.scale(dpr,dpr);
+  drawTypeCanvas();
+}
+function drawTypeCanvas(){
+  if(!typeCtx) return;
+  const W=typeCanvas.width/(window.devicePixelRatio||1), H=typeCanvas.height/(window.devicePixelRatio||1);
+  const cx=W/2, cy=H/2;
+  typeCtx.clearRect(0,0,W,H);
+  typeCtx.strokeStyle='rgba(30,41,59,.5)'; typeCtx.lineWidth=1;
+  for(let x=0;x<W;x+=28){typeCtx.beginPath();typeCtx.moveTo(x,0);typeCtx.lineTo(x,H);typeCtx.stroke();}
+  for(let y=0;y<H;y+=28){typeCtx.beginPath();typeCtx.moveTo(0,y);typeCtx.lineTo(W,y);typeCtx.stroke();}
+  const label=(x,y,txt,c='#e2e8f0')=>{typeCtx.fillStyle=c;typeCtx.font='bold 12px Hind Siliguri';typeCtx.fillText(txt,x,y);};
+  const dot=(x,y,c='#fff')=>{typeCtx.beginPath();typeCtx.arc(x,y,5,0,Math.PI*2);typeCtx.fillStyle=c;typeCtx.fill();typeCtx.strokeStyle='#0b0f1a';typeCtx.lineWidth=1.5;typeCtx.stroke();};
+  switch(curType){
+    case 0: drawArrow(typeCtx,cx-180,cy-40,cx-60,cy-40,'#06b6d4',3.5); dot(cx-180,cy-40,'#06b6d4'); label(cx-170,cy-55,'A₁ (এখানে)');
+            drawArrow(typeCtx,cx+60,cy+40,cx+180,cy+40,'#06b6d4',3.5); dot(cx+60,cy+40,'#06b6d4'); label(cx+70,cy+25,'A₂ (ওখানে)'); label(cx-40,cy+90,'একই মান-দিক → একই ভেক্টর','#67e8f9'); break;
+    case 1: drawArrow(typeCtx,cx,cy,cx+150,cy-60,'#f59e0b',4); dot(cx,cy,'#fff'); label(cx-10,cy+20,'O (স্থির)'); label(cx+120,cy-70,'r (সরানো যাবে না)','#fbbf24'); break;
+    case 2: dot(cx-120,cy+60,'#fff'); label(cx-130,cy+85,'O (একই পাদবিন্দু)');
+            drawArrow(typeCtx,cx-120,cy+60,cx+40,cy+60,'#06b6d4',3); label(cx-40,cy+48,'A','#67e8f9');
+            drawArrow(typeCtx,cx-120,cy+60,cx-20,cy-50,'#8b5cf6',3); label(cx-30,cy-45,'B','#c4b5fd');
+            drawArrow(typeCtx,cx-120,cy+60,cx+140,cy-10,'#10b981',3); label(cx+100,cy-25,'C','#6ee7b7'); break;
+    case 3: drawArrow(typeCtx,cx-180,cy-30,cx-60,cy-30,'#06b6d4',3.5); label(cx-150,cy-45,'A','#67e8f9');
+            drawArrow(typeCtx,cx+20,cy+30,cx+140,cy+30,'#06b6d4',3.5); label(cx+50,cy+15,'B','#67e8f9');
+            label(cx-60,cy+90,'|A| = |B|, দিক একই → A = B','#6ee7b7'); break;
+    case 4: drawArrow(typeCtx,cx-160,cy,cx-40,cy,'#06b6d4',3.5); label(cx-130,cy-15,'A','#67e8f9');
+            drawArrow(typeCtx,cx+140,cy,cx+20,cy,'#f43f5e',3.5); label(cx+60,cy-15,'B = −A','#fda4af');
+            label(cx-60,cy+50,'মান সমান, কোণ 180°','#fda4af'); break;
+    case 5: drawArrow(typeCtx,cx-170,cy-20,cx-90,cy-20,'#06b6d4',3); label(cx-160,cy-35,'ছোট A','#67e8f9');
+            drawArrow(typeCtx,cx-170,cy+40,cx+30,cy+40,'#06b6d4',4); label(cx-160,cy+65,'বড় B (একই দিক)','#67e8f9');
+            label(cx+60,cy+10,'সদৃশ: দিক একই','#6ee7b7'); break;
+    case 6: drawArrow(typeCtx,cx-170,cy-20,cx+10,cy-20,'#06b6d4',4); label(cx-150,cy-35,'B (বড়, ডানে)');
+            drawArrow(typeCtx,cx+130,cy+40,cx+60,cy+40,'#f43f5e',3); label(cx+60,cy+60,'A (ছোট, বামে)');
+            label(cx-60,cy+90,'বিসদৃশ: মান ভিন্ন + বিপরীত','#fda4af'); break;
+    case 7: typeCtx.setLineDash([5,5]); typeCtx.strokeStyle='#475569'; typeCtx.beginPath(); typeCtx.moveTo(40,cy); typeCtx.lineTo(W-40,cy); typeCtx.stroke(); typeCtx.setLineDash([]);
+            drawArrow(typeCtx,cx-180,cy-12,cx-40,cy-12,'#06b6d4',3); drawArrow(typeCtx,cx+20,cy+12,cx+160,cy+12,'#8b5cf6',3);
+            label(cx-40,cy-60,'সমরেখ: একই রেখা / সমান্তরাল','#c4b5fd'); break;
+    case 8: drawArrow(typeCtx,cx-120,cy,cx+120,cy,'#10b981',4); label(cx-20,cy-20,'|A| ≠ 0 → সঠিক ভেক্টর','#6ee7b7'); dot(cx-120,cy,'#10b981'); dot(cx+120,cy,'#10b981'); break;
+    case 9: dot(cx,cy,'#f43f5e'); typeCtx.beginPath(); typeCtx.arc(cx,cy,12,0,Math.PI*2); typeCtx.strokeStyle='#f43f5e'; typeCtx.stroke();
+            label(cx-40,cy+40,'পাদবিন্দু = শীর্ষবিন্দু','#fda4af'); label(cx-30,cy-25,'0 (দিক নেই)','#fff'); break;
+    case 10: typeCtx.beginPath(); typeCtx.arc(cx,cy,80,0,Math.PI*2); typeCtx.strokeStyle='rgba(139,92,246,.4)'; typeCtx.setLineDash([4,4]); typeCtx.stroke(); typeCtx.setLineDash([]);
+             drawArrow(typeCtx,cx,cy,cx+80,cy,'#8b5cf6',4); label(cx+20,cy-15,'â (|â| = 1)','#c4b5fd'); dot(cx,cy,'#fff'); label(cx-10,cy+20,'O'); break;
+    case 11: dot(cx,cy,'#fff');
+             drawArrow(typeCtx,cx,cy,cx-90,cy+80,'#06b6d4',3); label(cx-105,cy+100,'î (X)','#67e8f9');
+             drawArrow(typeCtx,cx,cy,cx+140,cy,'#8b5cf6',3); label(cx+145,cy+4,'ĵ (Y)','#c4b5fd');
+             drawArrow(typeCtx,cx,cy,cx,cy-120,'#10b981',3); label(cx+8,cy-115,'k̂ (Z)','#6ee7b7'); break;
+    case 12: drawArrow(typeCtx,cx-180,cy-30,cx+20,cy-30,'#f59e0b',5); label(cx-170,cy-50,'A = 7î (লম্বা)','#fbbf24');
+             drawArrow(typeCtx,cx-180,cy+50,cx-150,cy+50,'#06b6d4',4); label(cx-145,cy+35,'B = ⅐î (খাটো)','#67e8f9');
+             label(cx-40,cy+90,'একই দিক, মান বিপরীত','#e2e8f0'); break;
+    case 13: drawArrow(typeCtx,cx-150,cy,cx+150,cy,'#06b6d4',4); label(cx-20,cy-15,'F / s / v (সরলরেখায়)','#67e8f9'); dot(cx-150,cy,'#fff'); break;
+    default: typeCtx.beginPath(); typeCtx.arc(cx,cy-10,60,0.4,Math.PI*2-0.4); typeCtx.strokeStyle='#8b5cf6'; typeCtx.lineWidth=3; typeCtx.stroke();
+             drawArrow(typeCtx,cx+55,cy-35,cx+75,cy-15,'#8b5cf6',3);
+             drawArrow(typeCtx,cx,cy+80,cx,cy-100,'#f59e0b',3.5); label(cx+10,cy-90,'ω / τ (অক্ষ বরাবর)','#fbbf24');
+             label(cx-90,cy+90,'ডানহাতি স্ক্রু নিয়ম','#c4b5fd'); break;
+  }
+}
+
+/* ============ TAB4: QUIZ ============ */
+const basicsQuiz=[
+ {topic:'ক্লাসরুম প্রশ্ন ১',q:'একটি ভেক্টরের আদিবিন্দু ও শেষবিন্দু একই হলে তাকে কী বলে?',o:['সঠিক ভেক্টর','শূন্য / নাল ভেক্টর ($\\vec{0}$)','একক ভেক্টর','বিপ্রতীপ ভেক্টর'],a:1,e:'পাদবিন্দু ও শীর্ষবিন্দু একই স্থানে মিলে গেলে মান শূন্য হয় — সংজ্ঞানুযায়ী শূন্য ভেক্টর, দিক অনির্ণেয়।'},
+ {topic:'ক্লাসরুম প্রশ্ন ২',q:'$\\vec{P} = -10\\hat{j}$ হলে এর একটি বিপ্রতীপ ভেক্টর কোনটি?',o:['$10\\hat{j}$','$-10\\hat{j}$','$\\frac{1}{10}\\hat{j}$','$ -\\frac{1}{10}\\hat{j}$'],a:3,e:'বিপ্রতীপ = একই দিক + মানের গুণাত্মক বিপরীত। $\\vec{P}$-এর দিক $-\\hat{j}$, মান ১০। তাই $\\frac{1}{10}$ মানের একই দিক: $-\\frac{1}{10}\\hat{j}$।'},
+ {topic:'ক্লাসরুম প্রশ্ন ৩',q:'দুটি সমান ভেক্টরের মধ্যবর্তী কোণ কত?',o:['$90^\\circ$','$180^\\circ$','$0^\\circ$','$45^\\circ$'],a:2,e:'সমান ভেক্টরের দিক একই — মধ্যবর্তী কোণ $0^\\circ$।'},
+ {topic:'ক্লাসরুম প্রশ্ন ৪',q:'একক ভেক্টরের একক বা মাত্রা থাকে কি?',o:['হ্যাঁ, সর্বদা থাকে','না — অনুপাত বলে একক-মাত্রাহীন','শুধু মাত্রা থাকে','শুধু একক থাকে'],a:1,e:'একক ভেক্টর $\\hat{a}=\\vec{A}/|\\vec{A}|$ — সমজাতীয় রাশির অনুপাত, তাই একক ও মাত্রা উভয়ই নেই।'},
+ {topic:'বোর্ড স্ট্যান্ডার্ড',q:'কোনটি স্কেলার রাশি?',o:['সরণ','ত্বরণ','তড়িৎ প্রবাহ','টর্ক'],a:2,e:'তড়িৎ প্রবাহের দিক থাকলেও ভেক্টর যোগের সূত্র মানে না — তাই স্কেলার। বাকিগুলো ভেক্টর।'},
+ {topic:'বোর্ড স্ট্যান্ডার্ড',q:'$\\vec{A}=3\\hat{i}+4\\hat{j}$ হলে $|\\vec{A}|$ ও $\\hat{a}$ কোনটি?',o:['$5$; $0.6\\hat{i}+0.8\\hat{j}$','$7$; $3\\hat{i}+4\\hat{j}$','$25$; $\\hat{i}+\\hat{j}$','$1$; $3\\hat{i}$'],a:0,e:'$|A|=\\sqrt{9+16}=5$। $\\hat{a}=(3\\hat{i}+4\\hat{j})/5=0.6\\hat{i}+0.8\\hat{j}$।'},
+ {topic:'বোর্ড স্ট্যান্ডার্ড',q:'নিচের কোন জোড়াটি পরস্পরের বিপরীত ভেক্টর?',o:['$2\\hat{i}$ ও $3\\hat{i}$','$5\\hat{j}$ ও $-5\\hat{j}$','$4\\hat{i}$ ও $4\\hat{j}$','$\\hat{i}$ ও $\\hat{i}$'],a:1,e:'মান সমান (৫) + দিক বিপরীত (১৮০°) — শুধু $5\\hat{j}$ ও $-5\\hat{j}$ শর্ত মেটায়।'},
+ {topic:'বোর্ড স্ট্যান্ডার্ড',q:'কোনটি অক্ষীয় ভেক্টরের উদাহরণ?',o:['সরণ','বেগ','কৌণিক বেগ ($\\vec{\\omega}$)','বল'],a:2,e:'ঘূর্ণন অক্ষ বরাবর + ডানহাতি স্ক্রু নিয়ম — কৌণিক বেগ, টর্ক অক্ষীয়। বল/সরণ/বেগ পোলার।'},
+];
+let bqIndex=0, basicsScore=0, bqStarted=false, bqAnswers=new Array(basicsQuiz.length).fill(null);
+function startBasicsQuiz(){
+  bqStarted=true;
+  document.getElementById('quiz-start-screen').classList.add('hidden');
+  document.getElementById('quiz-active-container').classList.remove('hidden');
+  bqIndex=0; initBasicsPalette(); loadBasicsQ(); playTone(520,'sine',0.15);
+}
+function initBasicsPalette(){
+  const p=document.getElementById('quiz-palette'); p.innerHTML='';
+  basicsQuiz.forEach((_,i)=>{
+    const b=document.createElement('button');
+    b.id='bpal-'+i; b.className='q-palette-btn p-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 font-bold'+(i===bqIndex?' active':'');
+    b.innerText=i+1; b.onclick=()=>{bqIndex=i; loadBasicsQ();};
+    p.appendChild(b);
+  });
+}
+function loadBasicsQ(){
+  if(!document.getElementById('q-question')) return; // summary screen active — palette is inert
+  const q=basicsQuiz[bqIndex];
+  document.getElementById('q-topic-badge').innerText='টপিক: '+q.topic;
+  document.getElementById('q-number').innerText='প্রশ্ন '+banglaNum(bqIndex+1)+'/'+banglaNum(basicsQuiz.length);
+  document.getElementById('quiz-progress-text').innerText='প্রশ্ন '+banglaNum(bqIndex+1)+'/'+banglaNum(basicsQuiz.length);
+  document.getElementById('q-question').innerHTML=q.q;
+  basicsQuiz.forEach((_,i)=>{const b=document.getElementById('bpal-'+i); if(b){b.classList.remove('active'); if(i===bqIndex)b.classList.add('active');}});
+  const box=document.getElementById('q-options'); box.innerHTML='';
+  const done=bqAnswers[bqIndex]!==null;
+  q.o.forEach((opt,i)=>{
+    const b=document.createElement('button');
+    let cls='w-full p-3.5 rounded-xl border transition text-left flex items-center justify-between ';
+    if(!done){ cls+='bg-slate-900 border-slate-800 hover:border-pink-500/50 text-slate-200 cursor-pointer'; b.onclick=()=>answerBasics(i); }
+    else if(i===q.a) cls+='bg-emerald-950/80 border-emerald-500 text-emerald-300';
+    else if(i===bqAnswers[bqIndex]) cls+='bg-rose-950/80 border-rose-500 text-rose-300';
+    else cls+='bg-slate-900/60 border-slate-800/60 text-slate-500 opacity-60';
+    b.className=cls;
+    b.innerHTML='<span><b class="text-cyan-400 mr-2">'+String.fromCharCode(65+i)+'.</b> '+opt+'</span><i class="fa-regular '+(done&&i===q.a?'fa-circle-check text-emerald-400':'fa-circle text-slate-600')+'"></i>';
+    box.appendChild(b);
+  });
+  const ex=document.getElementById('q-explanation');
+  if(done){
+    ex.innerHTML='<b>💡 ব্যাখ্যা:</b> '+q.e; ex.classList.remove('hidden');
+    document.getElementById('q-feedback').innerHTML=bqAnswers[bqIndex]===q.a?'<span class="text-emerald-400 font-bold">🎉 সঠিক! (+১)</span>':'<span class="text-rose-400 font-bold">❌ ভুল — ব্যাখ্যা দেখো।</span>';
+  } else { ex.classList.add('hidden'); document.getElementById('q-feedback').innerText='সঠিক উত্তর বেছে নাও'; }
+  renderAllKaTeX();
+}
+function answerBasics(i){
+  if(bqAnswers[bqIndex]!==null) return;
+  bqAnswers[bqIndex]=i;
+  const q=basicsQuiz[bqIndex], pb=document.getElementById('bpal-'+bqIndex);
+  if(i===q.a){ playTone(660,'sine',0.2); if(window.confetti) confetti({particleCount:60,spread:65,origin:{y:.6}}); if(pb)pb.classList.add('correct'); }
+  else { playTone(220,'sawtooth',0.3); if(pb)pb.classList.add('wrong'); }
+  const c=bqAnswers.filter((a,ix)=>a===basicsQuiz[ix].a).length;
+  basicsScore=c;
+  refreshBankScore();
+  document.getElementById('quiz-correct-count').innerText=banglaNum(c)+' টি';
+  loadBasicsQ();
+}
+function nextBasicsQ(){
+  if(bqIndex<basicsQuiz.length-1){ bqIndex++; loadBasicsQ(); }
+  else showBasicsSummary();
+}
+function prevBasicsQ(){ if(bqIndex>0){ bqIndex--; loadBasicsQ(); } }
+function showBasicsSummary(){
+  const c=bqAnswers.filter((a,i)=>a===basicsQuiz[i].a).length, pct=Math.round(c/basicsQuiz.length*100);
+  document.getElementById('quiz-card').innerHTML='<div class="text-center py-8 space-y-4"><div class="w-16 h-16 mx-auto rounded-full bg-gradient-to-tr from-amber-400 to-pink-500 flex items-center justify-center text-3xl text-white"><i class="fa-solid fa-award"></i></div><h3 class="text-2xl font-bold text-white">কুইজ সম্পন্ন! 🎉</h3><div class="grid grid-cols-3 gap-3 max-w-md mx-auto font-mono"><div class="bg-slate-900 p-3 rounded-xl border border-brand-border"><div class="text-xs text-slate-400">স্কোর</div><div class="text-xl font-bold text-cyan-300">'+banglaNum(c)+'/'+banglaNum(basicsQuiz.length)+'</div></div><div class="bg-slate-900 p-3 rounded-xl border border-brand-border"><div class="text-xs text-slate-400">সঠিক</div><div class="text-xl font-bold text-emerald-400">'+banglaNum(c)+' টি</div></div><div class="bg-slate-900 p-3 rounded-xl border border-brand-border"><div class="text-xs text-slate-400">নির্ভুলতা</div><div class="text-xl font-bold text-amber-400">'+pct+'%</div></div></div><button onclick="location.reload()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-brand-purple to-brand-cyan text-white font-bold"><i class="fa-solid fa-rotate-left mr-2"></i>আবার দাও</button></div>';
+  if(window.confetti) confetti({particleCount:120,spread:80,origin:{y:.6}});
+}
+
+/* ============ TAB5: QUESTION BANK DATA (L01) ============ */
+const bankGyanData=[
+ {t:'ভেক্টর',b:'',q:'ভেক্টর কী?',a:'যেসব ভৌত রাশির মান ও দিক উভয়ই আছে এবং যা ভেক্টর যোগসূত্র (ত্রিভুজ/সামান্তরিক) মেনে চলে, তাকে ভেক্টর বলে।'},
+ {t:'ভেক্টর',b:'',q:'ভেক্টর রাশি কী?',a:'সম্পূর্ণ প্রকাশে মান ও দিক উভয়ের প্রয়োজন হয় এমন ভৌত রাশিই ভেক্টর রাশি; যেমন সরণ, বেগ, বল।'},
+ {t:'ভেক্টর',b:'',q:'স্কেলার রাশি কী?',a:'সম্পূর্ণ প্রকাশে কেবল মানের প্রয়োজন হয়, দিকের নয়; যেমন ভর, সময়, কাজ।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’২৩; য. বো. ’২২',q:'একক ভেক্টর কাকে বলে?',a:'যে ভেক্টরের মান ১ একক: $\\hat{a} = \\vec{A}/|\\vec{A}|$। এটি শুধু দিক নির্দেশ করে, একক-মাত্রাহীন।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’২৪; রা. বো. ’২৪',q:'অবস্থান ভেক্টর কাকে বলে?',a:'মূলবিন্দু $O(0,0,0)$ থেকে $P(x,y,z)$ বিন্দুর ভেক্টর $\\vec{r} = x\\hat{i}+y\\hat{j}+z\\hat{k}$-কে অবস্থান ভেক্টর বলে।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’২১; চ. বো. ’২৫',q:'নাল বা শূন্য ভেক্টর কাকে বলে?',a:'যে ভেক্টরের মান শূন্য ($\\vec{0}$); পাদবিন্দু ও শীর্ষবিন্দু একই বিন্দুতে মিলে যায়, দিক অনির্ণেয়।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’২৪; চ. বো. ’২৫',q:'আয়ত একক ভেক্টর কী?',a:'$X, Y, Z$ অক্ষ বরাবর আদর্শ একক ভেক্টর $\\hat{i}, \\hat{j}, \\hat{k}$-কে আয়ত একক ভেক্টর বলে।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’২৩; সি. বো. ’২৩',q:'সমতলীয় ভেক্টরের সংজ্ঞা দাও।',a:'দুই বা ততোধিক ভেক্টর একই সমতলে (বা সমান্তরাল তলে) অবস্থান করলে তাদের সমতলীয় ভেক্টর বলে।'},
+ {t:'বিশেষ ভেক্টর',b:'চি. বো. ’২২; ব. বো. ’২১',q:'সরণ ভেক্টর কাকে বলে?',a:'আদি অবস্থান থেকে শেষ অবস্থানের পরিবর্তন $\\Delta\\vec{r} = \\vec{r}_2-\\vec{r}_1$-কে সরণ ভেক্টর বলে।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’১৬',q:'ব্যাসার্ধ ভেক্টর কী?',a:'ঘূর্ণন কেন্দ্র/মূলবিন্দু থেকে ঘূর্ণায়মান বস্তুর অবস্থান ভেক্টরকে ব্যাসার্ধ ভেক্টর বলে।'},
+ {t:'বিশেষ ভেক্টর',b:'য. বো. ’১৭; ব. বো. ’২২',q:'স্বাধীন ভেক্টর কী?',a:'যে ভেক্টরের পাদবিন্দু ইচ্ছেমতো যেকোনো বিন্দুতে নেওয়া যায়; মান-দিক ঠিক রেখে স্থানান্তরযোগ্য।'},
+ {t:'বিশেষ ভেক্টর',b:'দি. বো. ’২২',q:'সদৃশ ভেক্টর কী?',a:'একই জাতীয়, দিক একই কিন্তু মান অসমান হতে পারে এমন ভেক্টর; যেমন $3\\hat{i}$ ও $5\\hat{i}$।'},
+ {t:'বিশেষ ভেক্টর',b:'য. বো. ’২৩',q:'বিসদৃশ ভেক্টর কী?',a:'একই জাতীয়, মান অসমান এবং দিক বিপরীতমুখী ভেক্টর; যেমন $4\\hat{i}$ ও $-7\\hat{i}$।'},
+ {t:'বিশেষ ভেক্টর',b:'বি. বো. ’২৫',q:'সমরেখ ভেক্টর কী?',a:'একই সরলরেখা বরাবর বা পরস্পর সমান্তরালে ক্রিয়াশীল ভেক্টরকে সমরেখ ভেক্টর বলে।'},
+ {t:'বিশেষ ভেক্টর',b:'য. বো. ’১৯; কু. বো. ’২৪',q:'সীমাবদ্ধ ভেক্টর কাকে বলে?',a:'যে ভেক্টরের পাদবিন্দু নির্দিষ্ট বিন্দুতে স্থির থাকে; যেমন মূলবিন্দু-ভিত্তিক অবস্থান ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'',q:'ঋণাত্মক ভেক্টর কী?',a:'মান সমান কিন্তু দিক $180^\\circ$ বিপরীত ভেক্টর; $\\vec{B} = -\\vec{A}$।'},
+ {t:'বিশেষ ভেক্টর',b:'কু. বো. ’২৩; রা. বো. ’১৯',q:'বিপ্রতীপ ভেক্টর কী?',a:'দিক একই রেখে মান গুণাত্মক বিপরীত ($1/|A|$) ভেক্টর; যেমন $7\\hat{i}$-এর বিপ্রতীপ $\\frac{1}{7}\\hat{i}$।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’২২',q:'সমান ভেক্টর কী?',a:'একই জাতীয়, মান সমান ও দিক একই হলে সমান ভেক্টর: $|\\vec{A}|=|\\vec{B}|$, $\\theta=0^\\circ$।'}
+];
+const bankOnuData=[
+ {t:'ভেক্টর প্রকাশ',b:'সি. বো. ’১৫',q:'ভেক্টরের মান কখন ঋণাত্মক হয় এবং কেন? ব্যাখ্যা করো।',a:'ভেক্টরের মান (দৈর্ঘ্য) কখনো ঋণাত্মক হয় না; মান সর্বদা অঋণাত্মক। ঋণ চিহ্ন কেবল বিপরীত দিক বোঝায়।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’২১',q:'“আয়ত একক ভেক্টরের দিক নির্দিষ্ট হলেও একক ভেক্টরের দিক নির্দিষ্ট নয়”— ব্যাখ্যা করো।',a:'$\\hat{i},\\hat{j},\\hat{k}$ সর্বদা অক্ষ বরাবর স্থির; কিন্তু সাধারণ একক ভেক্টর $\\hat{a}$ মূল ভেক্টরের যেকোনো দিকেই হতে পারে।'},
+ {t:'বিশেষ ভেক্টর',b:'দি. বো. ’২৩',q:'একটি বিপ্রতীপ ভেক্টরকে সমরেখ ভেক্টর বলা যাবে কি? ব্যাখ্যা করো।',a:'হ্যাঁ; বিপ্রতীপ ভেক্টর মূল ভেক্টরের সমান্তরাল ও একই দিকমুখী, তাই সমরেখ ভেক্টরের শর্ত পূরণ করে।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’২১',q:'বিপরীত ও বিপ্রতীপ ভেক্টরের মধ্যবর্তী কোণ প্রসঙ্গে ব্যাখ্যা করো।',a:'বিপরীত ভেক্টর জোড়ার কোণ সর্বদা $180^\\circ$; বিপ্রতীপ জোড়ার কোণ সর্বদা $0^\\circ$ — প্রতিটি ক্ষেত্রে কোণ নির্দিষ্ট।'},
+ {t:'বিশেষ ভেক্টর',b:'চ. বো. ’২১',q:'সমান ভেক্টর, সমান্তরাল ভেক্টর কি-না? ব্যাখ্যা করো।',a:'হ্যাঁ; সমান ভেক্টরের দিক একই, তাই তারা পরস্পর সমান্তরাল (সদৃশ ও সমরেখও বটে)।'},
+ {t:'বিশেষ ভেক্টর',b:'য. বো. ’২১',q:'$\\hat{i}$ ও $\\hat{j}$ এর মধ্যবর্তী কোণ $90^\\circ$ এর চেয়ে কম হওয়া সম্ভব নয়— ব্যাখ্যা করো।',a:'$\\hat{i},\\hat{j}$ সংজ্ঞায়ত $X,Y$ অক্ষ বরাবর; অক্ষদ্বয় পরস্পর লম্ব, তাই কোণ সর্বদা $90^\\circ$।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’১৬; সি. বো. ’২১',q:'নাল বা শূন্য ভেক্টরের কোনো নির্দিষ্ট দিক নেই কেন?',a:'আদিবিন্দু ও শেষবিন্দু একই বিন্দুতে মিলে যাওয়ায় দিক নির্ধারণের কোনো রেখাংশই থাকে না।'},
+ {t:'বিশেষ ভেক্টর',b:'দি. বো. ’২৪',q:'$\\vec{r} = 5\\hat{i} + 3\\hat{j}$ একটি সীমাবদ্ধ ভেক্টর— ব্যাখ্যা করো।',a:'এটি মূলবিন্দু-ভিত্তিক অবস্থান ভেক্টর; পাদবিন্দু $O$-তে স্থির বলে সীমাবদ্ধ।'},
+ {t:'বিশেষ ভেক্টর',b:'কু. বো. ’২২; চ. বো. ’২৪',q:'অবস্থান ভেক্টর একটি সীমাবদ্ধ ভেক্টর— ব্যাখ্যা করো।',a:'অবস্থান ভেক্টর সর্বদা প্রসঙ্গ কাঠামোর মূলবিন্দু থেকে আঁকতে হয় — পাদবিন্দু সরানো যায় না।'},
+ {t:'বিশেষ ভেক্টর',b:'সি. বো. ’১৫',q:'স্বাধীন ভেক্টরের পাদবিন্দু মূল বিন্দুতে নয় কেন? ব্যাখ্যা করো।',a:'স্বাধীন ভেক্টরের পাদবিন্দু ইচ্ছেমতো যেকোনো বিন্দুতে নেওয়া যায়; মূলে রাখা বাধ্যতামূলক নয়।'},
+ {t:'বিশেষ ভেক্টর',b:'কু. বো. ’১৯',q:'সকল সমরেখ ভেক্টর সমান ভেক্টর নয়— ব্যাখ্যা করো।',a:'সমরেখায় দিক বিপরীত বা মান ভিন্ন হতে পারে; সমান হতে মান+দিক উভয়ই এক হতে হবে।'},
+ {t:'বিশেষ ভেক্টর',b:'',q:'ব্যাসার্ধ ভেক্টর বলতে কী বুঝ?',a:'ঘূর্ণন কেন্দ্র থেকে বস্তুর তাৎক্ষণিক অবস্থান নির্দেশক ভেক্টর; বৃত্তীয় গতিতে স্পর্শক বেগের সাথে লম্ব।'}
+];
+
+const bankBoardData=[
+ {t:'ভেক্টর ও প্রকাশ',b:'রা. বো. ’২৫',q:'নিচের কোনটি ভেক্টর রাশি নয়?',o:['গ্র্যাডিয়েন্ট','ডাইভারজেন্স','সরণ','কার্ল'],a:1,e:'ডাইভারজেন্স $\\vec{\\nabla}\\cdot\\vec{V}$ একটি স্কেলার রাশি; বাকিগুলো ভেক্টর।'},
+ {t:'ভেক্টর ও প্রকাশ',b:'ম. বো. ’২৫',q:'নিচের কোনটি ভেক্টর রাশি?',o:['তড়িৎ প্রবাহ','বিভব','ক্ষুদ্র ক্ষেত্রফল','কাজ'],a:2,e:'ক্ষুদ্র ক্ষেত্রফল $d\\vec{A} = dA\\hat{n}$ একটি ভেক্টর; প্রবাহ, বিভব, কাজ স্কেলার।'},
+ {t:'ভেক্টর ও প্রকাশ',b:'ঢা. বো. ’২৪',q:'নিচের কোনটিতে সবগুলো ভেক্টর রাশি?',o:['ভর, সময়, বেগ','বিদ্যুৎ প্রবাহমাত্রা, ত্বরণ, কৌণিক ভরবেগ','চৌম্বক ক্ষেত্র, টর্ক, কৌণিক সরণ','চাপ, বল, তাপমাত্রা'],a:2,e:'শুধু গ-তে তিনটিই ভেক্টর; অন্যগুলোতে স্কেলার (ভর, প্রবাহ, চাপ) মিশ্রিত।'},
+ {t:'ভেক্টর ও প্রকাশ',b:'দি. বো. ’২১; ম. বো. ’২১',q:'স্কেলার রাশির উদাহরণ—',o:['কাজ','বল','টর্ক','কৌণিক ভরবেগ'],a:0,e:'কাজ $W = \\vec{F}\\cdot\\vec{r}$ স্কেলার; বাকিগুলো ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'চ. বো. ’২৫',q:'যেসব ভেক্টরের পাদবিন্দু অভিন্ন তাকে কী ভেক্টর বলে?',o:['অবস্থান','সঠিক','সমপ্রারম্ভিক','সমতলীয়'],a:2,e:'একই পাদবিন্দুর ভেক্টর = সমপ্রারম্ভিক (co-initial) ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'কু. বো. ’২৪; ব. বো. ’২৩',q:'কোনো ভেক্টরের পাদবিন্দু নির্দিষ্ট করা থাকলে তাকে কী বলে?',o:['সমরেখ ভেক্টর','স্বাধীন ভেক্টর','নাল ভেক্টর','সীমাবদ্ধ ভেক্টর'],a:3,e:'পাদবিন্দু স্থির = সীমাবদ্ধ (localized) ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’২১; চ. বো. ’২৪',q:'এক বিন্দুতে ক্রিয়াশীল $\\vec{P}$ ও $\\vec{P}$ এর ঋণ ভেক্টরের লব্ধির মান কত?',o:['0','1','$\\sqrt{2}P$','2P'],a:0,e:'$\\vec{P}+(-\\vec{P}) = \\vec{0}$; মান $0$।'},
+ {t:'বিশেষ ভেক্টর',b:'সি. বো. ’২৪',q:'পাদবিন্দু সুনির্দিষ্ট নয় এমন ভেক্টরকে কী বলে?',o:['সীমাবদ্ধ ভেক্টর','স্বাধীন ভেক্টর','সমরেখ ভেক্টর','নাল ভেক্টর'],a:1,e:'পাদবিন্দু ইচ্ছেমতো = স্বাধীন (free) ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'য. বো. ’২৩',q:'কোনটি সঠিক ভেক্টর নয়?',o:['একক ভেক্টর','নাল ভেক্টর','ঋণ ভেক্টর','অবস্থান ভেক্টর'],a:1,e:'সঠিক ভেক্টরে মান $\\neq 0$; নাল ভেক্টরের মান $0$।'},
+ {t:'বিশেষ ভেক্টর',b:'কু. বো. ’২৩',q:'$\\vec{A} = -5\\hat{j}$ হলে $\\vec{A}$ এর দিক কোন অক্ষ বরাবর?',o:['+X অক্ষ','+Y অক্ষ','–Y অক্ষ','–Z অক্ষ'],a:2,e:'$-\\hat{j}$ = ঋণাত্মক $Y$-অক্ষ বরাবর।'},
+ {t:'বিশেষ ভেক্টর',b:'দি. বো. ’২৩',q:'একই দিকে ক্রিয়াশীল সমজাতীয় অসমমানের দুটি ভেক্টরকে কী বলে?',o:['সমান ভেক্টর','বিপরীত ভেক্টর','সদৃশ ভেক্টর','বিসদৃশ ভেক্টর'],a:2,e:'দিক একই, মান ভিন্ন = সদৃশ (like) ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’২২',q:'$\\frac{1}{2}\\hat{i} + \\frac{1}{2}\\hat{j} + m\\hat{k}$ একটি একক ভেক্টর হলে m-এর মান কত?',o:['$\\frac{1}{\\sqrt{2}}$','$\\frac{1}{2}$','$\\frac{1}{4}$','1'],a:0,e:'$1/4+1/4+m^2=1 \\Rightarrow m^2=1/2 \\Rightarrow m=1/\\sqrt{2}$।'},
+ {t:'বিশেষ ভেক্টর',b:'য. বো. ’২২',q:'একটি বস্তু নির্দিষ্ট দিকে যে দূরত্ব অতিক্রম করে তাকে কী বলে?',o:['অবস্থান ভেক্টর','সরণ ভেক্টর','একক ভেক্টর','নাল ভেক্টর'],a:1,e:'নির্দিষ্ট দিকের দূরত্ব = সরণ ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'রা. বো. ’২১',q:'$\\hat{j} \\times (\\hat{j} \\times \\hat{k}) = ?$',o:['0','$\\hat{i}$','$\\hat{k}$','$-\\hat{k}$'],a:3,e:'ভেতরে $\\hat{j}\\times\\hat{k}=\\hat{i}$; ফলে $\\hat{j}\\times\\hat{i}=-\\hat{k}$। ⚠️ বইয়ের কী-তে খ দেওয়া; সঠিক ঘ।'},
+ {t:'বিশেষ ভেক্টর',b:'দি. বো. ’২৫',q:'যে ভেক্টরের প্রাথমিক ও চূড়ান্ত বিন্দু একই তাকে বলে—',o:['একক ভেক্টর','শূন্য ভেক্টর','অবস্থান ভেক্টর','সম ভেক্টর'],a:1,e:'আদি = শেষ $\\Rightarrow$ মান শূন্য $\\Rightarrow$ শূন্য (নাল) ভেক্টর। ⚠️ বইয়ের কী-তে ঘ দেওয়া; সঠিক খ।'},
+ {t:'বিশেষ ভেক্টর',b:'ব. বো. ’২১; কু. বো. ’১৭',q:'নিচের কোনটির দিক নির্দিষ্ট নয়?',o:['সমান ভেক্টর','বিপরীত ভেক্টর','সমান্তরাল ভেক্টর','শূন্য ভেক্টর'],a:3,e:'শূন্য ভেক্টরের আদি = শেষ বিন্দু, তাই দিক অনির্ণেয়।'},
+ {t:'বিশেষ ভেক্টর',b:'বি. বো. ’২২',q:'সমজাতীয় অসমমানের এবং বিপরীতমুখী ভেক্টরকে কী বলে?',o:['বিপরীত ভেক্টর','বিপ্রতীপ ভেক্টর','বিসদৃশ ভেক্টর','সদৃশ ভেক্টর'],a:2,e:'মান ভিন্ন + দিক বিপরীত = বিসদৃশ (unlike) ভেক্টর।'},
+ {t:'বিশেষ ভেক্টর',b:'চ. বো. ’২৩',q:'সমান ভেক্টরের বৈশিষ্ট্য — i. সমজাতীয় রাশি ii. মান সমান iii. দিক একই',o:['i ও ii','i ও iii','ii ও iii','i, ii ও iii'],a:3,e:'সমান ভেক্টরে তিনটি শর্তই লাগে।'},
+ {t:'বিশেষ ভেক্টর',b:'ঢা. বো. ’২২',q:'$\\vec{A} = \\hat{i} + \\hat{j} + \\hat{k}$ ভেক্টরটি — i. একক ii. সঠিক iii. অবস্থান',o:['i ও ii','ii ও iii','i ও iii','i, ii ও iii'],a:1,e:'$|A|=\\sqrt{3}\\neq 1$ (একক নয়); সঠিক ✓ ও অবস্থান-রূপ ✓।'}
+];
+const bankAdmData=[
+ {t:'একক ভেক্টর',b:'মেডিকেল ’২৪-২৫',q:'মান শূন্য নয় এমন ভেক্টরকে তার মান দিয়ে ভাগ করলে কি পাওয়া যায়?',o:['একক ভেক্টর','নাল ভেক্টর','সমতলীয় ভেক্টর','অবস্থান ভেক্টর'],a:0,e:'$\\hat{a} = \\vec{A}/|\\vec{A}|$ সংজ্ঞানুযায়ী একক ভেক্টর।'},
+ {t:'একক ভেক্টর',b:'রা.বি. ’১৮-১৯',q:'এমন একটি একক ভেক্টর নির্ণয় করো যা xy তলের সমান্তরাল এবং $2\\hat{i} - 2\\hat{j} + 6\\hat{k}$ এর সাথে সমকোণে অবস্থিত?',o:['$\\pm\\frac{\\hat{i} + \\hat{j}}{\\sqrt{2}}$','$\\pm\\frac{\\hat{k}}{\\sqrt{2}}$','$\\pm\\frac{\\hat{i} + \\hat{j}}{\\sqrt{44}}$','$\\pm\\frac{\\hat{i} + \\hat{j}}{2\\sqrt{2}}$'],a:0,e:'$(1,1,0)\\cdot(2,-2,6)=0$ ✓ এবং মান $1$ ✓।'},
+ {t:'সরণ',b:'মেডিকেল ’২০-২১',q:'সূর্যোদয়ের দিকে 12 মিটার যাওয়ার পরে এক ব্যক্তি উত্তর দিকে 5 মিটার চলে গেল। তার স্থানচ্যুতি কি হবে?',o:['17 m','17.67 m','16.67 m','13 m'],a:3,e:'লম্ব পথ: $\\sqrt{12^2+5^2} = 13\\text{ m}$।'},
+ {t:'স্কেলার',b:'মেডিকেল ’১৩-১৪',q:'স্কেলার রাশির বেলায় কোনটি সঠিক নয়?',o:['যোগ-বিয়োগ সাধারণ নিয়মে হয়','মান বদলালে রাশি বদলায়','মান অশূন্য হলেও গুণফল শূন্য হতে পারে','দুটি স্কেলারের গুণফল স্কেলার'],a:2,e:'সাধারণ সংখ্যার গুণফল অশূন্য মান থেকে শূন্য হতে পারে না।'}
+];
+
+/* ============ TAB5: QUESTION BANK ENGINE ============ */
+const BANK_TIME=37;
+var bankBoard=null, bankAdm=null, bankSub='gyan', bankInit=false;
+function switchBankSub(cat){
+  bankSub=cat; playTone(500,'sine',0.06);
+  ['gyan','onu','board','adm'].forEach(c=>{
+    document.getElementById('bank-panel-'+c).classList.toggle('hidden', c!==cat);
+    const b=document.getElementById('bank-sub-'+c);
+    b.classList.toggle('active', c===cat);
+    b.classList.toggle('text-slate-200', c===cat);
+    b.classList.toggle('text-slate-400', c!==cat);
+  });
+  stopBankTimers();
+  document.getElementById('bank-search').value='';
+  if(cat==='gyan') renderBankQA('gyan');
+  if(cat==='onu') renderBankQA('onu');
+  if(cat==='board'&&bankBoard) bankBoard.load();
+  if(cat==='adm'&&bankAdm) bankAdm.load();
+  renderAllKaTeX();
+}
+function stopBankTimers(){ if(bankBoard)bankBoard.stop(); if(bankAdm)bankAdm.stop(); }
+function initBank(){
+  if(!bankInit){ bankInit=true; renderBankQA('gyan');
+    bankBoard=makeBankQuiz('bank-board',bankBoardData);
+    bankAdm=makeBankQuiz('bank-adm',bankAdmData);
+  }
+  refreshBankScore();
+}
+function renderBankQA(cat){
+  const panel=document.getElementById('bank-panel-'+cat); if(!panel) return;
+  const data=cat==='gyan'?bankGyanData:bankOnuData;
+  panel.innerHTML='';
+  data.forEach((it,x)=>{
+    const d=document.createElement('div');
+    d.className='bank-qa-card glass-panel p-4 rounded-2xl border border-brand-border';
+    d.setAttribute('data-search',(it.q+' '+it.t+' '+(it.b||'')).toLowerCase());
+    d.innerHTML='<div class="flex flex-wrap items-center gap-2 mb-1.5"><span class="text-[11px] font-mono px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 border border-purple-500/30">'+it.t+'</span>'
+      +(it.b?'<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">'+it.b+'</span>':'')
+      +'<span class="text-[11px] font-mono text-slate-500 ml-auto">প্রশ্ন '+banglaNum(x+1)+'/'+banglaNum(data.length)+'</span></div>'
+      +'<p class="text-sm font-bold text-white leading-relaxed">'+it.q+'</p>'
+      +'<button onclick="document.getElementById(\'bank-'+cat+'-ans-'+x+'\').classList.toggle(\'hidden\')" class="mt-2 text-xs text-cyan-300 font-mono hover:text-cyan-200">উত্তর দেখো ▾</button>'
+      +'<p id="bank-'+cat+'-ans-'+x+'" class="hidden mt-2 text-[13px] text-emerald-200 leading-relaxed border-t border-slate-800 pt-2">'+it.a+'</p>';
+    panel.appendChild(d);
+  });
+  renderAllKaTeX();
+}
+function filterBank(){
+  const q=document.getElementById('bank-search').value.toLowerCase().trim();
+  if(bankSub==='gyan'||bankSub==='onu'){
+    document.querySelectorAll('#bank-panel-'+bankSub+' .bank-qa-card').forEach(c=>{
+      c.classList.toggle('hidden', q!==''&&!(c.getAttribute('data-search')||'').includes(q)); });
+  } else {
+    const inst=bankSub==='board'?bankBoard:bankAdm; if(!inst||q==='')return;
+    const idx=inst.data.findIndex(d=>((d.q||'')+' '+(d.t||'')+' '+(d.b||'')).toLowerCase().includes(q));
+    if(idx>=0){ inst.i=idx; inst.load(); }
+  }
+}
+function makeBankQuiz(prefix,data){
+  const S={i:0,ans:new Array(data.length).fill(null),times:new Array(data.length).fill(BANK_TIME),t:null};
+  const el=id=>document.getElementById(prefix+'-'+id);
+  function score(){ return S.ans.filter((a,x)=>a===data[x].a).length; }
+  function paint(sec){
+    const tEl=el('timer'); if(tEl) tEl.innerText=banglaNum(sec)+' সে.';
+    const pct=Math.max(0,sec/BANK_TIME*100), bar=el('bar');
+    if(!bar) return;
+    bar.style.width=pct+'%';
+    bar.className='h-full transition-all duration-1000 ease-linear '+(sec<=10?'bg-gradient-to-r from-rose-600 to-red-500':sec<=20?'bg-gradient-to-r from-amber-500 to-yellow-400':'bg-gradient-to-r from-cyan-400 to-emerald-400');
+  }
+  function load(){
+    stop(); const q=data[S.i]; if(!q) return;
+    const topicEl=el('topic'), numEl=el('num'), progEl=el('progress'), qEl=el('q'), figEl=el('fig'), box=el('opts'), ex=el('exp'), fb=el('fb');
+    if(!qEl||!box) return;
+    if(topicEl) topicEl.innerText='টপিক: '+q.t+(q.b?' • '+q.b:'');
+    if(numEl) numEl.innerText='প্রশ্ন '+banglaNum(S.i+1)+'/'+banglaNum(data.length);
+    if(progEl) progEl.innerText='সঠিক '+banglaNum(score())+'/'+banglaNum(data.length);
+    qEl.innerHTML=q.q; if(figEl) figEl.innerHTML=q.fig||'';
+    data.forEach((_,x)=>{ const b=document.getElementById(prefix+'-pal-'+x);
+      if(b){ b.classList.remove('active'); if(x===S.i)b.classList.add('active'); } });
+    const done=S.ans[S.i]!==null;
+    box.innerHTML='';
+    q.o.forEach((opt,x)=>{
+      const b=document.createElement('button');
+      let cls='w-full p-3.5 rounded-xl border transition text-left flex items-center justify-between ';
+      if(!done){ cls+='bg-slate-900 border-slate-800 hover:border-cyan-500/50 text-slate-200 cursor-pointer'; b.onclick=()=>answer(x); }
+      else if(x===q.a) cls+='bg-emerald-950/80 border-emerald-500 text-emerald-300';
+      else if(x===S.ans[S.i]) cls+='bg-rose-950/80 border-rose-500 text-rose-300';
+      else cls+='bg-slate-900/60 border-slate-800/60 text-slate-500 opacity-60';
+      b.className=cls;
+      b.innerHTML='<span><b class="text-cyan-400 mr-2">'+String.fromCharCode(65+x)+'.</b> '+opt+'</span><i class="fa-regular '+(done&&x===q.a?'fa-circle-check text-emerald-400':'fa-circle text-slate-600')+'"></i>';
+      box.appendChild(b);
+    });
+    if(!ex||!fb){ renderAllKaTeX(); return; }
+    if(done){
+      ex.innerHTML='<b>💡 ব্যাখ্যা:</b> '+q.e+(S.ans[S.i]===-1?' <span class="text-rose-400 font-bold">(⏰ সময় শেষ)</span>':'');
+      ex.classList.remove('hidden');
+      fb.innerHTML=S.ans[S.i]===q.a?'<span class="text-emerald-400 font-bold">🎉 সঠিক!</span>':'<span class="text-rose-400 font-bold">❌ ভুল — ব্যাখ্যা দেখো।</span>';
+    } else { ex.classList.add('hidden'); fb.innerText='সঠিক উত্তর বেছে নাও (৩৭ সে.)'; start(); }
+    renderAllKaTeX();
+  }
+  function start(){
+    let s=S.times[S.i]; paint(s);
+    S.t=setInterval(()=>{ s--; S.times[S.i]=s; paint(s);
+      if(s<=5&&s>0) playTone(880,'sine',0.04);
+      if(s<=0){ stop(); timeout(); } },1000);
+  }
+  function stop(){ if(S.t){ clearInterval(S.t); S.t=null; } }
+  function timeout(){
+    if(S.ans[S.i]!==null) return; S.ans[S.i]=-1;
+    const p=document.getElementById(prefix+'-pal-'+S.i); if(p)p.classList.add('wrong');
+    playTone(180,'sawtooth',0.35); refreshBankScore(); load();
+  }
+  function answer(x){
+    if(S.ans[S.i]!==null) return; stop(); S.ans[S.i]=x;
+    const p=document.getElementById(prefix+'-pal-'+S.i);
+    if(x===data[S.i].a){ playTone(660,'sine',0.2);
+      if(window.confetti) confetti({particleCount:50,spread:60,origin:{y:.6}});
+      if(p)p.classList.add('correct');
+    } else { playTone(220,'sawtooth',0.3); if(p)p.classList.add('wrong'); }
+    refreshBankScore(); load();
+  }
+  (function(){ const pal=document.getElementById(prefix+'-palette'); if(!pal)return; pal.innerHTML='';
+    data.forEach((_,x)=>{ const b=document.createElement('button'); b.id=prefix+'-pal-'+x;
+      b.className='q-palette-btn p-2 rounded-lg border border-slate-800 bg-slate-900 text-slate-400 font-bold'+(x===0?' active':'');
+      b.innerText=x+1; b.onclick=()=>{ S.i=x; load(); }; pal.appendChild(b); }); })();
+  return {load,prev(){ if(S.i>0){S.i--; load();} },next(){ if(S.i<data.length-1){S.i++; load();} },stop,score,data,
+    get i(){return S.i;}, set i(v){S.i=v;}};
+}
+function refreshBankScore(){
+  const s=(bankBoard?bankBoard.score():0)+(bankAdm?bankAdm.score():0);
+  const bs=document.getElementById('bank-score-text'); if(bs) bs.innerText=banglaNum(s);
+  const ts=document.getElementById('totalScore'); if(ts) ts.innerText=banglaNum(sortScore+basicsScore+s);
+}
+
+/* ============ HOMEWORK ============ */
+function toggleHw(id){ document.getElementById(id).classList.toggle('hidden'); playTone(500,'sine',0.08); renderAllKaTeX(); }
+
+/* ============ UTILS ============ */
+function banglaNum(n){ const d=['০','১','২','৩','৪','৫','৬','৭','৮','৯']; return n.toString().split('').map(c=>d[c]||c).join(''); }
+
+/* ============ INIT ============ */
+window.addEventListener('DOMContentLoaded',()=>{
+  renderAllKaTeX(); initSortGame(); initTypeGrid(); initRepCanvas(); initTypeCanvas();
+});
+window.addEventListener('resize',()=>{ initRepCanvas(); initTypeCanvas(); });
+
+/* ============ LUXE MOTION LAYER (decorative only — no functional hooks touched) ============ */
+(function(){
+  try {
+    // double-bezel frames around every lab canvas (rect-safe: parent already positioned)
+    document.querySelectorAll('canvas.interactive-canvas').forEach(c=>{
+      if(c.parentElement) c.parentElement.classList.add('canvas-frame');
+    });
+    // scroll reveals via IntersectionObserver (transform/opacity only)
+    var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!reduce && 'IntersectionObserver' in window){
+      var io=new IntersectionObserver(entries=>{
+        entries.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+      },{threshold:.12, rootMargin:'0px 0px -8% 0px'});
+      document.querySelectorAll('main .glass-panel').forEach(el=>{ el.classList.add('reveal'); io.observe(el); });
+    }
+    // gliding active pill + travel direction tracking (decorative; state stays in .active)
+    var navEl = document.querySelector('header nav');
+    var glider = null, lastTabIdx = 0, travelDir = 1;
+    function tabOrder(btn){ return Array.prototype.indexOf.call(navEl.querySelectorAll('.tab-btn'), btn); }
+    function moveGlider(instant){
+      if(!navEl || !glider) return;
+      var active = navEl.querySelector('.tab-btn.active');
+      if(!active){ glider.style.opacity='0'; return; }
+      var idx = tabOrder(active);
+      if(idx!==lastTabIdx){ travelDir = idx>lastTabIdx?1:-1; lastTabIdx = idx; }
+      glider.style.opacity='1';
+      glider.style.height = active.offsetHeight+'px';
+      glider.style.width = active.offsetWidth+'px';
+      if(instant) glider.style.transition='none';
+      glider.style.transform='translate('+active.offsetLeft+'px,'+active.offsetTop+'px)';
+      if(instant){ void glider.offsetWidth; glider.style.transition=''; }
+    }
+    if(navEl && !reduce){
+      glider = document.createElement('span');
+      glider.id='tab-glider'; glider.setAttribute('aria-hidden','true');
+      navEl.insertBefore(glider, navEl.firstChild);
+      new MutationObserver(()=>moveGlider(false)).observe(navEl,{attributes:true,attributeFilter:['class'],subtree:true});
+      window.addEventListener('resize',()=>moveGlider(true));
+      window.addEventListener('load',()=>moveGlider(true));
+      moveGlider(true);
+    } else if(navEl){ moveGlider(true); }
+    // magnetic tab buttons (subtle pull toward cursor, transform only)
+    if(!reduce && window.matchMedia('(pointer: fine)').matches){
+      document.querySelectorAll('.tab-btn').forEach(btn=>{
+        btn.addEventListener('pointermove',e=>{
+          var r=btn.getBoundingClientRect();
+          var dx=(e.clientX-(r.left+r.width/2))/r.width, dy=(e.clientY-(r.top+r.height/2))/r.height;
+          btn.style.transform='translate('+(dx*4).toFixed(1)+'px,'+(dy*3).toFixed(1)+'px)';
+        });
+        btn.addEventListener('pointerleave',()=>{ btn.style.transform=''; });
+      });
+    }
+    // tab-section transitions: stagger children when a section unhides
+    if(!reduce && 'MutationObserver' in window){
+      var EASE='cubic-bezier(0.32,0.72,0,1)';
+      var staged=new WeakSet();
+      var secObs=new MutationObserver(muts=>{
+        muts.forEach(m=>{
+          var t=m.target;
+          if(t.classList && t.classList.contains('tab-content') && !t.classList.contains('hidden') && !staged.has(t)){
+            staged.add(t);
+            try { t.animate(
+              [{opacity:0},{opacity:1}],
+              {duration:350,easing:EASE,fill:'backwards'}); } catch(e) {}
+            var kids=[].filter.call(t.children,el=>!el.querySelector('canvas')&&!el.classList.contains('reveal'));
+            kids.slice(0,10).forEach((kid,i)=>{
+              try { kid.animate(
+                [{opacity:0,transform:'translateX('+(travelDir*26)+'px)'},{opacity:1,transform:'translateX(0)'}],
+                {duration:480,delay:80+i*55,easing:EASE,fill:'backwards'}); } catch(e) {}
+            });
+            setTimeout(()=>staged.delete(t),1400);
+          }
+          // generic unhide pop for toggled answers/explanations
+          if(t.classList && !t.classList.contains('hidden') && !t.classList.contains('tab-content')
+             && (t.id==='q-explanation'||t.id==='bank-board-exp'||t.id==='bank-adm-exp'
+                 ||/^bank-(gyan|onu)-ans-/.test(t.id||'')||/^hw\d+$/.test(t.id||''))){
+            try { t.animate(
+              [{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],
+              {duration:380,easing:EASE}); } catch(e) {}
+          }
+        });
+      });
+      secObs.observe(document.body,{attributes:true,attributeFilter:['class'],subtree:true});
+      // score tick + low-time urgency on bank timers
+      var lastScore=(document.getElementById('totalScore')||{}).innerText;
+      setInterval(()=>{
+        var s=document.getElementById('totalScore');
+        if(s && s.innerText!==lastScore){ lastScore=s.innerText; s.classList.remove('tick'); void s.offsetWidth; s.classList.add('tick'); }
+        ['bank-board-timer','bank-adm-timer'].forEach(id=>{
+          var b=document.getElementById(id);
+          if(!b) return;
+          var n=parseInt((b.innerText||'').replace(/[^0-9]/g,''),10);
+          b.classList.toggle('urgent',!isNaN(n)&&n<=10&&!/সম্পন্ন/.test(b.innerText));
+        });
+      },500);
+    }
+  } catch(e) {}
+})();
+</script>
+</body>
+</html>
